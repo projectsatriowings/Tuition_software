@@ -112,7 +112,10 @@ async function getOrCreatePolicy(instituteId: string) {
 
 export async function getPayrollDashboard(req: AuthenticatedRequest, res: Response) {
   try {
-    const instituteId = req.instituteId!;
+    const instituteId = req.instituteId;
+    if (!instituteId) {
+      return res.status(400).json({ success: false, error: 'Institute context required' });
+    }
     const now = new Date();
     const year = req.query.year ? parseInt(req.query.year as string, 10) : now.getFullYear();
     const month = req.query.month ? parseInt(req.query.month as string, 10) : now.getMonth() + 1;
@@ -196,7 +199,10 @@ export async function getPayrollDashboard(req: AuthenticatedRequest, res: Respon
 
 export async function getPayrollPolicy(req: AuthenticatedRequest, res: Response) {
   try {
-    const instituteId = req.instituteId!;
+    const instituteId = req.instituteId;
+    if (!instituteId) {
+      return res.status(400).json({ success: false, error: 'Institute context required' });
+    }
     const policy = await getOrCreatePolicy(instituteId);
     return res.json({ success: true, data: { policy } });
   } catch (err: any) {
@@ -206,7 +212,10 @@ export async function getPayrollPolicy(req: AuthenticatedRequest, res: Response)
 
 export async function updatePayrollPolicy(req: AuthenticatedRequest, res: Response) {
   try {
-    const instituteId = req.instituteId!;
+    const instituteId = req.instituteId;
+    if (!instituteId) {
+      return res.status(400).json({ success: false, error: 'Institute context required' });
+    }
     const parse = updatePayrollPolicySchema.safeParse(req.body);
     if (!parse.success) {
       return res.status(400).json({ success: false, error: parse.error.errors[0]?.message });
