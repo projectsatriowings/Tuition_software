@@ -95,6 +95,9 @@ export function getEffectiveAiConfig(): {
   const envKey =
     process.env.GEMINI_API_KEY?.trim() ||
     process.env.GOOGLE_API_KEY?.trim() ||
+    readKeyFromEnvFile(path.resolve(process.cwd(), '.env')) ||
+    readKeyFromEnvFile(path.resolve(process.cwd(), '../.env')) ||
+    readKeyFromEnvFile(path.resolve(process.cwd(), '../../.env')) ||
     readKeyFromEnvFile(path.resolve(process.cwd(), '../AI Integration/Evaluate AI/.env')) ||
     readKeyFromEnvFile(path.resolve(process.cwd(), '../AI Integration/EdugenAi/edugeniai/.env')) ||
     readKeyFromEnvFile(path.resolve(process.cwd(), '../AI Integration/QUESTION PAPER GENERATOR/server/.env')) ||
