@@ -199,6 +199,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </button>
 
               <button
+                onClick={() => handleItemClick('evaluate_ai')}
+                className={navItemClass('evaluate_ai')}
+              >
+                <Sparkles className="w-4 h-4" /> Evaluate AI (MarkWise)
+              </button>
+
+              <button
+                onClick={() => handleItemClick('question_generator')}
+                className={navItemClass('question_generator')}
+              >
+                <FileText className="w-4 h-4" /> Question Paper AI
+              </button>
+
+              <button
                 onClick={() => handleItemClick('progress_reviews')}
                 className={navItemClass('progress_reviews')}
               >
@@ -285,6 +299,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 className={navItemClass('exams')}
               >
                 <Award className="w-4 h-4" /> Exams & Grading
+              </button>
+
+              <button
+                onClick={() => handleItemClick('evaluate_ai')}
+                className={navItemClass('evaluate_ai')}
+              >
+                <Sparkles className="w-4 h-4" /> Evaluate AI (MarkWise)
+              </button>
+
+              <button
+                onClick={() => handleItemClick('question_generator')}
+                className={navItemClass('question_generator')}
+              >
+                <FileText className="w-4 h-4" /> Question Paper AI
               </button>
 
               <button
@@ -379,6 +407,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 className={navItemClass('student_portal')}
               >
                 <GraduationCap className="w-4 h-4" /> My Profile
+              </button>
+
+              <button
+                onClick={() => handleItemClick('edugen_ai')}
+                className={navItemClass('edugen_ai')}
+              >
+                <Sparkles className="w-4 h-4" /> Edugen AI Tutor
               </button>
 
               <button

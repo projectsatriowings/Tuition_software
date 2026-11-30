@@ -57,6 +57,11 @@ const FeesManagement = lazyWithRetry(() => import('./pages/FeesManagement').then
 const PayrollManagement = lazyWithRetry(() => import('./pages/PayrollManagement').then((m) => ({ default: m.PayrollManagement })));
 const StaffMyPayslips = lazyWithRetry(() => import('./pages/StaffMyPayslips').then((m) => ({ default: m.StaffMyPayslips })));
 const BranchManagement = lazyWithRetry(() => import('./pages/BranchManagement').then((m) => ({ default: m.BranchManagement })));
+const EvaluateAiPage = lazyWithRetry(() => import('./pages/ai/EvaluateAiPage').then((m) => ({ default: m.EvaluateAiPage })));
+const QuestionPaperGeneratorPage = lazyWithRetry(() => import('./pages/ai/QuestionPaperGeneratorPage').then((m) => ({ default: m.QuestionPaperGeneratorPage })));
+const EdugenAiPage = lazyWithRetry(() => import('./pages/ai/EdugenAiPage').then((m) => ({ default: m.EdugenAiPage })));
+const EvaluateReportPublic = lazyWithRetry(() => import('./pages/ai/EvaluateReportPublic').then((m) => ({ default: m.EvaluateReportPublic })));
+const QpgPublicSharedPage = lazyWithRetry(() => import('./pages/ai/QpgPublicSharedPage').then((m) => ({ default: m.QpgPublicSharedPage })));
 
 const getDefaultTabForRole = (role?: string): string => {
   switch (role) {
@@ -79,15 +84,15 @@ const isTabAllowedForRole = (tab: string, role?: string): boolean => {
   if (!role) return false;
   switch (role) {
     case 'SUPER_ADMIN':
-      return ['super_admin_dashboard', 'staff_attendance', 'attendance', 'staff', 'students', 'academics', 'exams', 'fees', 'payroll', 'branches'].includes(tab);
+      return ['super_admin_dashboard', 'staff_attendance', 'attendance', 'staff', 'students', 'academics', 'exams', 'evaluate_ai', 'question_generator', 'fees', 'payroll', 'branches'].includes(tab);
     case 'ACADEMIC_ADMIN':
-      return ['academic_dashboard', 'staff', 'staff_attendance', 'attendance', 'students', 'academics', 'exams', 'progress_reviews', 'messaging', 'fees', 'payroll', 'branches'].includes(tab);
+      return ['academic_dashboard', 'staff', 'staff_attendance', 'attendance', 'students', 'academics', 'exams', 'evaluate_ai', 'question_generator', 'progress_reviews', 'messaging', 'fees', 'payroll', 'branches'].includes(tab);
     case 'STAFF':
-      return ['my_attendance', 'my_payslips', 'attendance', 'academic_dashboard', 'students', 'materials', 'homework', 'exams', 'progress_reviews', 'messaging'].includes(tab);
+      return ['my_attendance', 'my_payslips', 'attendance', 'academic_dashboard', 'students', 'materials', 'homework', 'exams', 'evaluate_ai', 'question_generator', 'progress_reviews', 'messaging'].includes(tab);
     case 'PARENT':
       return tab === 'parent_portal' || tab.startsWith('parent_') || tab === 'progress_reviews';
     case 'STUDENT':
-      return ['student_portal', 'materials', 'homework', 'exams', 'progress_reviews', 'messaging'].includes(tab) || tab.startsWith('student_');
+      return ['student_portal', 'edugen_ai', 'materials', 'homework', 'exams', 'progress_reviews', 'messaging'].includes(tab) || tab.startsWith('student_');
     default:
       return false;
   }
@@ -132,6 +137,17 @@ const AppContent: React.FC = () => {
       window.removeEventListener('tuitionos:tab-change', handleTabChange);
     };
   }, [user, navigate]);
+
+  if (location.pathname.startsWith('/evaluate-report/') || location.pathname.startsWith('/qpg-shared/')) {
+    return (
+      <Suspense fallback={<PageSkeleton />}>
+        <Routes>
+          <Route path="/evaluate-report/:shareToken" element={<EvaluateReportPublic />} />
+          <Route path="/qpg-shared/:token" element={<QpgPublicSharedPage />} />
+        </Routes>
+      </Suspense>
+    );
+  }
 
   if (loading) {
     return (
@@ -365,6 +381,35 @@ const AppContent: React.FC = () => {
                       path="/student_portal"
                       element={
                         user.role === 'STUDENT' ? <StudentPortal /> : <Navigate to={defaultRoute} replace />
+                      }
+                    />
+
+                    <Route
+                      path="/edugen_ai"
+                      element={
+                        user.role === 'STUDENT' ? <EdugenAiPage /> : <Navigate to={defaultRoute} replace />
+                      }
+                    />
+
+                    <Route
+                      path="/evaluate_ai"
+                      element={
+                        user.role === 'STAFF' || user.role === 'ACADEMIC_ADMIN' || user.role === 'SUPER_ADMIN' ? (
+                          <EvaluateAiPage />
+                        ) : (
+                          <Navigate to={defaultRoute} replace />
+                        )
+                      }
+                    />
+
+                    <Route
+                      path="/question_generator"
+                      element={
+                        user.role === 'STAFF' || user.role === 'ACADEMIC_ADMIN' || user.role === 'SUPER_ADMIN' ? (
+                          <QuestionPaperGeneratorPage />
+                        ) : (
+                          <Navigate to={defaultRoute} replace />
+                        )
                       }
                     />
 

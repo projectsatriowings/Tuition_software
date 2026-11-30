@@ -59,6 +59,10 @@ export default defineConfig({
     strictPort: true,
     host: 'localhost',
     proxy: {
+      '/uploads': {
+        target: 'http://127.0.0.1:5000',
+        changeOrigin: true,
+      },
       '/api': {
         target: 'http://127.0.0.1:5000',
         changeOrigin: true,

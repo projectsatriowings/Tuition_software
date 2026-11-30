@@ -25,6 +25,10 @@ import feedbackRoutes from './modules/feedback/feedback.routes.js';
 import staffAttendanceRoutes from './modules/staff-attendance/staff-attendance.routes.js';
 import payrollRoutes from './modules/payroll/payroll.routes.js';
 import branchesRoutes from './modules/branches/branches.routes.js';
+import edugenieRoutes from './modules/ai/edugenie.routes.js';
+import evaluateAiRoutes from './modules/ai/evaluate.routes.js';
+import qpgAiRoutes from './modules/ai/qpg.routes.js';
+import path from 'path';
 import { NotificationService } from './modules/notifications/notification.service.js';
 import { demoModeMiddleware } from './middleware/demo-mode.middleware.js';
 
@@ -123,6 +127,10 @@ app.use('/api/feedback', feedbackRoutes);
 app.use('/api/staff-attendance', staffAttendanceRoutes);
 app.use('/api/payroll', payrollRoutes);
 app.use('/api/branches', branchesRoutes);
+app.use('/api/ai/edugenie', edugenieRoutes);
+app.use('/api/ai/evaluate', evaluateAiRoutes);
+app.use('/api/ai/qpg', qpgAiRoutes);
+app.use('/uploads/evaluate', express.static(path.resolve(process.cwd(), 'uploads', 'evaluate')));
 
 // Root info endpoint & health check redirects
 app.get('/', (_req: Request, res: Response) => {
