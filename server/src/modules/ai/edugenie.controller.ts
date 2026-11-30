@@ -288,7 +288,8 @@ async function handleQaInternal(req: AuthenticatedRequest, payload: any) {
   try {
     const aiRes = await generateGeminiText({ prompt, temperature: 0.5, timeoutMs: 30000 });
     answer = aiRes.text;
-  } catch {
+  } catch (err: any) {
+    console.warn('[EdugenAI Gemini Fallback]', err?.message || err);
     answer = fallbackQaAnswer(question, effectiveLength);
   }
 
