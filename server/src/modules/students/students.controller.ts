@@ -75,12 +75,19 @@ import {
   getAuthorizedStaffAssignments,
 } from './student-authorization.service.js';
 import { getRelativeStorageKey, resolveAbsolutePath } from '../../utils/storage.js';
+import { phone10Schema } from '../../utils/validation.js';
+import { checkInstituteQuota } from '../institutes/governance.service.js';
+
+const optionalStudentPhone10 = z.preprocess(
+  (v) => (typeof v === 'string' && v.trim() === '' ? null : v),
+  phone10Schema.optional().nullable()
+);
 
 export const studentAdmissionSchema = z.object({
   admissionNumber: z.string().optional(), // Automatically generated on server
-  firstName: z.string().min(1, 'First name is required').max(50),
-  lastName: z.string().min(1, 'Last name is required').max(50),
-  studentPhone: z.string().optional().or(z.literal('')),
+  firstName: z.string().trim().min(1, 'First name is required').max(50),
+  lastName: z.string().trim().min(1, 'Last name is required').max(50),
+  studentPhone: optionalStudentPhone10,
   dob: z.string().optional(), // YYYY-MM-DD
   gender: z.enum(['MALE', 'FEMALE', 'OTHER']).optional(),
   bloodGroup: z.string().optional(),
@@ -92,16 +99,16 @@ export const studentAdmissionSchema = z.object({
   subjectIds: z.array(z.string().uuid()).optional(),
   // Student login account creation (defaults to true for enterprise credentials workflow)
   createLoginAccount: z.boolean().default(true),
-  email: z.string().email().optional().or(z.literal('')),
-  studentEmail: z.string().email().optional().or(z.literal('')),
-  phone: z.string().optional(),
+  email: z.string().trim().email().optional().or(z.literal('')),
+  studentEmail: z.string().trim().email().optional().or(z.literal('')),
+  phone: optionalStudentPhone10,
   initialPassword: z.string().min(8).optional(),
   studentInitialPassword: z.string().min(8).optional(),
   // Parent / Guardian fields during admission (Requirement 3)
-  parentFullName: z.string().min(2, 'Parent/guardian full name is required').optional(),
+  parentFullName: z.string().trim().min(2, 'Parent/guardian full name is required').optional(),
   parentRelationship: z.enum(['FATHER', 'MOTHER', 'GUARDIAN']).default('GUARDIAN').optional(),
-  parentPhone: z.string().min(8, 'Parent/guardian phone number is required').optional(),
-  parentEmail: z.string().email().optional().or(z.literal('')).optional(),
+  parentPhone: phone10Schema.optional(),
+  parentEmail: z.string().trim().email().optional().or(z.literal('')).optional(),
   parentInitialPassword: z.string().min(8).optional(),
   parentCanReceiveSms: z.boolean().default(true).optional(),
   photoUrl: z.string().optional(),
@@ -110,7 +117,7 @@ export const studentAdmissionSchema = z.object({
 export const updateStudentSchema = z.object({
   firstName: z.string().trim().min(1, 'First name is required').optional(),
   lastName: z.string().trim().min(1, 'Last name is required').optional(),
-  studentPhone: z.preprocess((val) => (typeof val === 'string' && val.trim() === '' ? null : val), z.string().trim().optional().nullable()),
+  studentPhone: optionalStudentPhone10,
   studentEmail: z.preprocess((val) => (typeof val === 'string' && val.trim() === '' ? null : val), z.string().trim().email('Invalid email').optional().nullable()),
   dob: z.preprocess((val) => (typeof val === 'string' && val.trim() === '' ? null : val), z.string().trim().optional().nullable()),
   gender: z.enum(['MALE', 'FEMALE', 'OTHER']).optional(),
@@ -121,7 +128,7 @@ export const updateStudentSchema = z.object({
   subjectIds: z.preprocess((val) => (Array.isArray(val) ? val.filter((x) => typeof x === 'string' && x.trim() !== '') : val), z.array(z.string().uuid('Invalid subject ID')).optional().nullable()),
   parentFullName: z.preprocess((val) => (typeof val === 'string' && val.trim() === '' ? null : val), z.string().trim().optional().nullable()),
   parentRelationship: z.enum(['FATHER', 'MOTHER', 'GUARDIAN']).optional(),
-  parentPhone: z.preprocess((val) => (typeof val === 'string' && val.trim() === '' ? null : val), z.string().trim().optional().nullable()),
+  parentPhone: optionalStudentPhone10,
   parentEmail: z.preprocess((val) => (typeof val === 'string' && val.trim() === '' ? null : val), z.string().trim().email('Invalid email').optional().nullable()),
 });
 
@@ -312,6 +319,11 @@ export async function admitStudent(req: AuthenticatedRequest, res: Response) {
         success: false,
         error: parse.error.errors[0]?.message || 'Validation error',
       });
+    }
+
+    const quota = await checkInstituteQuota(instituteId, 'students');
+    if (!quota.allowed) {
+      return res.status(403).json({ success: false, error: quota.error });
     }
 
     const data = parse.data;

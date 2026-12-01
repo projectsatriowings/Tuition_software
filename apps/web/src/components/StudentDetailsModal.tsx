@@ -171,9 +171,9 @@ export const StudentDetailsModal: React.FC<StudentDetailsModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
-      <div className="bg-white border border-[#D7CCC8] rounded-3xl w-full max-w-3xl max-h-[92vh] flex flex-col shadow-2xl text-[#2D1E18] overflow-hidden">
+      <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-3xl max-h-[92vh] flex flex-col shadow-2xl text-slate-900 overflow-hidden">
         {/* Header */}
-        <div className="p-5 border-b border-[#EFEBE9] bg-[#FDFBF7] flex items-center justify-between">
+        <div className="p-5 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
           <div className="flex items-center gap-3.5">
             <div className="relative group">
               <StudentAvatar
@@ -181,7 +181,7 @@ export const StudentDetailsModal: React.FC<StudentDetailsModalProps> = ({
                 photoUrl={student?.photoUrl}
                 name={student ? `${student.firstName} ${student.lastName}` : 'Student'}
                 size="lg"
-                className="w-14 h-14 rounded-2xl border border-[#D7CCC8] shadow-sm"
+                className="w-14 h-14 rounded-2xl border border-slate-200 shadow-sm"
               />
               <label
                 className={`absolute inset-0 bg-black/50 text-white rounded-2xl flex flex-col items-center justify-center cursor-pointer text-[10px] font-semibold transition-opacity ${
@@ -205,7 +205,7 @@ export const StudentDetailsModal: React.FC<StudentDetailsModalProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-[#2D1E18]">
+                <h2 className="text-lg font-bold text-slate-900">
                   {student ? `${student.firstName} ${student.lastName}` : 'Student Profile'}
                 </h2>
                 {student && (
@@ -223,11 +223,11 @@ export const StudentDetailsModal: React.FC<StudentDetailsModalProps> = ({
                 )}
               </div>
               <div className="flex items-center gap-3 mt-0.5">
-                <p className="text-xs text-[#8D6E63] font-mono">
-                  Admission No: <span className="font-semibold text-[#4E342E]">{student?.admissionNumber || '—'}</span>
+                <p className="text-xs text-slate-400 font-mono">
+                  Admission No: <span className="font-semibold text-[var(--role-primary)]">{student?.admissionNumber || '—'}</span>
                 </p>
-                <label className="text-[11px] text-[#4E342E] hover:underline cursor-pointer font-semibold inline-flex items-center gap-1">
-                  <Camera className="w-3 h-3 text-[#6D4C41]" />
+                <label className="text-[11px] text-[var(--role-primary)] hover:underline cursor-pointer font-semibold inline-flex items-center gap-1">
+                  <Camera className="w-3 h-3 text-slate-500" />
                   <span>{uploadingPhoto ? 'Uploading...' : 'Update Photo'}</span>
                   <input
                     type="file"
@@ -251,7 +251,7 @@ export const StudentDetailsModal: React.FC<StudentDetailsModalProps> = ({
                   onClose();
                   onEditStudent(student);
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold shadow-sm transition"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white text-xs font-semibold shadow-sm transition"
               >
                 <Pencil className="w-3.5 h-3.5" />
                 <span>Edit Profile</span>
@@ -259,7 +259,7 @@ export const StudentDetailsModal: React.FC<StudentDetailsModalProps> = ({
             )}
             <button
               onClick={onClose}
-              className="text-[#8D6E63] hover:text-[#2D1E18] p-1.5 rounded-xl hover:bg-[#EFEBE9] transition"
+              className="text-slate-400 hover:text-slate-900 p-1.5 rounded-xl hover:bg-slate-100 transition"
             >
               <X className="w-5 h-5" />
             </button>
@@ -267,7 +267,7 @@ export const StudentDetailsModal: React.FC<StudentDetailsModalProps> = ({
         </div>
 
         {/* Navigation Tabs - Pure Student Profile & Academics */}
-        <div className="flex border-b border-[#EFEBE9] bg-[#FAF8F5] px-5 gap-4 overflow-x-auto text-xs">
+        <div className="flex border-b border-slate-100 bg-[#FAF8F5] px-5 gap-4 overflow-x-auto text-xs">
           {[
             { id: 'profile', label: 'Student Profile', icon: <User className="w-3.5 h-3.5" /> },
             { id: 'academics', label: 'Academic & Attendance', icon: <Award className="w-3.5 h-3.5" /> },
@@ -277,8 +277,8 @@ export const StudentDetailsModal: React.FC<StudentDetailsModalProps> = ({
               onClick={() => setActiveTab(tab.id as any)}
               className={`flex items-center gap-2 py-3 px-1 border-b-2 font-semibold transition whitespace-nowrap ${
                 activeTab === tab.id
-                  ? 'border-[#4E342E] text-[#4E342E] font-bold'
-                  : 'border-transparent text-[#8D6E63] hover:text-[#4E342E]'
+                  ? 'border-[var(--role-primary)] text-[var(--role-primary)] font-bold'
+                  : 'border-transparent text-slate-400 hover:text-[var(--role-primary)]'
               }`}
             >
               {tab.icon}
@@ -290,8 +290,8 @@ export const StudentDetailsModal: React.FC<StudentDetailsModalProps> = ({
         {/* Body Content */}
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
           {loading ? (
-            <div className="flex flex-col items-center justify-center py-16 gap-3 text-[#8D6E63]">
-              <div className="w-6 h-6 border-2 border-[#4E342E] border-t-transparent rounded-full animate-spin"></div>
+            <div className="flex flex-col items-center justify-center py-16 gap-3 text-slate-400">
+              <div className="w-6 h-6 border-2 border-[var(--role-primary)] border-t-transparent rounded-full animate-spin"></div>
               <span className="text-xs font-semibold">Loading student record...</span>
             </div>
           ) : errorMessage ? (
@@ -307,7 +307,7 @@ export const StudentDetailsModal: React.FC<StudentDetailsModalProps> = ({
                 <button
                   type="button"
                   onClick={fetchDetails}
-                  className="inline-flex items-center gap-1.5 bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold px-4 py-2 rounded-xl transition shadow-sm"
+                  className="inline-flex items-center gap-1.5 bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white text-xs font-semibold px-4 py-2 rounded-xl transition shadow-sm"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   Retry Loading
@@ -315,24 +315,24 @@ export const StudentDetailsModal: React.FC<StudentDetailsModalProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="bg-white hover:bg-rose-100/50 text-[#4E342E] border border-[#D7CCC8] text-xs font-semibold px-4 py-2 rounded-xl transition"
+                  className="bg-white hover:bg-rose-100/50 text-[var(--role-primary)] border border-slate-200 text-xs font-semibold px-4 py-2 rounded-xl transition"
                 >
                   Close
                 </button>
               </div>
             </div>
           ) : !student ? (
-            <div className="text-center py-12 text-[#8D6E63] text-xs">Student record not found.</div>
+            <div className="text-center py-12 text-slate-400 text-xs">Student record not found.</div>
           ) : (
             <>
               {/* TAB 1: PROFILE DETAILS */}
               {activeTab === 'profile' && (
                 <div className="space-y-6">
                   {/* Status Lifecycle Banner / Quick Actions */}
-                  <div className="p-4 rounded-2xl bg-[#F7F2EF] border border-[#D7CCC8] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                      <span className="text-xs font-bold text-[#4E342E]">Lifecycle Status: {student.status}</span>
-                      <p className="text-[11px] text-[#6D4C41] mt-0.5">
+                      <span className="text-xs font-bold text-[var(--role-primary)]">Lifecycle Status: {student.status}</span>
+                      <p className="text-[11px] text-slate-500 mt-0.5">
                         Manage graduation, active batches, or discontinuation.
                       </p>
                     </div>
@@ -359,7 +359,7 @@ export const StudentDetailsModal: React.FC<StudentDetailsModalProps> = ({
                                 message: `Are you sure you want to mark ${student.firstName} ${student.lastName} as Discontinued?`,
                               })
                             }
-                            className="bg-[#D7CCC8] hover:bg-[#BCAAA4] text-[#3E2723] text-xs font-semibold px-3 py-1.5 rounded-xl transition"
+                            className="bg-slate-200 hover:bg-slate-300 text-[var(--role-text)] text-xs font-semibold px-3 py-1.5 rounded-xl transition"
                           >
                             Discontinue
                           </button>
@@ -383,70 +383,70 @@ export const StudentDetailsModal: React.FC<StudentDetailsModalProps> = ({
 
                   {/* Personal & Admission Grid */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="bg-[#FDFBF7] p-4 rounded-2xl border border-[#D7CCC8]/70 space-y-3">
-                      <h4 className="text-xs font-bold text-[#4E342E] uppercase tracking-wider flex items-center gap-1.5 border-b border-[#EFEBE9] pb-2">
-                        <User className="w-3.5 h-3.5 text-[#6D4C41]" /> Personal Information
+                    <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/70 space-y-3">
+                      <h4 className="text-xs font-bold text-[var(--role-primary)] uppercase tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
+                        <User className="w-3.5 h-3.5 text-slate-500" /> Personal Information
                       </h4>
                       <div className="space-y-2 text-xs">
                         <div className="flex justify-between">
-                          <span className="text-[#8D6E63]">Full Name:</span>
-                          <span className="font-semibold text-[#2D1E18]">{student.firstName} {student.lastName}</span>
+                          <span className="text-slate-400">Full Name:</span>
+                          <span className="font-semibold text-slate-900">{student.firstName} {student.lastName}</span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-[#8D6E63]">Phone:</span>
-                          <span className="font-mono text-[#2D1E18]">{student.phone || 'Not provided'}</span>
+                          <span className="text-slate-400">Phone:</span>
+                          <span className="font-mono text-slate-900">{student.phone || 'Not provided'}</span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-[#8D6E63]">Date of Birth:</span>
-                          <span className="text-[#2D1E18]">{formatKolkataDate(student.dob)}</span>
+                          <span className="text-slate-400">Date of Birth:</span>
+                          <span className="text-slate-900">{formatKolkataDate(student.dob)}</span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-[#8D6E63]">Gender:</span>
-                          <span className="text-[#2D1E18] capitalize">{student.gender?.toLowerCase() || 'Unspecified'}</span>
+                          <span className="text-slate-400">Gender:</span>
+                          <span className="text-slate-900 capitalize">{student.gender?.toLowerCase() || 'Unspecified'}</span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-[#8D6E63]">Blood Group:</span>
-                          <span className="font-mono text-[#2D1E18]">{student.bloodGroup || '—'}</span>
+                          <span className="text-slate-400">Blood Group:</span>
+                          <span className="font-mono text-slate-900">{student.bloodGroup || '—'}</span>
                         </div>
                         {student.address && (
-                          <div className="flex justify-between pt-1 border-t border-[#EFEBE9]">
-                            <span className="text-[#8D6E63]">Address:</span>
-                            <span className="text-[#2D1E18] text-right max-w-xs">{student.address}</span>
+                          <div className="flex justify-between pt-1 border-t border-slate-100">
+                            <span className="text-slate-400">Address:</span>
+                            <span className="text-slate-900 text-right max-w-xs">{student.address}</span>
                           </div>
                         )}
                       </div>
                     </div>
 
-                    <div className="bg-[#FDFBF7] p-4 rounded-2xl border border-[#D7CCC8]/70 space-y-3">
-                      <h4 className="text-xs font-bold text-[#4E342E] uppercase tracking-wider flex items-center gap-1.5 border-b border-[#EFEBE9] pb-2">
-                        <Calendar className="w-3.5 h-3.5 text-[#6D4C41]" /> Admission & Timestamps
+                    <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/70 space-y-3">
+                      <h4 className="text-xs font-bold text-[var(--role-primary)] uppercase tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
+                        <Calendar className="w-3.5 h-3.5 text-slate-500" /> Admission & Timestamps
                       </h4>
                       <div className="space-y-2 text-xs">
                         <div className="flex justify-between">
-                          <span className="text-[#8D6E63]">Admission Number:</span>
-                          <span className="font-mono font-bold text-[#4E342E]">{student.admissionNumber}</span>
+                          <span className="text-slate-400">Admission Number:</span>
+                          <span className="font-mono font-bold text-[var(--role-primary)]">{student.admissionNumber}</span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-[#8D6E63]">Joined Date:</span>
-                          <span className="font-semibold text-[#2D1E18]">{formatKolkataDate(student.admissionDate)}</span>
+                          <span className="text-slate-400">Joined Date:</span>
+                          <span className="font-semibold text-slate-900">{formatKolkataDate(student.admissionDate)}</span>
                         </div>
                         <div className="flex justify-between items-center py-0.5 bg-amber-50/60 -mx-1 px-1 rounded-lg border border-amber-200/50">
-                          <span className="text-[#4E342E] font-bold">Student Created Date & Time:</span>
-                          <span className="font-mono font-bold text-[#2D1E18]">{formatKolkataDateTime(student.createdAt)}</span>
+                          <span className="text-[var(--role-primary)] font-bold">Student Created Date & Time:</span>
+                          <span className="font-mono font-bold text-slate-900">{formatKolkataDateTime(student.createdAt)}</span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-[#8D6E63]">Admitted By:</span>
-                          <span className="font-semibold text-[#2D1E18]">
+                          <span className="text-slate-400">Admitted By:</span>
+                          <span className="font-semibold text-slate-900">
                             {student.createdByUser ? `${student.createdByUser.fullName} (${student.createdByUser.role})` : 'Academic Admin / System'}
                           </span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-[#8D6E63]">Institute:</span>
-                          <span className="text-[#2D1E18]">{student.institute?.name} ({student.institute?.code})</span>
+                          <span className="text-slate-400">Institute:</span>
+                          <span className="text-slate-900">{student.institute?.name} ({student.institute?.code})</span>
                         </div>
                         <div className="flex justify-between items-center">
-                          <span className="text-[#8D6E63]">Current Batch:</span>
-                          <span className="font-semibold text-[#4E342E]">
+                          <span className="text-slate-400">Current Batch:</span>
+                          <span className="font-semibold text-[var(--role-primary)]">
                             {(() => {
                               const activeBatches = Array.from(
                                 new Set(
@@ -459,9 +459,9 @@ export const StudentDetailsModal: React.FC<StudentDetailsModalProps> = ({
                             })()}
                           </span>
                         </div>
-                        <div className="pt-2 border-t border-[#EFEBE9] flex items-center justify-between">
-                          <span className="text-[#8D6E63]">Photograph:</span>
-                          <label className="cursor-pointer text-xs font-bold text-[#4E342E] hover:underline flex items-center gap-1">
+                        <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+                          <span className="text-slate-400">Photograph:</span>
+                          <label className="cursor-pointer text-xs font-bold text-[var(--role-primary)] hover:underline flex items-center gap-1">
                             <input
                               type="file"
                               accept="image/jpeg,image/png,image/webp"
@@ -480,9 +480,9 @@ export const StudentDetailsModal: React.FC<StudentDetailsModalProps> = ({
 
                   {/* Guardian & Emergency Contact Details (Purely Informational, No Login/Passwords) */}
                   {student.parentRelations && student.parentRelations.length > 0 && (
-                    <div className="bg-[#FDFBF7] p-4 rounded-2xl border border-[#D7CCC8]/70 space-y-3">
-                      <h4 className="text-xs font-bold text-[#4E342E] uppercase tracking-wider flex items-center gap-1.5 border-b border-[#EFEBE9] pb-2">
-                        <Users className="w-3.5 h-3.5 text-[#6D4C41]" /> Guardian & Primary Contact Details
+                    <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/70 space-y-3">
+                      <h4 className="text-xs font-bold text-[var(--role-primary)] uppercase tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
+                        <Users className="w-3.5 h-3.5 text-slate-500" /> Guardian & Primary Contact Details
                       </h4>
                       <div className="space-y-3">
                         {student.parentRelations.map((rel: any) => {
@@ -490,13 +490,13 @@ export const StudentDetailsModal: React.FC<StudentDetailsModalProps> = ({
                           return (
                             <div
                               key={rel.id}
-                              className="flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-2 border-b border-[#EFEBE9] last:border-0 pb-2.5 last:pb-0"
+                              className="flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-2 border-b border-slate-100 last:border-0 pb-2.5 last:pb-0"
                             >
                               <div>
-                                <span className="font-bold text-[#2D1E18] text-sm">
+                                <span className="font-bold text-slate-900 text-sm">
                                   {parentUser?.fullName || 'Parent / Guardian'}
                                 </span>
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#EFEBE9] text-[#4E342E] border border-[#D7CCC8] ml-2">
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-[var(--role-primary)] border border-slate-200 ml-2">
                                   {rel.relation || 'Guardian'}
                                 </span>
                                 {rel.isPrimaryContact && (
@@ -506,11 +506,11 @@ export const StudentDetailsModal: React.FC<StudentDetailsModalProps> = ({
                                 )}
                               </div>
                               <div className="text-left sm:text-right">
-                                <span className="font-mono font-bold text-[#2D1E18]">
+                                <span className="font-mono font-bold text-slate-900">
                                   {parentUser?.phone || student.parentRelations?.[0]?.parent?.phone || 'No phone'}
                                 </span>
                                 {parentUser?.email && (
-                                  <span className="text-[#8D6E63] text-[11px] block">{parentUser.email}</span>
+                                  <span className="text-slate-400 text-[11px] block">{parentUser.email}</span>
                                 )}
                               </div>
                             </div>
@@ -521,11 +521,11 @@ export const StudentDetailsModal: React.FC<StudentDetailsModalProps> = ({
                   )}
 
                   {student.notes && (
-                    <div className="p-3.5 rounded-2xl bg-[#FDFBF7] border border-[#D7CCC8]/70">
-                      <span className="text-[11px] font-bold text-[#8D6E63] uppercase tracking-wider block mb-1">
+                    <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+                      <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
                         Remarks & Medical Notes
                       </span>
-                      <p className="text-xs text-[#4E342E]">{student.notes}</p>
+                      <p className="text-xs text-[var(--role-primary)]">{student.notes}</p>
                     </div>
                   )}
                 </div>
@@ -534,14 +534,14 @@ export const StudentDetailsModal: React.FC<StudentDetailsModalProps> = ({
               {/* TAB 2: ACADEMIC & ATTENDANCE SUMMARY */}
               {activeTab === 'academics' && (
                 <div className="space-y-4">
-                  <div className="bg-[#FDFBF7] border border-[#D7CCC8] rounded-2xl p-5 space-y-3">
-                    <h4 className="text-xs font-bold text-[#4E342E] uppercase tracking-wider flex items-center gap-1.5 border-b border-[#EFEBE9] pb-2">
-                      <BookOpen className="w-3.5 h-3.5 text-[#6D4C41]" /> Current Batch Enrollment
+                  <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
+                    <h4 className="text-xs font-bold text-[var(--role-primary)] uppercase tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
+                      <BookOpen className="w-3.5 h-3.5 text-slate-500" /> Current Batch Enrollment
                     </h4>
                     {student.enrollments && student.enrollments.length > 0 ? (
                       student.enrollments.map((enr: any) => (
                         <div key={enr.id} className="flex items-center justify-between text-xs py-1">
-                          <span className="font-semibold text-[#2D1E18]">
+                          <span className="font-semibold text-slate-900">
                             {enr.batch?.name} ({enr.batch?.academicYear})
                           </span>
                           <span className="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 text-[10px]">
@@ -550,19 +550,19 @@ export const StudentDetailsModal: React.FC<StudentDetailsModalProps> = ({
                         </div>
                       ))
                     ) : (
-                      <p className="text-xs text-[#8D6E63]">Not currently assigned to an active class batch.</p>
+                      <p className="text-xs text-slate-400">Not currently assigned to an active class batch.</p>
                     )}
                   </div>
 
-                  <div className="bg-[#FDFBF7] border border-[#D7CCC8] rounded-2xl p-5 space-y-3">
-                    <h4 className="text-xs font-bold text-[#4E342E] uppercase tracking-wider flex items-center gap-1.5 border-b border-[#EFEBE9] pb-2">
-                      <Clock className="w-3.5 h-3.5 text-[#6D4C41]" /> Recent Attendance Events (Last 10)
+                  <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
+                    <h4 className="text-xs font-bold text-[var(--role-primary)] uppercase tracking-wider flex items-center gap-1.5 border-b border-slate-100 pb-2">
+                      <Clock className="w-3.5 h-3.5 text-slate-500" /> Recent Attendance Events (Last 10)
                     </h4>
                     {student.attendanceEvents && student.attendanceEvents.length > 0 ? (
-                      <div className="divide-y divide-[#EFEBE9] text-xs">
+                      <div className="divide-y divide-slate-100 text-xs">
                         {student.attendanceEvents.map((att: any) => (
                           <div key={att.id} className="py-2 flex items-center justify-between">
-                            <span className="text-[#4E342E]">{formatKolkataDateTime(att.eventTime)}</span>
+                            <span className="text-[var(--role-primary)]">{formatKolkataDateTime(att.eventTime)}</span>
                             <span className="font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded text-[10px]">
                               {att.eventType} {att.isLate && '(LATE)'}
                             </span>
@@ -570,7 +570,7 @@ export const StudentDetailsModal: React.FC<StudentDetailsModalProps> = ({
                         ))}
                       </div>
                     ) : (
-                      <p className="text-xs text-[#8D6E63]">No attendance records logged yet.</p>
+                      <p className="text-xs text-slate-400">No attendance records logged yet.</p>
                     )}
                   </div>
                 </div>
@@ -580,10 +580,10 @@ export const StudentDetailsModal: React.FC<StudentDetailsModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-[#EFEBE9] bg-[#FDFBF7] flex justify-end">
+        <div className="p-4 border-t border-slate-100 bg-slate-50 flex justify-end">
           <button
             onClick={onClose}
-            className="bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-bold px-5 py-2.5 rounded-xl transition shadow-md"
+            className="bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white text-xs font-bold px-5 py-2.5 rounded-xl transition shadow-md"
           >
             Close Details
           </button>

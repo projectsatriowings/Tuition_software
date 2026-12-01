@@ -159,10 +159,10 @@ const AppContent: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="h-screen bg-[#F7F2EF] overflow-hidden flex items-center justify-center text-[#3E2723]">
+      <div className="h-screen bg-slate-50 overflow-hidden flex items-center justify-center text-indigo-700">
         <div className="flex items-center gap-3">
-          <div className="w-4 h-4 rounded-full bg-[#4E342E] animate-ping"></div>
-          <span className="text-sm font-semibold text-[#6D4C41]">Loading TuitionOS...</span>
+          <div className="w-4 h-4 rounded-full bg-indigo-600 animate-ping"></div>
+          <span className="text-sm font-semibold text-slate-500">Loading TuitionOS...</span>
         </div>
       </div>
     );
@@ -188,7 +188,17 @@ const AppContent: React.FC = () => {
   const theme = getRoleTheme(user.role);
 
   return (
-    <div className={`h-screen bg-gradient-to-br ${theme.pageBg} overflow-hidden text-slate-900 flex flex-col font-sans`}>
+    <div
+      style={
+        {
+          '--role-primary': theme.hexPrimary,
+          '--role-hover': theme.hexHover,
+          '--role-soft': theme.hexSoft,
+          '--role-text': theme.hexText,
+        } as React.CSSProperties
+      }
+      className={`h-screen bg-gradient-to-br ${theme.pageBg} overflow-hidden text-slate-900 flex flex-col font-sans`}
+    >
       <Navbar onToggleMobileMenu={() => setMobileMenuOpen((prev) => !prev)} isMobileMenuOpen={mobileMenuOpen} />
 
       <div className="flex flex-1 min-h-0 overflow-hidden relative">

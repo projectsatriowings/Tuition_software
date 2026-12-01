@@ -3,35 +3,50 @@ import { prisma } from '../../prisma.js';
 import { z } from 'zod';
 import crypto from 'crypto';
 import { AuthenticatedRequest } from '../../middleware/auth.js';
-import { hashPassword } from '../../utils/security.js';
+import { hashPassword, generateSecureRandomToken } from '../../utils/security.js';
+import { phone10Schema, pin6Schema } from '../../utils/validation.js';
+import { setInstituteSubscription, setInstituteAiToggles } from './governance.service.js';
 
 // Validation Schemas
 export const createInstituteSchema = z.object({
   code: z.string().min(2, 'Code must be at least 2 characters').max(20).regex(/^[A-Z0-9_-]+$/i, 'Alphanumeric, dash or underscore only').optional(),
-  name: z.string().min(2, 'Institute name is required').max(100),
+  name: z.string().trim().min(2, 'Institute name is required').max(100),
   legalName: z.string().optional(),
-  address: z.string().optional(),
-  city: z.string().optional(),
-  state: z.string().optional(),
-  postalCode: z.string().optional(),
-  phone: z.string().optional(),
-  email: z.string().email('Invalid institute email').optional().or(z.literal('')),
+  address: z.string().trim().min(1, 'Institute address is required'),
+  city: z.string().trim().min(1, 'City is required'),
+  state: z.string().trim().min(1, 'State is required'),
+  postalCode: pin6Schema,
+  phone: phone10Schema,
+  email: z.string().trim().email('Valid institute email is required'),
   // Required initial Academic Admin provisioning
-  adminFullName: z.string().min(2, 'Academic Admin full name is required').max(100),
-  adminEmail: z.string().email('Valid Academic Admin login email is required'),
-  adminPhone: z.string().optional().or(z.literal('')),
-  adminInitialPassword: z.string().min(8, 'Admin password must be at least 8 characters'),
+  adminFullName: z.string().trim().min(2, 'Academic Admin full name is required').max(100),
+  adminEmail: z.string().trim().email('Valid Academic Admin login email is required'),
+  adminPhone: phone10Schema,
+  adminInitialPassword: z.string().min(8, 'Admin password must be at least 8 characters').optional(),
+  // Initial Subscription & AI Module Allocation
+  subscription: z.object({
+    plan: z.enum(['BASIC', 'PRO', 'ENTERPRISE']).default('PRO'),
+    billingStatus: z.enum(['ACTIVE', 'TRIAL', 'PAST_DUE']).default('ACTIVE'),
+    maxStudents: z.coerce.number().int().min(10).default(500),
+    maxStaff: z.coerce.number().int().min(2).default(50),
+    maxBranches: z.coerce.number().int().min(1).default(5),
+  }).optional(),
+  aiModules: z.object({
+    evaluateAi: z.boolean().default(true),
+    questionPaperAi: z.boolean().default(true),
+    edugenAi: z.boolean().default(true),
+  }).optional(),
 });
 
 export const updateInstituteSchema = z.object({
-  name: z.string().min(2).optional(),
+  name: z.string().trim().min(2).optional(),
   legalName: z.string().optional(),
-  address: z.string().optional(),
-  city: z.string().optional(),
-  state: z.string().optional(),
-  postalCode: z.string().optional(),
-  phone: z.string().optional(),
-  email: z.string().email().optional().or(z.literal('')),
+  address: z.string().trim().optional(),
+  city: z.string().trim().optional(),
+  state: z.string().trim().optional(),
+  postalCode: pin6Schema.optional(),
+  phone: phone10Schema.optional(),
+  email: z.string().trim().email().optional().or(z.literal('')),
   settingsJson: z.record(z.any()).optional(),
 });
 
@@ -41,9 +56,9 @@ export const updateStatusSchema = z.object({
 });
 
 export const updateAdminAccountSchema = z.object({
-  fullName: z.string().min(2, 'Full name must be at least 2 characters').max(100).optional(),
-  email: z.string().email('Invalid email address').optional(),
-  phone: z.string().optional().nullable(),
+  fullName: z.string().trim().min(2, 'Full name must be at least 2 characters').max(100).optional(),
+  email: z.string().trim().email('Invalid email address').optional(),
+  phone: phone10Schema.optional().nullable(),
   isActive: z.boolean().optional(),
 });
 
@@ -182,6 +197,9 @@ export async function createInstitute(req: AuthenticatedRequest, res: Response) 
       }
     }
 
+    const generatedAdminPassword =
+      data.adminInitialPassword?.trim() || `Admin@${generateSecureRandomToken(4)}2026`;
+
     // Execute in transaction
     const result = await prisma.$transaction(async (tx) => {
       const institute = await tx.institute.create({
@@ -197,12 +215,12 @@ export async function createInstitute(req: AuthenticatedRequest, res: Response) 
           email: data.email?.trim() || null,
           status: 'ACTIVE',
           settingsJson: {
-            adminPasswordOnRecord: data.adminInitialPassword,
+            adminPasswordOnRecord: generatedAdminPassword,
           },
         },
       });
 
-      const passwordHash = await hashPassword(data.adminInitialPassword);
+      const passwordHash = await hashPassword(generatedAdminPassword);
 
       const adminUser = await tx.user.create({
         data: {
@@ -246,11 +264,17 @@ export async function createInstitute(req: AuthenticatedRequest, res: Response) 
       return { institute, adminUser };
     });
 
+    // Persist initial Subscription & AI Module entitlements for the newly onboarded institute
+    const { next: subscription } = setInstituteSubscription(result.institute.id, data.subscription || {});
+    const { next: aiModules } = setInstituteAiToggles(result.institute.id, data.aiModules || {});
+
     return res.status(201).json({
       success: true,
       message: 'Institute and initial Academic Admin created successfully',
       data: {
         institute: result.institute,
+        subscription,
+        aiModules,
         initialAdmin: {
           id: result.adminUser.id,
           email: result.adminUser.email,
@@ -259,6 +283,7 @@ export async function createInstitute(req: AuthenticatedRequest, res: Response) 
           role: result.adminUser.role,
           isActive: result.adminUser.isActive,
           mustChangePassword: result.adminUser.mustChangePassword,
+          temporaryPassword: generatedAdminPassword,
         },
       },
     });

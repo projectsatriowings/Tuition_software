@@ -2,6 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { apiFetch } from '../services/api';
 import { useAuth } from '../context/useAuth';
 import {
+  sanitizePhone10,
+  sanitizePin6,
+  isValidPhone10,
+  isValidPin6,
+  isValidEmail,
+  isRequiredFilled,
+} from '../utils/formValidation';
+import {
   Building2,
   Users,
   GraduationCap,
@@ -302,6 +310,26 @@ export const BranchManagement: React.FC = () => {
 
   const handleSaveBranch = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isRequiredFilled(branchForm.name)) {
+      setFeedbackMsg({ type: 'error', text: 'Branch Name is required.' });
+      return;
+    }
+    if (!isValidPhone10(branchForm.phone)) {
+      setFeedbackMsg({ type: 'error', text: 'Branch Phone must be exactly 10 digits (numbers only).' });
+      return;
+    }
+    if (!isValidEmail(branchForm.email)) {
+      setFeedbackMsg({ type: 'error', text: 'Please enter a valid Branch Email address.' });
+      return;
+    }
+    if (!isRequiredFilled(branchForm.address) || !isRequiredFilled(branchForm.city) || !isRequiredFilled(branchForm.state)) {
+      setFeedbackMsg({ type: 'error', text: 'Street Address, City, and State are required.' });
+      return;
+    }
+    if (!isValidPin6(branchForm.pincode)) {
+      setFeedbackMsg({ type: 'error', text: 'Pincode must be exactly 6 digits (numbers only).' });
+      return;
+    }
     setActionLoading(true);
     try {
       const existingCodes = branches
@@ -1225,19 +1253,25 @@ export const BranchManagement: React.FC = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="font-bold text-slate-900 block mb-1">Phone</label>
+                  <label className="font-bold text-slate-900 block mb-1">Phone *</label>
                   <input
                     type="tel"
-                    placeholder="+91 98765 43210"
+                    inputMode="numeric"
+                    required
+                    maxLength={10}
+                    pattern="\d{10}"
+                    title="Enter a valid 10-digit phone number (numbers only)"
+                    placeholder="10-digit mobile / landline"
                     value={branchForm.phone}
-                    onChange={(e) => setBranchForm({ ...branchForm, phone: e.target.value })}
+                    onChange={(e) => setBranchForm({ ...branchForm, phone: sanitizePhone10(e.target.value) })}
                     className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-500"
                   />
                 </div>
                 <div>
-                  <label className="font-bold text-slate-900 block mb-1">Email</label>
+                  <label className="font-bold text-slate-900 block mb-1">Email *</label>
                   <input
                     type="email"
+                    required
                     placeholder="branch@academy.com"
                     value={branchForm.email}
                     onChange={(e) => setBranchForm({ ...branchForm, email: e.target.value })}
@@ -1247,9 +1281,10 @@ export const BranchManagement: React.FC = () => {
               </div>
 
               <div>
-                <label className="font-bold text-slate-900 block mb-1">Street Address</label>
+                <label className="font-bold text-slate-900 block mb-1">Street Address *</label>
                 <input
                   type="text"
+                  required
                   placeholder="Plot 12, Main Road"
                   value={branchForm.address}
                   onChange={(e) => setBranchForm({ ...branchForm, address: e.target.value })}
@@ -1259,9 +1294,10 @@ export const BranchManagement: React.FC = () => {
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="font-bold text-slate-900 block mb-1">City</label>
+                  <label className="font-bold text-slate-900 block mb-1">City *</label>
                   <input
                     type="text"
+                    required
                     placeholder="Chennai"
                     value={branchForm.city}
                     onChange={(e) => setBranchForm({ ...branchForm, city: e.target.value })}
@@ -1269,9 +1305,10 @@ export const BranchManagement: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="font-bold text-slate-900 block mb-1">State</label>
+                  <label className="font-bold text-slate-900 block mb-1">State *</label>
                   <input
                     type="text"
+                    required
                     placeholder="Tamil Nadu"
                     value={branchForm.state}
                     onChange={(e) => setBranchForm({ ...branchForm, state: e.target.value })}
@@ -1279,12 +1316,17 @@ export const BranchManagement: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="font-bold text-slate-900 block mb-1">Pincode</label>
+                  <label className="font-bold text-slate-900 block mb-1">Pincode *</label>
                   <input
                     type="text"
+                    inputMode="numeric"
+                    required
+                    maxLength={6}
+                    pattern="\d{6}"
+                    title="Enter a valid 6-digit Pincode (numbers only)"
                     placeholder="600001"
                     value={branchForm.pincode}
-                    onChange={(e) => setBranchForm({ ...branchForm, pincode: e.target.value })}
+                    onChange={(e) => setBranchForm({ ...branchForm, pincode: sanitizePin6(e.target.value) })}
                     className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
                   />
                 </div>

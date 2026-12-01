@@ -25,7 +25,7 @@ export const AudioWavePlayer: React.FC<AudioWavePlayerProps> = ({
   duration: initialDuration,
   title,
   className = '',
-  accentColor = '#4E342E',
+  accentColor = '#4F46E5',
   compact = false,
 }) => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -248,9 +248,9 @@ export const AudioWavePlayer: React.FC<AudioWavePlayerProps> = ({
   if (loadingMedia) {
     return (
       <div
-        className={`relative w-full rounded-2xl bg-white border border-[#D7CCC8]/80 shadow-sm p-3.5 flex items-center gap-2.5 text-xs text-[#6D4C41] ${className}`}
+        className={`relative w-full rounded-2xl bg-white border border-slate-200/80 shadow-sm p-3.5 flex items-center gap-2.5 text-xs text-slate-500 ${className}`}
       >
-        <Loader2 className="w-4 h-4 animate-spin text-[#4E342E]" />
+        <Loader2 className="w-4 h-4 animate-spin text-indigo-600" />
         <span>Loading voice note...</span>
       </div>
     );
@@ -269,7 +269,7 @@ export const AudioWavePlayer: React.FC<AudioWavePlayerProps> = ({
 
   return (
     <div
-      className={`relative w-full rounded-2xl bg-white border border-[#D7CCC8]/80 shadow-sm p-3.5 transition-all hover:border-[#BCAAA4] ${className}`}
+      className={`relative w-full rounded-2xl bg-white border border-slate-200/80 shadow-sm p-3.5 transition-all hover:border-slate-300 ${className}`}
     >
       <audio
         ref={audioRef}
@@ -298,8 +298,8 @@ export const AudioWavePlayer: React.FC<AudioWavePlayerProps> = ({
           onClick={togglePlay}
           className={`relative group shrink-0 w-11 h-11 rounded-full flex items-center justify-center transition-all shadow-md active:scale-95 ${
             isPlaying
-              ? 'bg-[#3E2723] text-amber-200 ring-4 ring-[#4E342E]/20'
-              : 'bg-[#4E342E] hover:bg-[#3E2723] text-white hover:scale-105'
+              ? 'bg-indigo-700 text-amber-200 ring-4 ring-indigo-600/20'
+              : 'bg-indigo-600 hover:bg-indigo-700 text-white hover:scale-105'
           }`}
           title={isPlaying ? 'Pause' : 'Play audio'}
           aria-label={isPlaying ? 'Pause' : 'Play audio'}
@@ -312,12 +312,12 @@ export const AudioWavePlayer: React.FC<AudioWavePlayerProps> = ({
 
           {/* Pulsing ring while playing */}
           {isPlaying && (
-            <span className="absolute -inset-1 rounded-full border-2 border-[#4E342E]/40 animate-ping pointer-events-none opacity-70" />
+            <span className="absolute -inset-1 rounded-full border-2 border-indigo-600/40 animate-ping pointer-events-none opacity-70" />
           )}
         </button>
 
         {/* Current Time Display */}
-        <div className="shrink-0 text-xs font-mono font-bold text-[#4E342E] w-10 text-center select-none">
+        <div className="shrink-0 text-xs font-mono font-bold text-indigo-600 w-10 text-center select-none">
           {formatTime(currentTime)}
         </div>
 
@@ -353,9 +353,9 @@ export const AudioWavePlayer: React.FC<AudioWavePlayerProps> = ({
                       className={`w-full max-w-[4px] rounded-full transition-[height] duration-100 ${
                         isPassed
                           ? isPlaying
-                            ? 'bg-[#3E2723] animate-[audio-wave_1s_ease-in-out_infinite_alternate]'
-                            : 'bg-[#4E342E]'
-                          : 'bg-[#D7CCC8]/70 group-hover/track:bg-[#BCAAA4]'
+                            ? 'bg-indigo-700 animate-[audio-wave_1s_ease-in-out_infinite_alternate]'
+                            : 'bg-indigo-600'
+                          : 'bg-slate-200/70 group-hover/track:bg-slate-300'
                       }`}
                     />
                   </div>
@@ -364,15 +364,15 @@ export const AudioWavePlayer: React.FC<AudioWavePlayerProps> = ({
             </div>
 
             {/* Seamless Audio Line Scrubber Track */}
-            <div className="relative w-full h-1.5 rounded-full bg-[#EFEBE9] pointer-events-none">
+            <div className="relative w-full h-1.5 rounded-full bg-slate-100 pointer-events-none">
               {/* Filled Played Progress Line */}
               <div
                 style={{ width: `${progressPercent}%` }}
-                className="absolute left-0 top-0 bottom-0 rounded-full bg-[#4E342E]"
+                className="absolute left-0 top-0 bottom-0 rounded-full bg-indigo-600"
               >
                 {/* Scrubber Thumb Knob - Physically anchored at the leading tip of the progress line! */}
                 <div
-                  className={`absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-3.5 h-3.5 rounded-full bg-white border-2 border-[#4E342E] shadow-md transition-transform pointer-events-none ${
+                  className={`absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-3.5 h-3.5 rounded-full bg-white border-2 border-indigo-600 shadow-md transition-transform pointer-events-none ${
                     isSeeking ? 'scale-125 ring-2 ring-amber-400' : 'group-hover/track:scale-110'
                   }`}
                 />
@@ -383,7 +383,7 @@ export const AudioWavePlayer: React.FC<AudioWavePlayerProps> = ({
             {hoverPosition && (
               <div
                 style={{ left: `${hoverPosition.x}px` }}
-                className="absolute -top-7 -translate-x-1/2 bg-[#2D1E18] text-white text-[10px] font-mono font-semibold px-2 py-0.5 rounded-md shadow pointer-events-none whitespace-nowrap z-20"
+                className="absolute -top-7 -translate-x-1/2 bg-slate-900 text-white text-[10px] font-mono font-semibold px-2 py-0.5 rounded-md shadow pointer-events-none whitespace-nowrap z-20"
               >
                 {formatTime(hoverPosition.time)}
               </div>
@@ -392,7 +392,7 @@ export const AudioWavePlayer: React.FC<AudioWavePlayerProps> = ({
         </div>
 
         {/* Total Duration Readout */}
-        <div className="shrink-0 text-xs font-mono font-medium text-[#8D6E63] w-10 text-center select-none">
+        <div className="shrink-0 text-xs font-mono font-medium text-slate-400 w-10 text-center select-none">
           {formatTime(totalDuration && isFinite(totalDuration) && totalDuration > 0 ? totalDuration : (safeDuration > 1 ? safeDuration : 0))}
         </div>
 
@@ -400,7 +400,7 @@ export const AudioWavePlayer: React.FC<AudioWavePlayerProps> = ({
         <button
           type="button"
           onClick={cycleSpeed}
-          className="shrink-0 px-2 py-1 text-[11px] font-bold font-mono rounded-lg border border-[#D7CCC8] text-[#4E342E] hover:bg-[#F7F2EF] hover:border-[#BCAAA4] transition-colors"
+          className="shrink-0 px-2 py-1 text-[11px] font-bold font-mono rounded-lg border border-slate-200 text-indigo-600 hover:bg-slate-50 hover:border-slate-300 transition-colors"
           title={`Playback Speed: ${playbackRate}x`}
         >
           {playbackRate}x
@@ -415,7 +415,7 @@ export const AudioWavePlayer: React.FC<AudioWavePlayerProps> = ({
               setIsMuted(!isMuted);
             }
           }}
-          className="shrink-0 p-2 rounded-xl text-[#6D4C41] hover:text-[#2D1E18] hover:bg-[#F7F2EF] transition-colors"
+          className="shrink-0 p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-colors"
           title={isMuted ? 'Unmute' : 'Mute'}
         >
           {isMuted ? (
@@ -428,12 +428,12 @@ export const AudioWavePlayer: React.FC<AudioWavePlayerProps> = ({
 
       {/* Optional Live Indicator Pill when playing */}
       {isPlaying && (
-        <div className="mt-2 pt-2 border-t border-[#F5EBE6] flex items-center justify-between text-[11px] text-[#6D4C41]">
+        <div className="mt-2 pt-2 border-t border-[#F5EBE6] flex items-center justify-between text-[11px] text-slate-500">
           <span className="flex items-center gap-1.5 font-medium">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             Audio line active • Playing at {playbackRate}x
           </span>
-          <span className="font-mono text-[#8D6E63]">
+          <span className="font-mono text-slate-400">
             {Math.round(progressPercent)}% completed
           </span>
         </div>

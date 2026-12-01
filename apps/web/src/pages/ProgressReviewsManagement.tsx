@@ -559,7 +559,7 @@ export const ProgressReviewsManagement: React.FC = () => {
               resetFeedbackForm();
               setActiveTab('log-report');
             }}
-            className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-xs shadow-sm self-start sm:self-auto transition-all"
+            className="flex items-center gap-2 px-4 py-2.5 bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white rounded-xl font-bold text-xs shadow-sm self-start sm:self-auto transition-all"
           >
             <Plus className="w-4 h-4" /> Log Progress Report
           </button>
@@ -572,7 +572,7 @@ export const ProgressReviewsManagement: React.FC = () => {
           onClick={() => setActiveTab('progress')}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
             activeTab === 'progress'
-              ? 'bg-blue-600 text-white shadow-sm'
+              ? 'bg-[var(--role-primary)] text-white shadow-sm'
               : 'text-slate-500 hover:text-slate-900'
           }`}
         >
@@ -594,7 +594,7 @@ export const ProgressReviewsManagement: React.FC = () => {
             }}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
               activeTab === 'log-report'
-                ? 'bg-blue-600 text-white shadow-sm'
+                ? 'bg-[var(--role-primary)] text-white shadow-sm'
                 : 'text-slate-500 hover:text-slate-900'
             }`}
           >
@@ -606,7 +606,7 @@ export const ProgressReviewsManagement: React.FC = () => {
             onClick={() => setActiveTab('parent_inquiries')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
               activeTab === 'parent_inquiries'
-                ? 'bg-blue-600 text-white shadow-sm'
+                ? 'bg-[var(--role-primary)] text-white shadow-sm'
                 : 'text-slate-500 hover:text-slate-900'
             }`}
           >
@@ -618,7 +618,7 @@ export const ProgressReviewsManagement: React.FC = () => {
             onClick={() => setActiveTab('inquiries')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
               activeTab === 'inquiries'
-                ? 'bg-blue-600 text-white shadow-sm'
+                ? 'bg-[var(--role-primary)] text-white shadow-sm'
                 : 'text-slate-500 hover:text-slate-900'
             }`}
           >
@@ -657,7 +657,7 @@ export const ProgressReviewsManagement: React.FC = () => {
           {/* Filters Bar (Student) */}
           {isStudent && (
             <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-wrap items-center gap-3">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-blue-600">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--role-primary)]">
                 <Filter className="w-3.5 h-3.5" /> Filters:
               </div>
 
@@ -704,7 +704,7 @@ export const ProgressReviewsManagement: React.FC = () => {
           {/* Filters Bar (Staff & Admin) */}
           {isStaffOrAdmin && (
             <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-wrap items-center gap-3">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-blue-600">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--role-primary)]">
                 <Filter className="w-3.5 h-3.5" /> Filters:
               </div>
 
@@ -794,7 +794,7 @@ export const ProgressReviewsManagement: React.FC = () => {
           {loading ? (
             <div className="p-16 text-center text-slate-400 text-xs flex flex-col items-center justify-center gap-3">
               <div className="w-6 h-6 rounded-full bg-slate-500 animate-ping" />
-              <span className="font-bold text-blue-600">Loading academic progress reports...</span>
+              <span className="font-bold text-[var(--role-primary)]">Loading academic progress reports...</span>
             </div>
           ) : filteredFeedbacks.length === 0 ? (
             <div className="p-12 text-center rounded-3xl bg-white border border-slate-200 text-slate-400 text-xs shadow-sm space-y-3">
@@ -817,7 +817,7 @@ export const ProgressReviewsManagement: React.FC = () => {
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-200/40 text-blue-600 border border-slate-300">
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-200/40 text-[var(--role-primary)] border border-slate-300">
                           {fb.periodType || 'TERM'} &bull; {fb.termName}
                         </span>
                         <span
@@ -955,7 +955,7 @@ export const ProgressReviewsManagement: React.FC = () => {
           {/* Filters Bar */}
           <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold text-blue-600 uppercase tracking-wider flex items-center gap-1.5 mr-1">
+              <span className="text-xs font-bold text-[var(--role-primary)] uppercase tracking-wider flex items-center gap-1.5 mr-1">
                 <Filter className="w-3.5 h-3.5" /> Status:
               </span>
               {(['ALL', 'OPEN', 'RESPONDED', 'RESOLVED'] as const).map((st) => (
@@ -964,7 +964,7 @@ export const ProgressReviewsManagement: React.FC = () => {
                   onClick={() => setFeedbackFilterStatus(st)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                     feedbackFilterStatus === st
-                      ? 'bg-blue-600 text-white shadow-xs'
+                      ? 'bg-[var(--role-primary)] text-white shadow-xs'
                       : 'bg-slate-50 text-slate-500 hover:bg-slate-100'
                   }`}
                 >
@@ -1008,7 +1008,7 @@ export const ProgressReviewsManagement: React.FC = () => {
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-600/10 text-blue-600 border border-slate-200">
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[var(--role-primary)]/10 text-[var(--role-primary)] border border-slate-200">
                         {fb.category}
                       </span>
                       <span
@@ -1106,7 +1106,7 @@ export const ProgressReviewsManagement: React.FC = () => {
                           setStaffResponseText(fb.teacherResponse || '');
                           setStaffResponseStatus(fb.status === 'RESOLVED' ? 'RESOLVED' : 'RESPONDED');
                         }}
-                        className="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5"
+                        className="px-4 py-1.5 rounded-xl bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5"
                       >
                         <Send className="w-3.5 h-3.5" />
                         {fb.teacherResponse ? 'Update Response' : 'Reply to Parent'}
@@ -1126,7 +1126,7 @@ export const ProgressReviewsManagement: React.FC = () => {
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 border border-slate-200 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <MessageSquare className="w-4 h-4 text-blue-600" /> Respond to Parent Feedback
+                <MessageSquare className="w-4 h-4 text-[var(--role-primary)]" /> Respond to Parent Feedback
               </h3>
               <button
                 onClick={() => setRespondingFeedback(null)}
@@ -1146,7 +1146,7 @@ export const ProgressReviewsManagement: React.FC = () => {
 
             <form onSubmit={handleStaffSubmitResponse} className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-blue-600 mb-1">Your Response *</label>
+                <label className="block text-xs font-semibold text-[var(--role-primary)] mb-1">Your Response *</label>
                 <textarea
                   rows={4}
                   required
@@ -1181,7 +1181,7 @@ export const ProgressReviewsManagement: React.FC = () => {
                   <button
                     type="submit"
                     disabled={submittingStaffResponse}
-                    className="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-sm transition-all disabled:opacity-50 flex items-center gap-1.5"
+                    className="px-4 py-1.5 bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white rounded-xl text-xs font-bold shadow-sm transition-all disabled:opacity-50 flex items-center gap-1.5"
                   >
                     <Send className="w-3.5 h-3.5" />
                     {submittingStaffResponse ? 'Saving...' : 'Submit Response'}
@@ -1209,7 +1209,7 @@ export const ProgressReviewsManagement: React.FC = () => {
               <form onSubmit={handleSubmitInquiry} className="space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-blue-600 mb-1">Select Child *</label>
+                    <label className="block text-xs font-semibold text-[var(--role-primary)] mb-1">Select Child *</label>
                     <select
                       required
                       value={selectedChildId}
@@ -1226,7 +1226,7 @@ export const ProgressReviewsManagement: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-blue-600 mb-1">Category *</label>
+                    <label className="block text-xs font-semibold text-[var(--role-primary)] mb-1">Category *</label>
                     <select
                       value={inquiryCategory}
                       onChange={(e) => setInquiryCategory(e.target.value)}
@@ -1242,7 +1242,7 @@ export const ProgressReviewsManagement: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-blue-600 mb-1">Subject / Topic *</label>
+                    <label className="block text-xs font-semibold text-[var(--role-primary)] mb-1">Subject / Topic *</label>
                     <input
                       type="text"
                       required
@@ -1255,7 +1255,7 @@ export const ProgressReviewsManagement: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-blue-600 mb-1">Message Details *</label>
+                  <label className="block text-xs font-semibold text-[var(--role-primary)] mb-1">Message Details *</label>
                   <textarea
                     rows={3}
                     required
@@ -1270,7 +1270,7 @@ export const ProgressReviewsManagement: React.FC = () => {
                   <button
                     type="submit"
                     disabled={submittingInquiry}
-                    className="flex items-center gap-1.5 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-sm transition-all disabled:opacity-50"
+                    className="flex items-center gap-1.5 px-5 py-2.5 bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white rounded-xl text-xs font-bold shadow-sm transition-all disabled:opacity-50"
                   >
                     <Send className="w-3.5 h-3.5" />
                     {submittingInquiry ? 'Sending...' : 'Send Private Inquiry'}
@@ -1319,7 +1319,7 @@ export const ProgressReviewsManagement: React.FC = () => {
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200/40 text-blue-600">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200/40 text-[var(--role-primary)]">
                             {rev.category || 'GENERAL'}
                           </span>
                           <span
@@ -1372,7 +1372,7 @@ export const ProgressReviewsManagement: React.FC = () => {
 markNotificationEntityAsRead('PROGRESS_REPORT', rev.id);
                             setReplyText(rev.replyText || '');
                           }}
-                          className="flex items-center gap-1 text-xs text-blue-600 hover:underline font-bold"
+                          className="flex items-center gap-1 text-xs text-[var(--role-primary)] hover:underline font-bold"
                         >
                           <MessageCircle className="w-3.5 h-3.5" />
                           {rev.replyText ? 'Edit Response' : 'Reply to Parent'}
@@ -1411,7 +1411,7 @@ markNotificationEntityAsRead('PROGRESS_REPORT', rev.id);
                             <button
                               onClick={() => handleSendReply(rev.id)}
                               disabled={submittingReply}
-                              className="px-3.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold"
+                              className="px-3.5 py-1 bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white rounded-lg text-xs font-bold"
                             >
                               {submittingReply ? 'Sending...' : 'Submit Reply'}
                             </button>
@@ -1434,7 +1434,7 @@ markNotificationEntityAsRead('PROGRESS_REPORT', rev.id);
             {/* Header with Title & Action */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
               <div className="flex items-center gap-3">
-                <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100 text-blue-600">
+                <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100 text-[var(--role-primary)]">
                   <Sparkles className="w-6 h-6" />
                 </div>
                 <div>
@@ -1475,7 +1475,7 @@ markNotificationEntityAsRead('PROGRESS_REPORT', rev.id);
                 onClick={() => setActiveFormSection('all')}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
                   activeFormSection === 'all'
-                    ? 'bg-blue-600 text-white shadow-sm'
+                    ? 'bg-[var(--role-primary)] text-white shadow-sm'
                     : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
@@ -1486,7 +1486,7 @@ markNotificationEntityAsRead('PROGRESS_REPORT', rev.id);
                 onClick={() => setActiveFormSection('target')}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
                   activeFormSection === 'target'
-                    ? 'bg-blue-600 text-white shadow-sm'
+                    ? 'bg-[var(--role-primary)] text-white shadow-sm'
                     : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
@@ -1497,7 +1497,7 @@ markNotificationEntityAsRead('PROGRESS_REPORT', rev.id);
                 onClick={() => setActiveFormSection('metrics')}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
                   activeFormSection === 'metrics'
-                    ? 'bg-blue-600 text-white shadow-sm'
+                    ? 'bg-[var(--role-primary)] text-white shadow-sm'
                     : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
@@ -1508,7 +1508,7 @@ markNotificationEntityAsRead('PROGRESS_REPORT', rev.id);
                 onClick={() => setActiveFormSection('remarks')}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
                   activeFormSection === 'remarks'
-                    ? 'bg-blue-600 text-white shadow-sm'
+                    ? 'bg-[var(--role-primary)] text-white shadow-sm'
                     : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
@@ -1519,16 +1519,16 @@ markNotificationEntityAsRead('PROGRESS_REPORT', rev.id);
             <div className="space-y-6">
               {/* SECTION 1: TARGET STUDENT & ACADEMIC ALLOCATION */}
               {(activeFormSection === 'all' || activeFormSection === 'target') && (
-                <div className="p-5 sm:p-6 rounded-2xl bg-[#FAF7F5] border border-slate-100 space-y-4">
+                <div className="p-5 sm:p-6 rounded-2xl bg-slate-50 border border-slate-100 space-y-4">
                   <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
-                    <span className="w-6 h-6 rounded-lg bg-blue-600 text-white text-xs font-bold flex items-center justify-center">1</span>
+                    <span className="w-6 h-6 rounded-lg bg-[var(--role-primary)] text-white text-xs font-bold flex items-center justify-center">1</span>
                     <h3 className="text-sm font-bold text-slate-900">Target Student & Academic Term Details</h3>
                   </div>
 
                   {/* Batch, Subject, Student Row */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-blue-600 mb-1">Batch *</label>
+                      <label className="block text-xs font-bold text-[var(--role-primary)] mb-1">Batch *</label>
                       <select
                         required
                         disabled={!!editingFeedbackId}
@@ -1546,7 +1546,7 @@ markNotificationEntityAsRead('PROGRESS_REPORT', rev.id);
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-blue-600 mb-1">Subject (Optional)</label>
+                      <label className="block text-xs font-bold text-[var(--role-primary)] mb-1">Subject (Optional)</label>
                       <select
                         disabled={!formBatchId}
                         value={formSubjectId}
@@ -1563,7 +1563,7 @@ markNotificationEntityAsRead('PROGRESS_REPORT', rev.id);
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-blue-600 mb-1">
+                      <label className="block text-xs font-bold text-[var(--role-primary)] mb-1">
                         Student * {loadingBatchStudents && <span className="font-normal text-[10px] text-slate-400">(Loading students...)</span>}
                       </label>
                       <select
@@ -1586,7 +1586,7 @@ markNotificationEntityAsRead('PROGRESS_REPORT', rev.id);
                   {/* Term, Period Type, Rating Row */}
                   <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 pt-1">
                     <div className="sm:col-span-2">
-                      <label className="block text-xs font-bold text-blue-600 mb-1">Report Title / Term *</label>
+                      <label className="block text-xs font-bold text-[var(--role-primary)] mb-1">Report Title / Term *</label>
                       <input
                         type="text"
                         required
@@ -1598,7 +1598,7 @@ markNotificationEntityAsRead('PROGRESS_REPORT', rev.id);
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-blue-600 mb-1">Period Type</label>
+                      <label className="block text-xs font-bold text-[var(--role-primary)] mb-1">Period Type</label>
                       <select
                         value={formPeriodType}
                         onChange={(e) => setFormPeriodType(e.target.value as any)}
@@ -1612,7 +1612,7 @@ markNotificationEntityAsRead('PROGRESS_REPORT', rev.id);
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-blue-600 mb-1">Overall Rating</label>
+                      <label className="block text-xs font-bold text-[var(--role-primary)] mb-1">Overall Rating</label>
                       <select
                         value={formRating}
                         onChange={(e) => setFormRating(parseInt(e.target.value, 10))}
@@ -1653,10 +1653,10 @@ markNotificationEntityAsRead('PROGRESS_REPORT', rev.id);
 
               {/* SECTION 2: SYSTEM PERFORMANCE AGGREGATES */}
               {(activeFormSection === 'all' || activeFormSection === 'metrics') && (
-                <div className="p-5 sm:p-6 rounded-2xl bg-[#FAF7F5] border border-slate-100 space-y-4">
+                <div className="p-5 sm:p-6 rounded-2xl bg-slate-50 border border-slate-100 space-y-4">
                   <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                     <div className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-blue-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+                      <span className="w-6 h-6 rounded-lg bg-[var(--role-primary)] text-white text-xs font-bold flex items-center justify-center">2</span>
                       <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
                         <Award className="w-4 h-4 text-slate-500" /> System Performance Aggregates
                       </h3>
@@ -1713,15 +1713,15 @@ markNotificationEntityAsRead('PROGRESS_REPORT', rev.id);
 
               {/* SECTION 3: TEACHER OBSERVATIONS & RECOMMENDATIONS */}
               {(activeFormSection === 'all' || activeFormSection === 'remarks') && (
-                <div className="p-5 sm:p-6 rounded-2xl bg-[#FAF7F5] border border-slate-100 space-y-4">
+                <div className="p-5 sm:p-6 rounded-2xl bg-slate-50 border border-slate-100 space-y-4">
                   <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
-                    <span className="w-6 h-6 rounded-lg bg-blue-600 text-white text-xs font-bold flex items-center justify-center">3</span>
+                    <span className="w-6 h-6 rounded-lg bg-[var(--role-primary)] text-white text-xs font-bold flex items-center justify-center">3</span>
                     <h3 className="text-sm font-bold text-slate-900">Teacher Observations & Recommendations</h3>
                   </div>
 
                   {/* Teacher Remarks */}
                   <div>
-                    <label className="block text-xs font-bold text-blue-600 mb-1">
+                    <label className="block text-xs font-bold text-[var(--role-primary)] mb-1">
                       Teacher Remarks & Observations <span className="text-rose-500">*</span>
                     </label>
                     <textarea
@@ -1737,7 +1737,7 @@ markNotificationEntityAsRead('PROGRESS_REPORT', rev.id);
                   {/* Strengths & Growth Areas */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-blue-600 mb-1">Key Strengths</label>
+                      <label className="block text-xs font-bold text-[var(--role-primary)] mb-1">Key Strengths</label>
                       <input
                         type="text"
                         placeholder="e.g. Quick problem solving, neat presentations, active questions"
@@ -1747,7 +1747,7 @@ markNotificationEntityAsRead('PROGRESS_REPORT', rev.id);
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-blue-600 mb-1">Growth Areas</label>
+                      <label className="block text-xs font-bold text-[var(--role-primary)] mb-1">Growth Areas</label>
                       <input
                         type="text"
                         placeholder="e.g. Needs to practice quadratic formula proofs and speed"
@@ -1760,7 +1760,7 @@ markNotificationEntityAsRead('PROGRESS_REPORT', rev.id);
 
                   {/* Recommended Actions */}
                   <div>
-                    <label className="block text-xs font-bold text-blue-600 mb-1">Recommended Actions for Student / Parent</label>
+                    <label className="block text-xs font-bold text-[var(--role-primary)] mb-1">Recommended Actions for Student / Parent</label>
                     <input
                       type="text"
                       placeholder="e.g. 20 minutes daily revision and attend Friday doubt-clearing sessions"
@@ -1791,7 +1791,7 @@ markNotificationEntityAsRead('PROGRESS_REPORT', rev.id);
                   type="button"
                   disabled={submittingFeedback}
                   onClick={() => handleSubmitFeedback(false)}
-                  className="flex-1 sm:flex-none px-5 py-2.5 bg-[#FAF7F5] hover:bg-slate-100 text-blue-600 border border-slate-200 rounded-xl text-xs font-bold shadow-sm transition-all disabled:opacity-50"
+                  className="flex-1 sm:flex-none px-5 py-2.5 bg-slate-50 hover:bg-slate-100 text-[var(--role-primary)] border border-slate-200 rounded-xl text-xs font-bold shadow-sm transition-all disabled:opacity-50"
                 >
                   Save as Draft
                 </button>
@@ -1799,7 +1799,7 @@ markNotificationEntityAsRead('PROGRESS_REPORT', rev.id);
                   type="button"
                   disabled={submittingFeedback}
                   onClick={() => handleSubmitFeedback(true)}
-                  className="flex-1 sm:flex-none px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md transition-all disabled:opacity-50 flex items-center justify-center gap-1.5"
+                  className="flex-1 sm:flex-none px-6 py-2.5 bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white rounded-xl text-xs font-bold shadow-md transition-all disabled:opacity-50 flex items-center justify-center gap-1.5"
                 >
                   <CheckCircle className="w-4 h-4 text-emerald-400" />
                   <span>{submittingFeedback ? 'Publishing...' : 'Publish Official Report'}</span>

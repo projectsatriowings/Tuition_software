@@ -7,6 +7,17 @@ import { AuthenticatedRequest } from '../../middleware/auth.js';
 import { hashPassword, generateSecureRandomToken } from '../../utils/security.js';
 import { generateNextEmployeeCode } from './staff-code.service.js';
 import { resolveAbsolutePath, getRelativeStorageKey } from '../../utils/storage.js';
+import { phone10Schema, pin6Schema } from '../../utils/validation.js';
+import { checkInstituteQuota } from '../institutes/governance.service.js';
+
+const optionalPhone10 = z.preprocess(
+  (v) => (typeof v === 'string' && v.trim() === '' ? null : v),
+  phone10Schema.optional().nullable()
+);
+const optionalPin6 = z.preprocess(
+  (v) => (typeof v === 'string' && v.trim() === '' ? null : v),
+  pin6Schema.optional().nullable()
+);
 
 
 function safeParseDate(dateVal?: string | null): Date | null {
@@ -16,9 +27,9 @@ function safeParseDate(dateVal?: string | null): Date | null {
 }
 
 export const createStaffSchema = z.object({
-  fullName: z.string().min(2, 'Staff full name is required'),
-  email: z.string().email('Valid email is required'),
-  phone: z.string().optional().nullable(),
+  fullName: z.string().trim().min(2, 'Staff full name is required'),
+  email: z.string().trim().email('Valid email is required'),
+  phone: phone10Schema,
   employeeCode: z.string().optional().nullable(),
   designation: z.string().min(2, 'Designation is required'), // e.g., "Senior Mathematics Faculty"
   qualification: z.string().optional().nullable(),
@@ -32,25 +43,25 @@ export const createStaffSchema = z.object({
   // Personal Details
   dob: z.string().optional().nullable(),
   gender: z.string().optional().nullable(),
-  altPhone: z.string().optional().nullable(),
-  personalEmail: z.string().optional().nullable(),
+  altPhone: optionalPhone10,
+  personalEmail: z.preprocess((v) => (typeof v === 'string' && v.trim() === '' ? null : v), z.string().trim().email('Invalid personal email').optional().nullable()),
   emergencyContactName: z.string().optional().nullable(),
   emergencyContactRelation: z.string().optional().nullable(),
-  emergencyContactPhone: z.string().optional().nullable(),
+  emergencyContactPhone: optionalPhone10,
 
   // Addresses
   currentAddressLine1: z.string().optional().nullable(),
   currentAddressLine2: z.string().optional().nullable(),
   currentCity: z.string().optional().nullable(),
   currentState: z.string().optional().nullable(),
-  currentPostalCode: z.string().optional().nullable(),
+  currentPostalCode: optionalPin6,
   currentCountry: z.string().optional().nullable(),
 
   permanentAddressLine1: z.string().optional().nullable(),
   permanentAddressLine2: z.string().optional().nullable(),
   permanentCity: z.string().optional().nullable(),
   permanentState: z.string().optional().nullable(),
-  permanentPostalCode: z.string().optional().nullable(),
+  permanentPostalCode: optionalPin6,
   permanentCountry: z.string().optional().nullable(),
   sameAsCurrentAddress: z.boolean().optional(),
 
@@ -64,10 +75,10 @@ export const createStaffSchema = z.object({
 });
 
 export const updateStaffSchema = z.object({
-  fullName: z.string().min(2).optional(),
-  phone: z.string().optional().nullable(),
+  fullName: z.string().trim().min(2).optional(),
+  phone: optionalPhone10,
   employeeCode: z.string().optional(),
-  designation: z.string().min(2).optional(),
+  designation: z.string().trim().min(2).optional(),
   qualification: z.string().optional().nullable(),
   permissionsJson: z.record(z.any()).optional().nullable(),
   avatarUrl: z.string().optional().nullable(),
@@ -76,25 +87,25 @@ export const updateStaffSchema = z.object({
   // Personal Details
   dob: z.string().optional().nullable(),
   gender: z.string().optional().nullable(),
-  altPhone: z.string().optional().nullable(),
-  personalEmail: z.string().optional().nullable(),
+  altPhone: optionalPhone10,
+  personalEmail: z.preprocess((v) => (typeof v === 'string' && v.trim() === '' ? null : v), z.string().trim().email('Invalid personal email').optional().nullable()),
   emergencyContactName: z.string().optional().nullable(),
   emergencyContactRelation: z.string().optional().nullable(),
-  emergencyContactPhone: z.string().optional().nullable(),
+  emergencyContactPhone: optionalPhone10,
 
   // Addresses
   currentAddressLine1: z.string().optional().nullable(),
   currentAddressLine2: z.string().optional().nullable(),
   currentCity: z.string().optional().nullable(),
   currentState: z.string().optional().nullable(),
-  currentPostalCode: z.string().optional().nullable(),
+  currentPostalCode: optionalPin6,
   currentCountry: z.string().optional().nullable(),
 
   permanentAddressLine1: z.string().optional().nullable(),
   permanentAddressLine2: z.string().optional().nullable(),
   permanentCity: z.string().optional().nullable(),
   permanentState: z.string().optional().nullable(),
-  permanentPostalCode: z.string().optional().nullable(),
+  permanentPostalCode: optionalPin6,
   permanentCountry: z.string().optional().nullable(),
   sameAsCurrentAddress: z.boolean().optional(),
 
@@ -264,6 +275,11 @@ export async function createStaff(req: AuthenticatedRequest, res: Response) {
         success: false,
         error: parse.error.errors[0]?.message || 'Validation failed',
       });
+    }
+
+    const quota = await checkInstituteQuota(instituteId, 'staff');
+    if (!quota.allowed) {
+      return res.status(403).json({ success: false, error: quota.error });
     }
 
     const data = parse.data;

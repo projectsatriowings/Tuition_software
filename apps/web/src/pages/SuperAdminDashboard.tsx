@@ -3,6 +3,14 @@ import React, { useEffect, useState } from 'react';
 import { apiFetch } from '../services/api';
 import { Institute, User } from '../types';
 import { lookupByPostalCode, lookupByCity } from '../utils/locationHelper';
+import {
+  sanitizePhone10,
+  sanitizePin6,
+  isValidPhone10,
+  isValidPin6,
+  isValidEmail,
+  isRequiredFilled,
+} from '../utils/formValidation';
 import { SuperAdminGovernanceTabs, SuperAdminSectionTab } from '../components/SuperAdminGovernanceTabs';
 import {
   Building2,
@@ -88,6 +96,14 @@ export const SuperAdminDashboard: React.FC<{ initialSection?: SuperAdminSectionT
     adminPhone: '',
     adminInitialPassword: '',
     confirmPassword: '',
+    plan: 'PRO' as 'BASIC' | 'PRO' | 'ENTERPRISE',
+    billingStatus: 'ACTIVE' as 'ACTIVE' | 'TRIAL' | 'PAST_DUE',
+    maxStudents: 500,
+    maxStaff: 50,
+    maxBranches: 5,
+    evaluateAi: true,
+    questionPaperAi: true,
+    edugenAi: true,
   });
 
   const [showInitialPassword, setShowInitialPassword] = useState(false);
@@ -96,8 +112,8 @@ export const SuperAdminDashboard: React.FC<{ initialSection?: SuperAdminSectionT
 
   // Auto-fill City & State when PIN Code is entered
   const handlePostalCodeChange = async (val: string) => {
-    setNewInst((prev) => ({ ...prev, postalCode: val }));
-    const clean = val.trim().replace(/\D/g, '');
+    const clean = sanitizePin6(val);
+    setNewInst((prev) => ({ ...prev, postalCode: clean }));
     if (clean.length === 6) {
       setIsLocating(true);
       const res = await lookupByPostalCode(clean);
@@ -132,8 +148,10 @@ export const SuperAdminDashboard: React.FC<{ initialSection?: SuperAdminSectionT
     name: string;
     code: string;
     adminEmail?: string;
+    adminPassword?: string;
   } | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
+  const [copiedAdminPass, setCopiedAdminPass] = useState(false);
 
   // ----------------------------------------------------
   // 2. INSTITUTE DETAILS DRAWER STATE
@@ -262,31 +280,50 @@ export const SuperAdminDashboard: React.FC<{ initialSection?: SuperAdminSectionT
     setCreateError(null);
 
     // Client-side validations
-    if (!newInst.name.trim()) {
+    if (!isRequiredFilled(newInst.name)) {
       setCreateError('Institute name is required');
       return;
     }
-    if (!newInst.adminFullName.trim()) {
+    if (!isValidEmail(newInst.email)) {
+      setCreateError('Please enter a valid Institute Email address');
+      return;
+    }
+    if (!isValidPhone10(newInst.phone)) {
+      setCreateError('Institute Phone must be exactly 10 digits (numbers only)');
+      return;
+    }
+    if (!isRequiredFilled(newInst.address)) {
+      setCreateError('Institute address is required');
+      return;
+    }
+    if (!isRequiredFilled(newInst.city)) {
+      setCreateError('City is required');
+      return;
+    }
+    if (!isRequiredFilled(newInst.state)) {
+      setCreateError('State is required');
+      return;
+    }
+    if (!isValidPin6(newInst.postalCode)) {
+      setCreateError('PIN / Postal Code must be exactly 6 digits (numbers only)');
+      return;
+    }
+    if (!isRequiredFilled(newInst.adminFullName)) {
       setCreateError('Academic Admin full name is required');
       return;
     }
-    if (!newInst.adminEmail.trim()) {
-      setCreateError('Academic Admin email/username is required');
+    if (!isValidEmail(newInst.adminEmail)) {
+      setCreateError('Please enter a valid Academic Admin Email address');
       return;
     }
-    if (!newInst.adminInitialPassword || newInst.adminInitialPassword.length < 8) {
-      setCreateError('Initial password must be at least 8 characters long');
-      return;
-    }
-    if (newInst.adminInitialPassword !== newInst.confirmPassword) {
-      setCreateError('Passwords do not match. Please verify your initial password.');
+    if (!isValidPhone10(newInst.adminPhone)) {
+      setCreateError('Admin Phone Number must be exactly 10 digits (numbers only)');
       return;
     }
 
     setCreateLoading(true);
 
     try {
-      // Omit client confirmPassword before sending to backend
       const payload = {
         name: newInst.name.trim(),
         legalName: newInst.legalName.trim() || undefined,
@@ -299,7 +336,18 @@ export const SuperAdminDashboard: React.FC<{ initialSection?: SuperAdminSectionT
         adminFullName: newInst.adminFullName.trim(),
         adminEmail: newInst.adminEmail.trim().toLowerCase(),
         adminPhone: newInst.adminPhone.trim() || undefined,
-        adminInitialPassword: newInst.adminInitialPassword,
+        subscription: {
+          plan: newInst.plan,
+          billingStatus: newInst.billingStatus,
+          maxStudents: Number(newInst.maxStudents) || 500,
+          maxStaff: Number(newInst.maxStaff) || 50,
+          maxBranches: Number(newInst.maxBranches) || 5,
+        },
+        aiModules: {
+          evaluateAi: newInst.evaluateAi,
+          questionPaperAi: newInst.questionPaperAi,
+          edugenAi: newInst.edugenAi,
+        },
       };
 
       const res = await apiFetch('/institutes', {
@@ -313,6 +361,7 @@ export const SuperAdminDashboard: React.FC<{ initialSection?: SuperAdminSectionT
           name: res.data.institute.name,
           code: res.data.institute.code,
           adminEmail: res.data.initialAdmin?.email || payload.adminEmail,
+          adminPassword: res.data.initialAdmin?.temporaryPassword,
         });
         setNewInst({
           name: '',
@@ -328,6 +377,14 @@ export const SuperAdminDashboard: React.FC<{ initialSection?: SuperAdminSectionT
           adminPhone: '',
           adminInitialPassword: '',
           confirmPassword: '',
+          plan: 'PRO',
+          billingStatus: 'ACTIVE',
+          maxStudents: 500,
+          maxStaff: 50,
+          maxBranches: 5,
+          evaluateAi: true,
+          questionPaperAi: true,
+          edugenAi: true,
         });
         fetchData();
         showNotification('success', `Institute "${res.data.institute.name}" created successfully with code ${res.data.institute.code}`);
@@ -408,6 +465,18 @@ export const SuperAdminDashboard: React.FC<{ initialSection?: SuperAdminSectionT
     if (!selectedInstituteId) return;
 
     setEditAdminError(null);
+    if (!isRequiredFilled(editAdminForm.fullName)) {
+      setEditAdminError('Admin full name is required');
+      return;
+    }
+    if (!isValidEmail(editAdminForm.email)) {
+      setEditAdminError('Please enter a valid Admin Email address');
+      return;
+    }
+    if (!isValidPhone10(editAdminForm.phone)) {
+      setEditAdminError('Phone number must be exactly 10 digits (numbers only)');
+      return;
+    }
     setEditAdminLoading(true);
 
     try {
@@ -799,9 +868,12 @@ export const SuperAdminDashboard: React.FC<{ initialSection?: SuperAdminSectionT
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-indigo-600 mb-1">Institute Email</label>
+                    <label className="block text-xs font-semibold text-indigo-600 mb-1">
+                      Institute Email <span className="text-rose-500">*</span>
+                    </label>
                     <input
                       type="email"
+                      required
                       value={newInst.email}
                       onChange={(e) => setNewInst({ ...newInst, email: e.target.value })}
                       placeholder="contact@institute.edu"
@@ -810,20 +882,30 @@ export const SuperAdminDashboard: React.FC<{ initialSection?: SuperAdminSectionT
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-indigo-600 mb-1">Institute Phone</label>
+                    <label className="block text-xs font-semibold text-indigo-600 mb-1">
+                      Institute Phone <span className="text-rose-500">*</span>
+                    </label>
                     <input
                       type="tel"
+                      inputMode="numeric"
+                      required
+                      maxLength={10}
+                      pattern="\d{10}"
+                      title="Enter a valid 10-digit phone number (numbers only)"
                       value={newInst.phone}
-                      onChange={(e) => setNewInst({ ...newInst, phone: e.target.value })}
-                      placeholder="+91 98765 43210"
+                      onChange={(e) => setNewInst({ ...newInst, phone: sanitizePhone10(e.target.value) })}
+                      placeholder="10-digit mobile / landline"
                       className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-indigo-600 mb-1">Address</label>
+                    <label className="block text-xs font-semibold text-indigo-600 mb-1">
+                      Address <span className="text-rose-500">*</span>
+                    </label>
                     <input
                       type="text"
+                      required
                       value={newInst.address}
                       onChange={(e) => setNewInst({ ...newInst, address: e.target.value })}
                       placeholder="Street address, Campus or Landmark"
@@ -833,11 +915,14 @@ export const SuperAdminDashboard: React.FC<{ initialSection?: SuperAdminSectionT
 
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="block text-xs font-semibold text-indigo-600">City</label>
+                      <label className="block text-xs font-semibold text-indigo-600">
+                        City <span className="text-rose-500">*</span>
+                      </label>
                       <span className="text-[10px] text-slate-400">Auto-detects State</span>
                     </div>
                     <input
                       type="text"
+                      required
                       value={newInst.city}
                       onChange={(e) => handleCityChange(e.target.value)}
                       placeholder="e.g. Bangalore"
@@ -846,9 +931,12 @@ export const SuperAdminDashboard: React.FC<{ initialSection?: SuperAdminSectionT
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-indigo-600 mb-1">State</label>
+                    <label className="block text-xs font-semibold text-indigo-600 mb-1">
+                      State <span className="text-rose-500">*</span>
+                    </label>
                     <input
                       type="text"
+                      required
                       value={newInst.state}
                       onChange={(e) => setNewInst({ ...newInst, state: e.target.value })}
                       placeholder="e.g. Karnataka"
@@ -858,7 +946,9 @@ export const SuperAdminDashboard: React.FC<{ initialSection?: SuperAdminSectionT
 
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="block text-xs font-semibold text-indigo-600">PIN / Postal Code</label>
+                      <label className="block text-xs font-semibold text-indigo-600">
+                        PIN / Postal Code <span className="text-rose-500">*</span>
+                      </label>
                       {isLocating ? (
                         <span className="text-[10px] text-indigo-600 font-medium animate-pulse flex items-center gap-1">
                           <RefreshCw className="w-2.5 h-2.5 animate-spin" /> Fetching...
@@ -869,7 +959,11 @@ export const SuperAdminDashboard: React.FC<{ initialSection?: SuperAdminSectionT
                     </div>
                     <input
                       type="text"
+                      inputMode="numeric"
+                      required
                       maxLength={6}
+                      pattern="\d{6}"
+                      title="Enter a valid 6-digit PIN / Postal Code"
                       value={newInst.postalCode}
                       onChange={(e) => handlePostalCodeChange(e.target.value)}
                       placeholder="e.g. 560001"
@@ -918,83 +1012,154 @@ export const SuperAdminDashboard: React.FC<{ initialSection?: SuperAdminSectionT
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-indigo-600 mb-1">Admin Phone Number</label>
+                    <label className="block text-xs font-semibold text-indigo-600 mb-1">
+                      Admin Phone Number <span className="text-rose-500">*</span>
+                    </label>
                     <input
                       type="tel"
+                      inputMode="numeric"
+                      required
+                      maxLength={10}
+                      pattern="\d{10}"
+                      title="Enter a valid 10-digit phone number (numbers only)"
                       value={newInst.adminPhone}
-                      onChange={(e) => setNewInst({ ...newInst, adminPhone: e.target.value })}
-                      placeholder="+91 91234 56789"
+                      onChange={(e) => setNewInst({ ...newInst, adminPhone: sanitizePhone10(e.target.value) })}
+                      placeholder="10-digit mobile number"
                       className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
 
-                  {/* Initial Password with Toggle and Generator */}
+                  <div className="sm:col-span-2 bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 flex items-start gap-2.5 text-xs text-indigo-900">
+                    <KeyRound className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
+                    <div>
+                      <div className="font-semibold">Auto-Generated Admin Password</div>
+                      <div className="text-[11px] text-indigo-700 mt-0.5">
+                        A secure password will be automatically generated upon onboarding and shown on the next screen. The admin or Super Admin can change it anytime later.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* SECTION: SUBSCRIPTION PLAN & TENANT QUOTAS */}
+              <div className="pt-4 border-t border-slate-100 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="text-xs font-bold uppercase tracking-wider text-indigo-600 flex items-center gap-1.5">
+                    <Layers className="w-4 h-4 text-slate-400" /> Subscription Plan &amp; Tenant Quotas
+                  </div>
+                  <span className="text-[11px] text-slate-500">Enforced on student, staff &amp; branch creation</span>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                   <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="text-xs font-semibold text-indigo-600">
-                        Initial Password <span className="text-rose-500">*</span>
-                      </label>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const pwd = generateStrongPassword();
-                          setNewInst({ ...newInst, adminInitialPassword: pwd, confirmPassword: pwd });
-                        }}
-                        className="text-[11px] font-semibold text-indigo-600 hover:text-slate-900 flex items-center gap-1 underline underline-offset-2"
-                      >
-                        <Sparkles className="w-3 h-3 text-slate-400" /> Generate Secure
-                      </button>
-                    </div>
-                    <div className="relative">
-                      <input
-                        type={showInitialPassword ? 'text' : 'password'}
-                        required
-                        minLength={8}
-                        value={newInst.adminInitialPassword}
-                        onChange={(e) => setNewInst({ ...newInst, adminInitialPassword: e.target.value })}
-                        placeholder="Min 8 characters"
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-3.5 pr-10 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowInitialPassword(!showInitialPassword)}
-                        className="absolute right-3 top-2.5 text-slate-400 hover:text-indigo-600"
-                      >
-                        {showInitialPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </button>
-                    </div>
+                    <label className="block text-xs font-semibold text-indigo-600 mb-1">Plan Tier</label>
+                    <select
+                      value={newInst.plan}
+                      onChange={(e) => {
+                        const plan = e.target.value as 'BASIC' | 'PRO' | 'ENTERPRISE';
+                        const defaults =
+                          plan === 'BASIC'
+                            ? { maxStudents: 150, maxStaff: 15, maxBranches: 1 }
+                            : plan === 'ENTERPRISE'
+                              ? { maxStudents: 5000, maxStaff: 500, maxBranches: 50 }
+                              : { maxStudents: 500, maxStaff: 50, maxBranches: 5 };
+                        setNewInst({ ...newInst, plan, ...defaults });
+                      }}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
+                    >
+                      <option value="BASIC">BASIC</option>
+                      <option value="PRO">PRO</option>
+                      <option value="ENTERPRISE">ENTERPRISE</option>
+                    </select>
                   </div>
 
-                  {/* Confirm Password */}
                   <div>
-                    <label className="block text-xs font-semibold text-indigo-600 mb-1">
-                      Confirm Password <span className="text-rose-500">*</span>
-                    </label>
-                    <div className="relative">
-                      <input
-                        type={showConfirmPassword ? 'text' : 'password'}
-                        required
-                        value={newInst.confirmPassword}
-                        onChange={(e) => setNewInst({ ...newInst, confirmPassword: e.target.value })}
-                        placeholder="Re-enter password"
-                        className={`w-full bg-slate-50 border rounded-xl pl-3.5 pr-10 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400 ${
-                          newInst.confirmPassword && newInst.adminInitialPassword !== newInst.confirmPassword
-                            ? 'border-rose-400 focus:ring-rose-400'
-                            : 'border-slate-200'
-                        }`}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                        className="absolute right-3 top-2.5 text-slate-400 hover:text-indigo-600"
-                      >
-                        {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </button>
-                    </div>
-                    {newInst.confirmPassword && newInst.adminInitialPassword !== newInst.confirmPassword && (
-                      <span className="text-[11px] text-rose-600 block mt-1">Passwords do not match</span>
-                    )}
+                    <label className="block text-xs font-semibold text-indigo-600 mb-1">Billing Status</label>
+                    <select
+                      value={newInst.billingStatus}
+                      onChange={(e) =>
+                        setNewInst({ ...newInst, billingStatus: e.target.value as 'ACTIVE' | 'TRIAL' | 'PAST_DUE' })
+                      }
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
+                    >
+                      <option value="ACTIVE">ACTIVE</option>
+                      <option value="TRIAL">TRIAL</option>
+                    </select>
                   </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-indigo-600 mb-1">Max Students</label>
+                    <input
+                      type="number"
+                      min={10}
+                      required
+                      value={newInst.maxStudents}
+                      onChange={(e) => setNewInst({ ...newInst, maxStudents: Math.max(10, Number(e.target.value) || 10) })}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-indigo-600 mb-1">Max Staff</label>
+                    <input
+                      type="number"
+                      min={2}
+                      required
+                      value={newInst.maxStaff}
+                      onChange={(e) => setNewInst({ ...newInst, maxStaff: Math.max(2, Number(e.target.value) || 2) })}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-indigo-600 mb-1">Max Branches</label>
+                    <input
+                      type="number"
+                      min={1}
+                      required
+                      value={newInst.maxBranches}
+                      onChange={(e) => setNewInst({ ...newInst, maxBranches: Math.max(1, Number(e.target.value) || 1) })}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* SECTION: AI MODULE ALLOCATION */}
+              <div className="pt-4 border-t border-slate-100 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="text-xs font-bold uppercase tracking-wider text-indigo-600 flex items-center gap-1.5">
+                    <Sparkles className="w-4 h-4 text-slate-400" /> AI Module Allocation
+                  </div>
+                  <span className="text-[11px] text-slate-500">Controls active AI modules for this institute</span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {([
+                    { key: 'evaluateAi', label: 'Evaluate AI', desc: 'MarkWise answer sheet grading' },
+                    { key: 'questionPaperAi', label: 'Question Paper AI', desc: 'Syllabus-to-paper generator' },
+                    { key: 'edugenAi', label: 'Edugen AI', desc: 'Student AI tutor & quizzes' },
+                  ] as const).map((mod) => (
+                    <label
+                      key={mod.key}
+                      className={`flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer transition ${
+                        newInst[mod.key]
+                          ? 'bg-indigo-50/70 border-indigo-200'
+                          : 'bg-slate-50 border-slate-200 opacity-75'
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={newInst[mod.key]}
+                        onChange={(e) => setNewInst({ ...newInst, [mod.key]: e.target.checked })}
+                        className="mt-0.5 w-4 h-4 text-indigo-600 rounded border-slate-300"
+                      />
+                      <div>
+                        <div className="text-xs font-bold text-slate-900">{mod.label}</div>
+                        <div className="text-[11px] text-slate-500">{mod.desc}</div>
+                      </div>
+                    </label>
+                  ))}
                 </div>
               </div>
 
@@ -1086,11 +1251,33 @@ export const SuperAdminDashboard: React.FC<{ initialSection?: SuperAdminSectionT
               </div>
 
               {createdInstitute.adminEmail && (
-                <div>
-                  <span className="text-slate-500 block mb-0.5">Assigned Academic Admin</span>
-                  <div className="text-slate-900 font-mono text-xs font-semibold">{createdInstitute.adminEmail}</div>
-                  <span className="text-[11px] text-slate-400">
-                    The admin account must change password upon initial login.
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                  <div>
+                    <span className="text-slate-500 block mb-0.5">Assigned Academic Admin</span>
+                    <div className="text-slate-900 font-mono text-xs font-semibold">{createdInstitute.adminEmail}</div>
+                  </div>
+                  {createdInstitute.adminPassword && (
+                    <div className="flex items-center justify-between pt-2 border-t border-slate-200/70">
+                      <div>
+                        <span className="text-slate-500 block text-[11px]">Auto-Generated Password</span>
+                        <span className="font-mono font-bold text-slate-900 text-xs">{createdInstitute.adminPassword}</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard.writeText(createdInstitute.adminPassword || '');
+                          setCopiedAdminPass(true);
+                          setTimeout(() => setCopiedAdminPass(false), 2500);
+                        }}
+                        className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-indigo-600 font-semibold text-[11px] hover:bg-slate-100"
+                      >
+                        {copiedAdminPass ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                        {copiedAdminPass ? 'Copied' : 'Copy'}
+                      </button>
+                    </div>
+                  )}
+                  <span className="text-[11px] text-slate-400 block">
+                    This password can be changed anytime from the Admin account or Reset Password menu.
                   </span>
                 </div>
               )}
@@ -1539,12 +1726,19 @@ export const SuperAdminDashboard: React.FC<{ initialSection?: SuperAdminSectionT
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-indigo-600 mb-1">Phone Number</label>
+                <label className="block text-xs font-semibold text-indigo-600 mb-1">
+                  Phone Number <span className="text-rose-500">*</span>
+                </label>
                 <input
                   type="tel"
+                  inputMode="numeric"
+                  required
+                  maxLength={10}
+                  pattern="\d{10}"
+                  title="Enter a valid 10-digit phone number (numbers only)"
                   value={editAdminForm.phone}
-                  onChange={(e) => setEditAdminForm({ ...editAdminForm, phone: e.target.value })}
-                  placeholder="Optional phone number"
+                  onChange={(e) => setEditAdminForm({ ...editAdminForm, phone: sanitizePhone10(e.target.value) })}
+                  placeholder="10-digit mobile number"
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                 />
               </div>

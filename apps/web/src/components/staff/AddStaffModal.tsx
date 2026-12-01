@@ -4,6 +4,12 @@ import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 import { apiFetch } from '../../services/api';
 import { Batch, StaffMember } from '../../types';
 import {
+  sanitizePhone10,
+  isValidPhone10,
+  isValidEmail,
+  isRequiredFilled,
+} from '../../utils/formValidation';
+import {
   X,
   User,
   Briefcase,
@@ -216,8 +222,20 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName.trim() || !designation.trim() || !loginEmail.trim() || !password.trim()) {
+    if (!isRequiredFilled(fullName) || !isRequiredFilled(designation) || !isRequiredFilled(loginEmail)) {
       setError('Please fill in all mandatory fields');
+      return;
+    }
+    if (!isValidPhone10(phone)) {
+      setError('Primary Phone Number must be exactly 10 digits (numbers only)');
+      return;
+    }
+    if (!isValidEmail(loginEmail)) {
+      setError('Please enter a valid Login Email address');
+      return;
+    }
+    if (personalEmail.trim() && !isValidEmail(personalEmail)) {
+      setError('Please enter a valid Personal Email address');
       return;
     }
 
@@ -250,7 +268,6 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
         phone: phone.trim() || null,
         employeeCode: employeeCode.trim() || null,
         designation: designation.trim(),
-        temporaryPassword: password,
         avatarUrl: uploadedPhotoKey,
 
         // Personal Details
@@ -329,10 +346,11 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
           }
         }
 
+        const generatedPass = res.data?.permanentPassword || res.data?.temporaryPassword || '';
         onSuccess(createdStaff, {
           fullName: createdStaff.user.fullName,
           email: createdStaff.user.email || loginEmail,
-          permanentPassword: password,
+          permanentPassword: generatedPass,
           employeeCode: createdStaff.employeeCode || employeeCode,
           instituteCode: activeInstituteCode,
         });
@@ -352,21 +370,21 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
 
   return createPortal(
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-[#D7CCC8] animate-in fade-in zoom-in-95 my-8">
+      <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95 my-8">
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-[#EFEBE9]">
+        <div className="flex items-center justify-between pb-4 border-b border-slate-100">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FAF8F5] border border-[#D7CCC8] text-[#6D4C41] text-[10px] font-bold uppercase tracking-wider mb-1.5">
-              <User className="w-3 h-3 text-[#4E342E]" /> Step {step} of 4
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FAF8F5] border border-slate-200 text-slate-500 text-[10px] font-bold uppercase tracking-wider mb-1.5">
+              <User className="w-3 h-3 text-[var(--role-primary)]" /> Step {step} of 4
             </div>
-            <h2 className="text-xl font-extrabold text-[#2D1E18]">
+            <h2 className="text-xl font-extrabold text-slate-900">
               Provision New Staff & Faculty
             </h2>
-            <p className="text-xs text-[#6D4C41] mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Step-by-step profile onboarding and portal account provisioning
             </p>
           </div>
-          <button onClick={onClose} className="text-[#8D6E63] hover:text-[#2D1E18] p-1 rounded-lg hover:bg-[#FAF8F5]">
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-900 p-1 rounded-lg hover:bg-[#FAF8F5]">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -385,17 +403,17 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
                   <div
                     className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
                       step === s.num
-                        ? 'bg-[#4E342E] text-white ring-4 ring-[#8D6E63]/20 shadow-md'
+                        ? 'bg-[var(--role-primary)] text-white ring-4 ring-slate-400/20 shadow-md'
                         : step > s.num
                         ? 'bg-emerald-600 text-white'
-                        : 'bg-[#F7F2EF] text-[#8D6E63] border border-[#D7CCC8]'
+                        : 'bg-slate-50 text-slate-400 border border-slate-200'
                     }`}
                   >
                     {step > s.num ? <Check className="w-4 h-4" /> : s.num}
                   </div>
                   <span
                     className={`text-[10px] font-semibold mt-1.5 hidden sm:block ${
-                      step === s.num ? 'text-[#4E342E]' : 'text-[#8D6E63]'
+                      step === s.num ? 'text-[var(--role-primary)]' : 'text-slate-400'
                     }`}
                   >
                     {s.label}
@@ -404,7 +422,7 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
                 {idx < 3 && (
                   <div
                     className={`flex-1 h-0.5 mx-2 transition-colors ${
-                      step > s.num ? 'bg-emerald-600' : 'bg-[#EFEBE9]'
+                      step > s.num ? 'bg-emerald-600' : 'bg-slate-100'
                     }`}
                   />
                 )}
@@ -433,11 +451,11 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
         {step === 1 && (
           <div className="space-y-4">
             {/* Staff Photograph Upload Card */}
-            <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#D7CCC8] flex flex-col sm:flex-row items-center gap-4">
+            <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-slate-200 flex flex-col sm:flex-row items-center gap-4">
               <div className="relative shrink-0">
                 {photoPreview ? (
                   <div className="relative">
-                    <div className="w-20 h-20 rounded-2xl overflow-hidden border-2 border-[#8D6E63] shadow-xs bg-stone-100 flex items-center justify-center shrink-0">
+                    <div className="w-20 h-20 rounded-2xl overflow-hidden border-2 border-slate-400 shadow-xs bg-stone-100 flex items-center justify-center shrink-0">
                       <img
                         src={photoPreview}
                         alt="Staff Preview"
@@ -455,17 +473,17 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
                     </button>
                   </div>
                 ) : (
-                  <div className="w-20 h-20 rounded-2xl bg-[#EFEBE9] text-[#8D6E63] border-2 border-dashed border-[#D7CCC8] flex flex-col items-center justify-center text-center p-2 shrink-0">
-                    <Camera className="w-6 h-6 mb-1 text-[#A1887F]" />
-                    <span className="text-[10px] font-bold text-[#6D4C41]">Photo</span>
+                  <div className="w-20 h-20 rounded-2xl bg-slate-100 text-slate-400 border-2 border-dashed border-slate-200 flex flex-col items-center justify-center text-center p-2 shrink-0">
+                    <Camera className="w-6 h-6 mb-1 text-slate-400" />
+                    <span className="text-[10px] font-bold text-slate-500">Photo</span>
                   </div>
                 )}
               </div>
 
               <div className="flex-1 text-center sm:text-left space-y-1 min-w-0">
                 <div className="flex items-center justify-center sm:justify-between">
-                  <span className="text-xs font-bold text-[#2D1E18]">
-                    Staff Photograph <span className="text-[#8D6E63] font-normal">(Optional)</span>
+                  <span className="text-xs font-bold text-slate-900">
+                    Staff Photograph <span className="text-slate-400 font-normal">(Optional)</span>
                   </span>
                   {photoFile && (
                     <span className="hidden sm:inline-flex text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
@@ -473,11 +491,11 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
                     </span>
                   )}
                 </div>
-                <p className="text-[11px] text-[#8D6E63]">
+                <p className="text-[11px] text-slate-400">
                   Upload JPG, PNG or WebP portrait for staff directory and portal profile (Max 5MB)
                 </p>
                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
-                  <label className="cursor-pointer px-3.5 py-1.5 rounded-xl bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold shadow-2xs hover:shadow-xs transition inline-flex items-center gap-1.5">
+                  <label className="cursor-pointer px-3.5 py-1.5 rounded-xl bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white text-xs font-semibold shadow-2xs hover:shadow-xs transition inline-flex items-center gap-1.5">
                     <Camera className="w-3.5 h-3.5" />
                     <span>{photoPreview ? 'Change Photo' : 'Upload Photo'}</span>
                     <input
@@ -502,7 +520,7 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+              <label className="block text-xs font-semibold text-slate-900 mb-1">
                 Full Name *
               </label>
               <input
@@ -512,25 +530,30 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="e.g. Dr. Rajesh Sharma / Prof. Anita Verma"
-                className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
-                  Primary Phone Number
+                <label className="block text-xs font-semibold text-slate-900 mb-1">
+                  Primary Phone Number <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="tel"
+                  inputMode="numeric"
+                  required
+                  maxLength={10}
+                  pattern="\d{10}"
+                  title="Enter a valid 10-digit phone number (numbers only)"
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="e.g. +91 9876543210"
-                  className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                  onChange={(e) => setPhone(sanitizePhone10(e.target.value))}
+                  placeholder="10-digit mobile number"
+                  className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                <label className="block text-xs font-semibold text-slate-900 mb-1">
                   Personal Email (Optional)
                 </label>
                 <input
@@ -538,31 +561,31 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
                   value={personalEmail}
                   onChange={(e) => setPersonalEmail(e.target.value)}
                   placeholder="e.g. faculty.personal@gmail.com"
-                  className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                  className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                <label className="block text-xs font-semibold text-slate-900 mb-1">
                   Date of Birth
                 </label>
                 <input
                   type="date"
                   value={dob}
                   onChange={(e) => setDob(e.target.value)}
-                  className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                  className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                <label className="block text-xs font-semibold text-slate-900 mb-1">
                   Gender
                 </label>
                 <select
                   value={gender}
                   onChange={(e) => setGender(e.target.value)}
-                  className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                  className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                 >
                   <option value="">Select Gender</option>
                   <option value="Male">Male</option>
@@ -580,13 +603,13 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="text-xs font-semibold text-[#2D1E18]">
+                  <label className="text-xs font-semibold text-slate-900">
                     Employee Code *
                   </label>
                   <button
                     type="button"
                     onClick={fetchNextCode}
-                    className="text-[11px] font-semibold text-[#8D6E63] hover:text-[#4E342E] flex items-center gap-1"
+                    className="text-[11px] font-semibold text-slate-400 hover:text-[var(--role-primary)] flex items-center gap-1"
                   >
                     <RefreshCw className="w-3 h-3" /> Regenerate
                   </button>
@@ -597,12 +620,12 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
                   value={employeeCode}
                   onChange={(e) => setEmployeeCode(e.target.value)}
                   placeholder="e.g. APEX-EMP-001"
-                  className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs font-mono font-semibold text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                  className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-mono font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                <label className="block text-xs font-semibold text-slate-900 mb-1">
                   Designation / Primary Role *
                 </label>
                 <input
@@ -611,14 +634,14 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
                   value={designation}
                   onChange={(e) => setDesignation(e.target.value)}
                   placeholder="e.g. Senior Physics Faculty"
-                  className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                  className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                <label className="block text-xs font-semibold text-slate-900 mb-1">
                   Academic Department
                 </label>
                 <input
@@ -626,17 +649,17 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
                   value={department}
                   onChange={(e) => setDepartment(e.target.value)}
                   placeholder="e.g. Science / Mathematics"
-                  className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                  className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                <label className="block text-xs font-semibold text-slate-900 mb-1">
                   Employment Type
                 </label>
                 <select
                   value={employmentType}
                   onChange={(e) => setEmploymentType(e.target.value)}
-                  className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                  className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                 >
                   <option value="FULL_TIME">Full Time</option>
                   <option value="PART_TIME">Part Time</option>
@@ -648,28 +671,28 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                <label className="block text-xs font-semibold text-slate-900 mb-1">
                   Joining Date
                 </label>
                 <input
                   type="date"
                   value={joiningDate}
                   onChange={(e) => setJoiningDate(e.target.value)}
-                  className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                  className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                <label className="block text-xs font-semibold text-slate-900 mb-1">
                   Work Location / Campus
                 </label>
                 <div className="relative">
-                  <Building className="w-4 h-4 text-[#8D6E63] absolute left-3 top-3" />
+                  <Building className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                   <input
                     type="text"
                     value={workLocation}
                     onChange={(e) => setWorkLocation(e.target.value)}
                     placeholder="e.g. Main Campus / South Block"
-                    className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                    className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                   />
                 </div>
               </div>
@@ -681,7 +704,7 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
         {step === 3 && (
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+              <label className="block text-xs font-semibold text-slate-900 mb-1">
                 Highest Degree / Qualification
               </label>
               <input
@@ -689,13 +712,13 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
                 value={qualificationDegree}
                 onChange={(e) => setQualificationDegree(e.target.value)}
                 placeholder="e.g. M.Sc, M.Phil, Ph.D, B.Ed"
-                className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                <label className="block text-xs font-semibold text-slate-900 mb-1">
                   Field of Study / Specialization
                 </label>
                 <input
@@ -703,11 +726,11 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
                   value={qualificationField}
                   onChange={(e) => setQualificationField(e.target.value)}
                   placeholder="e.g. Theoretical Physics / Pure Mathematics"
-                  className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                  className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                <label className="block text-xs font-semibold text-slate-900 mb-1">
                   College / University
                 </label>
                 <input
@@ -715,13 +738,13 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
                   value={qualificationInstitution}
                   onChange={(e) => setQualificationInstitution(e.target.value)}
                   placeholder="e.g. University of Madras"
-                  className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                  className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+              <label className="block text-xs font-semibold text-slate-900 mb-1">
                 Prior Teaching Experience (Total Years)
               </label>
               <input
@@ -731,9 +754,9 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
                 value={experienceYears}
                 onChange={(e) => setExperienceYears(e.target.value)}
                 placeholder="e.g. 5"
-                className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
               />
-              <span className="text-[10px] text-[#8D6E63] mt-1 block">
+              <span className="text-[10px] text-slate-400 mt-1 block">
                 Additional qualifications, past jobs, and certificates can be added later in the staff profile.
               </span>
             </div>
@@ -743,9 +766,9 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
         {/* Step 4: Account Provisioning & Permanent Password */}
         {step === 4 && (
           <div className="space-y-4">
-            <div className="p-4 bg-[#FAF8F5] border border-[#D7CCC8] rounded-2xl flex items-center gap-4">
+            <div className="p-4 bg-[#FAF8F5] border border-slate-200 rounded-2xl flex items-center gap-4">
               {photoPreview ? (
-                <div className="w-14 h-14 rounded-2xl overflow-hidden border-2 border-[#8D6E63] shadow-xs bg-stone-100 shrink-0">
+                <div className="w-14 h-14 rounded-2xl overflow-hidden border-2 border-slate-400 shadow-xs bg-stone-100 shrink-0">
                   <img
                     src={photoPreview}
                     alt="Staff Thumbnail"
@@ -754,32 +777,32 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
                   />
                 </div>
               ) : (
-                <div className="w-14 h-14 rounded-2xl bg-[#EFEBE9] text-[#4E342E] font-bold text-sm flex items-center justify-center border border-[#D7CCC8] shrink-0">
+                <div className="w-14 h-14 rounded-2xl bg-slate-100 text-[var(--role-primary)] font-bold text-sm flex items-center justify-center border border-slate-200 shrink-0">
                   {fullName.slice(0, 2).toUpperCase() || 'ST'}
                 </div>
               )}
               <div className="flex-1 grid grid-cols-2 gap-2 text-xs">
                 <div>
-                  <span className="text-[#8D6E63]">Name:</span>{' '}
-                  <span className="font-semibold text-[#2D1E18]">{fullName}</span>
+                  <span className="text-slate-400">Name:</span>{' '}
+                  <span className="font-semibold text-slate-900">{fullName}</span>
                 </div>
                 <div>
-                  <span className="text-[#8D6E63]">Code:</span>{' '}
-                  <span className="font-mono font-bold text-[#2D1E18]">{employeeCode}</span>
+                  <span className="text-slate-400">Code:</span>{' '}
+                  <span className="font-mono font-bold text-slate-900">{employeeCode}</span>
                 </div>
                 <div>
-                  <span className="text-[#8D6E63]">Role:</span>{' '}
-                  <span className="font-semibold text-[#2D1E18]">{designation}</span>
+                  <span className="text-slate-400">Role:</span>{' '}
+                  <span className="font-semibold text-slate-900">{designation}</span>
                 </div>
                 <div>
-                  <span className="text-[#8D6E63]">Department:</span>{' '}
-                  <span className="font-semibold text-[#2D1E18]">{department || 'General'}</span>
+                  <span className="text-slate-400">Department:</span>{' '}
+                  <span className="font-semibold text-slate-900">{department || 'General'}</span>
                 </div>
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+              <label className="block text-xs font-semibold text-slate-900 mb-1">
                 Portal Login Email *
               </label>
               <input
@@ -788,57 +811,32 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
                 value={loginEmail}
                 onChange={(e) => setLoginEmail(e.target.value)}
                 placeholder="faculty@institute.edu"
-                className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
               />
-              <span className="text-[10px] text-[#8D6E63] mt-1 block">
+              <span className="text-[10px] text-slate-400 mt-1 block">
                 This will be the employee's username for web & mobile app login.
               </span>
             </div>
 
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-semibold text-[#2D1E18]">
-                  Permanent Login Password *
-                </label>
-                <button
-                  type="button"
-                  onClick={() => setPassword(generateStrongPassword())}
-                  className="text-[11px] font-semibold text-[#8D6E63] hover:text-[#4E342E] flex items-center gap-1"
-                >
-                  <Sparkles className="w-3 h-3" /> Auto-generate
-                </button>
+            <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 flex items-start gap-2.5 text-xs text-emerald-950">
+              <Key className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+              <div>
+                <div className="font-semibold">Auto-Generated Staff Password</div>
+                <div className="text-[11px] text-emerald-800 mt-0.5">
+                  A secure login password will be automatically generated upon staff creation and shown on the credentials card. The staff member or admin can change it anytime later.
+                </div>
               </div>
-              <div className="relative">
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Type or generate permanent password"
-                  className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl pl-3.5 pr-10 py-2.5 text-xs font-mono text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-3 text-[#8D6E63] hover:text-[#4E342E]"
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-              <span className="text-[10px] text-[#8D6E63] mt-1 block">
-                Permanent password generated by admin. You will receive credentials to copy after creation.
-              </span>
             </div>
           </div>
         )}
 
         {/* Footer Navigation Buttons */}
-        <div className="flex items-center justify-between pt-6 border-t border-[#EFEBE9] mt-6">
+        <div className="flex items-center justify-between pt-6 border-t border-slate-100 mt-6">
           {step > 1 ? (
             <button
               type="button"
               onClick={() => setStep((prev) => (prev - 1) as any)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 border border-[#D7CCC8] rounded-xl text-xs font-semibold text-[#6D4C41] hover:bg-[#F7F2EF]"
+              className="inline-flex items-center gap-1.5 px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-50"
             >
               <ChevronLeft className="w-4 h-4" /> Back
             </button>
@@ -846,7 +844,7 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-[#D7CCC8] rounded-xl text-xs font-semibold text-[#6D4C41] hover:bg-[#F7F2EF]"
+              className="px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-50"
             >
               Cancel
             </button>
@@ -860,7 +858,7 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
                 else if (step === 2) handleProceedFromStep2();
                 else if (step === 3) handleProceedFromStep3();
               }}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold rounded-xl shadow-md shadow-[#3E2723]/25 transition-all"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white text-xs font-semibold rounded-xl shadow-md shadow-indigo-700/25 transition-all"
             >
               <span>Continue</span>
               <ChevronRight className="w-4 h-4" />
@@ -870,7 +868,7 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
               type="button"
               disabled={loading}
               onClick={handleSubmit}
-              className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold rounded-xl shadow-md shadow-[#3E2723]/25 transition-all disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-6 py-2.5 bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white text-xs font-semibold rounded-xl shadow-md shadow-indigo-700/25 transition-all disabled:opacity-50"
             >
               {loading && <RefreshCw className="w-4 h-4 animate-spin" />}
               <span>Create Staff Member</span>

@@ -35,9 +35,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
   isOpenOnMobile = false,
   onCloseMobile,
 }) => {
-  const { user } = useAuth();
+  const { user, activeInstitute } = useAuth();
   const role = user?.role;
   const theme = getRoleTheme(role);
+  const aiModules = activeInstitute?.aiModules || {
+    evaluateAi: true,
+    questionPaperAi: true,
+    edugenAi: true,
+  };
 
   // Lock background scroll on mobile when drawer is open
   useBodyScrollLock(isOpenOnMobile);
@@ -205,19 +210,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <Award className="w-4 h-4" /> Exams & Grading
               </button>
 
-              <button
-                onClick={() => handleItemClick('evaluate_ai')}
-                className={navItemClass('evaluate_ai')}
-              >
-                <Sparkles className="w-4 h-4" /> Evaluate AI (MarkWise)
-              </button>
+              {aiModules.evaluateAi !== false && (
+                <button
+                  onClick={() => handleItemClick('evaluate_ai')}
+                  className={navItemClass('evaluate_ai')}
+                >
+                  <Sparkles className="w-4 h-4" /> Evaluate AI (MarkWise)
+                </button>
+              )}
 
-              <button
-                onClick={() => handleItemClick('question_generator')}
-                className={navItemClass('question_generator')}
-              >
-                <FileText className="w-4 h-4" /> Question Paper AI
-              </button>
+              {aiModules.questionPaperAi !== false && (
+                <button
+                  onClick={() => handleItemClick('question_generator')}
+                  className={navItemClass('question_generator')}
+                >
+                  <FileText className="w-4 h-4" /> Question Paper AI
+                </button>
+              )}
 
               <button
                 onClick={() => handleItemClick('progress_reviews')}
@@ -308,19 +317,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <Award className="w-4 h-4" /> Exams & Grading
               </button>
 
-              <button
-                onClick={() => handleItemClick('evaluate_ai')}
-                className={navItemClass('evaluate_ai')}
-              >
-                <Sparkles className="w-4 h-4" /> Evaluate AI (MarkWise)
-              </button>
+              {aiModules.evaluateAi !== false && (
+                <button
+                  onClick={() => handleItemClick('evaluate_ai')}
+                  className={navItemClass('evaluate_ai')}
+                >
+                  <Sparkles className="w-4 h-4" /> Evaluate AI (MarkWise)
+                </button>
+              )}
 
-              <button
-                onClick={() => handleItemClick('question_generator')}
-                className={navItemClass('question_generator')}
-              >
-                <FileText className="w-4 h-4" /> Question Paper AI
-              </button>
+              {aiModules.questionPaperAi !== false && (
+                <button
+                  onClick={() => handleItemClick('question_generator')}
+                  className={navItemClass('question_generator')}
+                >
+                  <FileText className="w-4 h-4" /> Question Paper AI
+                </button>
+              )}
 
               <button
                 onClick={() => handleItemClick('progress_reviews')}
@@ -416,12 +429,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <GraduationCap className="w-4 h-4" /> My Profile
               </button>
 
-              <button
-                onClick={() => handleItemClick('edugen_ai')}
-                className={navItemClass('edugen_ai')}
-              >
-                <Sparkles className="w-4 h-4" /> Edugen AI Tutor
-              </button>
+              {aiModules.edugenAi !== false && (
+                <button
+                  onClick={() => handleItemClick('edugen_ai')}
+                  className={navItemClass('edugen_ai')}
+                >
+                  <Sparkles className="w-4 h-4" /> Edugen AI Tutor
+                </button>
+              )}
 
               <button
                 onClick={() => handleItemClick('materials')}
@@ -461,7 +476,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           )}
         </div>
 
-        <div className="pt-4 border-t border-[#4E342E] text-[11px] text-[#BCAAA4] text-center">
+        <div className="pt-4 border-t border-indigo-600 text-[11px] text-slate-300 text-center">
           TuitionOS Enterprise &bull; v1.0
         </div>
       </aside>

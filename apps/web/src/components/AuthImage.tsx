@@ -23,7 +23,7 @@ export const AuthImage: React.FC<AuthImageProps> = ({
   if (loading) {
     return (
       <div
-        className={`flex items-center justify-center bg-[#EFEBE9]/70 text-[#8D6E63] min-h-[100px] min-w-[140px] rounded-xl ${fallbackClassName}`}
+        className={`flex items-center justify-center bg-slate-100/70 text-slate-400 min-h-[100px] min-w-[140px] rounded-xl ${fallbackClassName}`}
       >
         <Loader2 className="w-5 h-5 animate-spin" />
       </div>
@@ -33,7 +33,7 @@ export const AuthImage: React.FC<AuthImageProps> = ({
   if (error || !blobUrl) {
     return (
       <div
-        className={`flex flex-col items-center justify-center gap-1 bg-[#EFEBE9]/70 text-[#8D6E63] p-4 min-h-[90px] min-w-[140px] rounded-xl text-[11px] ${fallbackClassName}`}
+        className={`flex flex-col items-center justify-center gap-1 bg-slate-100/70 text-slate-400 p-4 min-h-[90px] min-w-[140px] rounded-xl text-[11px] ${fallbackClassName}`}
       >
         <ImageIcon className="w-5 h-5 opacity-70" />
         <span>Image unavailable</span>

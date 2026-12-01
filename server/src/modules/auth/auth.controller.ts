@@ -3,6 +3,7 @@ import { prisma } from '../../prisma.js';
 import { z } from 'zod';
 import { verifyPassword, hashPassword, generateAccessToken, generateRefreshToken, verifyRefreshToken } from '../../utils/security.js';
 import { AuthenticatedRequest } from '../../middleware/auth.js';
+import { getInstituteAiToggles, getInstituteSubscription } from '../institutes/governance.service.js';
 
 const loginSchema = z.object({
   identifier: z.string().min(1, 'Email or Phone is required'),
@@ -175,6 +176,8 @@ export async function login(req: Request, res: Response) {
           id: activeInstitute.id,
           code: activeInstitute.code,
           name: activeInstitute.name,
+          aiModules: getInstituteAiToggles(activeInstitute.id),
+          subscription: getInstituteSubscription(activeInstitute.id),
         } : null,
         memberships: activeMemberships,
       },

@@ -129,9 +129,9 @@ export const GeofenceMapPicker: React.FC<GeofenceMapPickerProps> = ({
       // Circular geofence boundary overlay (200m)
       const circle = L.circle([defaultLat, defaultLng], {
         radius: radius || 200,
-        color: '#4E342E',
+        color: '#4F46E5',
         weight: 2,
-        fillColor: '#8D6E63',
+        fillColor: '#94A3B8',
         fillOpacity: 0.25,
       }).addTo(map);
 
@@ -497,7 +497,7 @@ export const GeofenceMapPicker: React.FC<GeofenceMapPickerProps> = ({
             {/* Search Input Box */}
             <div className="flex-1 flex gap-2">
               <div className="relative flex-1">
-                <Search className="w-4 h-4 text-[#8D6E63] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={searchQuery}
@@ -510,7 +510,7 @@ export const GeofenceMapPicker: React.FC<GeofenceMapPickerProps> = ({
                     }
                   }}
                   placeholder="Search town, street, area, PIN code, or paste coordinates (e.g. 10.9602, 79.3844)..."
-                  className="w-full pl-9 pr-8 py-2.5 text-xs rounded-xl border border-[#D7CCC8] bg-white text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#6D4C41]"
+                  className="w-full pl-9 pr-8 py-2.5 text-xs rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-500"
                 />
                 {searchQuery && (
                   <button
@@ -519,7 +519,7 @@ export const GeofenceMapPicker: React.FC<GeofenceMapPickerProps> = ({
                       setSearchQuery('');
                       setSearchResults([]);
                     }}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8D6E63] hover:text-[#2D1E18]"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-900"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -529,7 +529,7 @@ export const GeofenceMapPicker: React.FC<GeofenceMapPickerProps> = ({
                 type="button"
                 onClick={() => handleSearch()}
                 disabled={searching}
-                className="px-4 py-2.5 text-xs font-semibold bg-[#8D6E63] text-white rounded-xl hover:bg-[#6D4C41] disabled:opacity-50 transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer"
+                className="px-4 py-2.5 text-xs font-semibold bg-slate-400 text-white rounded-xl hover:bg-slate-500 disabled:opacity-50 transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer"
               >
                 {searching ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
                 <span>Search</span>
@@ -541,7 +541,7 @@ export const GeofenceMapPicker: React.FC<GeofenceMapPickerProps> = ({
               type="button"
               onClick={handleUseCurrentPosition}
               disabled={locatingCurrent}
-              className="px-4 py-2.5 text-xs font-bold bg-[#4E342E] text-white rounded-xl hover:bg-[#3E2723] disabled:opacity-60 transition-all shadow-sm flex items-center justify-center gap-2 shrink-0 border border-[#3E2723] active:scale-[0.98]"
+              className="px-4 py-2.5 text-xs font-bold bg-[var(--role-primary)] text-white rounded-xl hover:bg-[var(--role-hover)] disabled:opacity-60 transition-all shadow-sm flex items-center justify-center gap-2 shrink-0 border border-indigo-700 active:scale-[0.98]"
               title="Lock geofence using your device's live position (Most accurate on mobile phones with GPS)"
             >
               {locatingCurrent ? (
@@ -560,8 +560,8 @@ export const GeofenceMapPicker: React.FC<GeofenceMapPickerProps> = ({
 
           {/* Autocomplete / Multi-match search dropdown */}
           {searchResults.length > 0 && (
-            <div className="absolute top-full left-0 right-0 sm:right-48 z-[2000] mt-1 bg-white border border-[#D7CCC8] rounded-xl shadow-xl overflow-hidden divide-y divide-[#EFEBE9]">
-              <div className="px-3 py-1.5 bg-[#FAF8F5] text-[11px] font-bold text-[#8D6E63] flex justify-between items-center">
+            <div className="absolute top-full left-0 right-0 sm:right-48 z-[2000] mt-1 bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden divide-y divide-slate-100">
+              <div className="px-3 py-1.5 bg-[#FAF8F5] text-[11px] font-bold text-slate-400 flex justify-between items-center">
                 <span>Select matching locality:</span>
                 <button
                   type="button"
@@ -578,8 +578,8 @@ export const GeofenceMapPicker: React.FC<GeofenceMapPickerProps> = ({
                   onClick={() => handleSelectResult(item)}
                   className="w-full text-left px-3.5 py-2.5 text-xs hover:bg-stone-50 transition-colors flex items-start gap-2"
                 >
-                  <MapPin className="w-3.5 h-3.5 text-[#8D6E63] mt-0.5 shrink-0" />
-                  <span className="text-[#2D1E18] line-clamp-1">{item.display_name}</span>
+                  <MapPin className="w-3.5 h-3.5 text-slate-400 mt-0.5 shrink-0" />
+                  <span className="text-slate-900 line-clamp-1">{item.display_name}</span>
                 </button>
               ))}
             </div>
@@ -627,7 +627,7 @@ export const GeofenceMapPicker: React.FC<GeofenceMapPickerProps> = ({
                     <button
                       type="button"
                       onClick={handleApplyCoarseLocation}
-                      className="px-3 py-1.5 text-xs font-bold bg-[#4E342E] hover:bg-[#3E2723] text-amber-300 rounded-lg transition-colors shadow-xs cursor-pointer"
+                      className="px-3 py-1.5 text-xs font-bold bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-amber-300 rounded-lg transition-colors shadow-xs cursor-pointer"
                     >
                       Use Estimated Location Anyway ({pendingCoarseLocation.lat.toFixed(4)}, {pendingCoarseLocation.lng.toFixed(4)})
                     </button>
@@ -670,9 +670,9 @@ export const GeofenceMapPicker: React.FC<GeofenceMapPickerProps> = ({
       )}
 
       {/* Map Container with Layer Switcher */}
-      <div className="relative w-full h-[420px] rounded-2xl overflow-hidden border border-[#D7CCC8] shadow-md bg-[#EFEBE9]">
+      <div className="relative w-full h-[420px] rounded-2xl overflow-hidden border border-slate-200 shadow-md bg-slate-100">
         {mapError ? (
-          <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center text-[#6D4C41]">
+          <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center text-slate-500">
             <AlertTriangle className="w-8 h-8 text-amber-600 mb-2" />
             <p className="text-sm font-semibold">{mapError}</p>
           </div>
@@ -681,14 +681,14 @@ export const GeofenceMapPicker: React.FC<GeofenceMapPickerProps> = ({
         )}
 
         {/* Layer Switcher (Top-Right on Map): Google Streets, Google Satellite, OSM */}
-        <div className="absolute top-3 right-3 z-[1000] flex items-center bg-white/95 backdrop-blur-md p-1 rounded-xl shadow-lg border border-[#D7CCC8] text-xs">
+        <div className="absolute top-3 right-3 z-[1000] flex items-center bg-white/95 backdrop-blur-md p-1 rounded-xl shadow-lg border border-slate-200 text-xs">
           <button
             type="button"
             onClick={() => setMapType('street')}
             className={`px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 ${
               mapType === 'street'
-                ? 'bg-[#4E342E] text-white shadow-sm'
-                : 'text-[#6D4C41] hover:text-[#2D1E18] hover:bg-[#FAF8F5]'
+                ? 'bg-[var(--role-primary)] text-white shadow-sm'
+                : 'text-slate-500 hover:text-slate-900 hover:bg-[#FAF8F5]'
             }`}
             title="Google Street Map with full roads, shops, schools, and landmarks (No API key needed)"
           >
@@ -701,8 +701,8 @@ export const GeofenceMapPicker: React.FC<GeofenceMapPickerProps> = ({
             onClick={() => setMapType('satellite')}
             className={`px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 ${
               mapType === 'satellite'
-                ? 'bg-[#4E342E] text-white shadow-sm'
-                : 'text-[#6D4C41] hover:text-[#2D1E18] hover:bg-[#FAF8F5]'
+                ? 'bg-[var(--role-primary)] text-white shadow-sm'
+                : 'text-slate-500 hover:text-slate-900 hover:bg-[#FAF8F5]'
             }`}
             title="Google Satellite Hybrid view with real building roofs and road labels"
           >
@@ -715,8 +715,8 @@ export const GeofenceMapPicker: React.FC<GeofenceMapPickerProps> = ({
             onClick={() => setMapType('osm')}
             className={`px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 ${
               mapType === 'osm'
-                ? 'bg-[#4E342E] text-white shadow-sm'
-                : 'text-[#6D4C41] hover:text-[#2D1E18] hover:bg-[#FAF8F5]'
+                ? 'bg-[var(--role-primary)] text-white shadow-sm'
+                : 'text-slate-500 hover:text-slate-900 hover:bg-[#FAF8F5]'
             }`}
             title="OpenStreetMap standard view"
           >
@@ -725,9 +725,9 @@ export const GeofenceMapPicker: React.FC<GeofenceMapPickerProps> = ({
         </div>
 
         {/* Floating Coordinates & Copy Badge (Bottom-Left) */}
-        <div className="absolute bottom-3 left-3 z-[1000] bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-xl shadow-lg border border-[#D7CCC8] text-[11px] text-[#4E342E] flex items-center gap-3">
+        <div className="absolute bottom-3 left-3 z-[1000] bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-xl shadow-lg border border-slate-200 text-[11px] text-[var(--role-primary)] flex items-center gap-3">
           <div className="flex items-center gap-1.5">
-            <MapPin className="w-3.5 h-3.5 text-[#8D6E63]" />
+            <MapPin className="w-3.5 h-3.5 text-slate-400" />
             <span className="font-mono font-semibold">
               {latitude != null && longitude != null
                 ? `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`
@@ -735,7 +735,7 @@ export const GeofenceMapPicker: React.FC<GeofenceMapPickerProps> = ({
             </span>
           </div>
 
-          <span className="text-[#8D6E63] font-bold">| Radius: {radius}m</span>
+          <span className="text-slate-400 font-bold">| Radius: {radius}m</span>
 
           {latitude != null && longitude != null && (
             <button
@@ -754,7 +754,7 @@ export const GeofenceMapPicker: React.FC<GeofenceMapPickerProps> = ({
               href={`https://www.google.com/maps?q=${latitude},${longitude}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-1 rounded-md hover:bg-stone-100 text-blue-700 transition-colors flex items-center gap-1 font-semibold"
+              className="p-1 rounded-md hover:bg-stone-100 text-[var(--role-text)] transition-colors flex items-center gap-1 font-semibold"
               title="Verify location in Google Maps"
             >
               <ExternalLink className="w-3 h-3" />
@@ -765,9 +765,9 @@ export const GeofenceMapPicker: React.FC<GeofenceMapPickerProps> = ({
       </div>
 
       {/* Map Guidance Footer */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between text-[11px] text-[#6D4C41] gap-1">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between text-[11px] text-slate-500 gap-1">
         <p className="flex items-center gap-1.5">
-          <Layers className="w-3.5 h-3.5 text-[#8D6E63] shrink-0" />
+          <Layers className="w-3.5 h-3.5 text-slate-400 shrink-0" />
           <span>
             Drag the brown pin or click anywhere on the map to set your institute building. The circular boundary indicates the {radius}m attendance zone.
           </span>

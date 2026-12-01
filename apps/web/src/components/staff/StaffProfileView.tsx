@@ -1,4 +1,12 @@
 import { lookupByPostalCode, lookupByCity } from '../../utils/locationHelper';
+import {
+  sanitizePhone10,
+  sanitizePin6,
+  isValidPhone10,
+  isValidPin6,
+  isValidEmail,
+  isRequiredFilled,
+} from '../../utils/formValidation';
 import React, { useEffect, useState, useRef } from 'react';
 import { apiFetch } from '../../services/api';
 import { StaffMember, StaffQualification, StaffExperience, StaffDocument, Batch } from '../../types';
@@ -280,8 +288,8 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
 
   // Save Personal Details
   const handleCurrentPostalCodeChange = async (val: string) => {
-    setPersonalForm((prev) => ({ ...prev, currentPostalCode: val }));
-    const clean = val.trim().replace(/\D/g, '');
+    const clean = sanitizePin6(val);
+    setPersonalForm((prev) => ({ ...prev, currentPostalCode: clean }));
     if (clean.length === 6) {
       const res = await lookupByPostalCode(clean);
       if (res) {
@@ -309,8 +317,8 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
   };
 
   const handlePermanentPostalCodeChange = async (val: string) => {
-    setPersonalForm((prev) => ({ ...prev, permanentPostalCode: val }));
-    const clean = val.trim().replace(/\D/g, '');
+    const clean = sanitizePin6(val);
+    setPersonalForm((prev) => ({ ...prev, permanentPostalCode: clean }));
     if (clean.length === 6) {
       const res = await lookupByPostalCode(clean);
       if (res) {
@@ -339,6 +347,34 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
 
   const handleSavePersonal = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isRequiredFilled(personalForm.fullName)) {
+      setPersonalError('Full Name is required.');
+      return;
+    }
+    if (!isValidPhone10(personalForm.phone)) {
+      setPersonalError('Primary Phone must be exactly 10 digits (numbers only).');
+      return;
+    }
+    if (personalForm.altPhone.trim() && !isValidPhone10(personalForm.altPhone)) {
+      setPersonalError('Alternate Phone must be exactly 10 digits (numbers only).');
+      return;
+    }
+    if (personalForm.personalEmail.trim() && !isValidEmail(personalForm.personalEmail)) {
+      setPersonalError('Please enter a valid Personal Email address.');
+      return;
+    }
+    if (personalForm.emergencyContactPhone.trim() && !isValidPhone10(personalForm.emergencyContactPhone)) {
+      setPersonalError('Emergency Contact Phone must be exactly 10 digits (numbers only).');
+      return;
+    }
+    if (personalForm.currentPostalCode.trim() && !isValidPin6(personalForm.currentPostalCode)) {
+      setPersonalError('Current Postal Code must be exactly 6 digits (numbers only).');
+      return;
+    }
+    if (!personalForm.sameAsCurrentAddress && personalForm.permanentPostalCode.trim() && !isValidPin6(personalForm.permanentPostalCode)) {
+      setPersonalError('Permanent Postal Code must be exactly 6 digits (numbers only).');
+      return;
+    }
     try {
       setPersonalSaving(true);
       setPersonalError(null);
@@ -680,9 +716,9 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
 
   if (loading) {
     return (
-      <div className="bg-white border border-[#D7CCC8] rounded-2xl p-12 text-center shadow-sm">
-        <RefreshCw className="w-8 h-8 text-[#8D6E63] animate-spin mx-auto mb-3" />
-        <p className="text-sm font-semibold text-[#4E342E]">Loading staff profile...</p>
+      <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center shadow-sm">
+        <RefreshCw className="w-8 h-8 text-slate-400 animate-spin mx-auto mb-3" />
+        <p className="text-sm font-semibold text-indigo-600">Loading staff profile...</p>
       </div>
     );
   }
@@ -695,7 +731,7 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
         <p className="text-sm text-rose-700 mb-4">{error || 'Staff member not found'}</p>
         <button
           onClick={onBack}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-[#4E342E] text-white text-xs font-semibold rounded-xl hover:bg-[#3E2723]"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700"
         >
           <ArrowLeft className="w-4 h-4" /> Return to Staff Directory
         </button>
@@ -711,7 +747,7 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
       <div className="flex items-center justify-between">
         <button
           onClick={onBack}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-[#4E342E] hover:text-[#2D1E18] bg-white border border-[#D7CCC8] px-3.5 py-2 rounded-xl hover:bg-[#F7F2EF] transition-colors shadow-sm"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-indigo-600 hover:text-slate-900 bg-white border border-slate-200 px-3.5 py-2 rounded-xl hover:bg-slate-50 transition-colors shadow-sm"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Staff Directory</span>
@@ -732,7 +768,7 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
       </div>
 
       {/* Profile Header Banner */}
-      <div className="bg-[#FAF8F5] border border-[#D7CCC8] rounded-2xl p-6 shadow-sm">
+      <div className="bg-[#FAF8F5] border border-slate-200 rounded-2xl p-6 shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-start sm:items-center gap-5">
             {/* Avatar with click-to-change */}
@@ -746,7 +782,7 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
               />
               <div
                 onClick={() => fileInputRef.current?.click()}
-                className="w-20 h-20 rounded-2xl bg-[#4E342E] text-[#F7F2EF] flex items-center justify-center font-bold text-2xl border-2 border-white shadow-md overflow-hidden cursor-pointer relative group"
+                className="w-20 h-20 rounded-2xl bg-indigo-600 text-slate-50 flex items-center justify-center font-bold text-2xl border-2 border-white shadow-md overflow-hidden cursor-pointer relative group"
                 title="Click to change profile picture"
               >
                 {/* Fallback initials always rendered underneath */}
@@ -783,7 +819,7 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
             {/* Core Info */}
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="text-xl sm:text-2xl font-extrabold text-[#2D1E18]">
+                <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">
                   {staff.user.fullName}
                 </h1>
                 {staff.user.isActive ? (
@@ -795,32 +831,32 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                     <AlertTriangle className="w-3 h-3 text-rose-600" /> Deactivated
                   </span>
                 )}
-                <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#F7F2EF] text-[#6D4C41] border border-[#D7CCC8]">
+                <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-50 text-slate-500 border border-slate-200">
                   {staff.employmentType?.replace('_', ' ') || 'FULL TIME'}
                 </span>
               </div>
 
-              <div className="text-xs text-[#6D4C41] flex flex-wrap items-center gap-y-1 gap-x-4">
-                <span className="font-semibold text-[#4E342E]">{staff.designation}</span>
+              <div className="text-xs text-slate-500 flex flex-wrap items-center gap-y-1 gap-x-4">
+                <span className="font-semibold text-indigo-600">{staff.designation}</span>
                 {staff.department && (
                   <>
-                    <span className="text-[#D7CCC8]">•</span>
+                    <span className="text-slate-200">•</span>
                     <span>{staff.department}</span>
                   </>
                 )}
-                <span className="text-[#D7CCC8]">•</span>
-                <span className="font-mono bg-white border border-[#D7CCC8] px-2 py-0.5 rounded text-[11px] text-[#4E342E]">
+                <span className="text-slate-200">•</span>
+                <span className="font-mono bg-white border border-slate-200 px-2 py-0.5 rounded text-[11px] text-indigo-600">
                   {staff.employeeCode || 'No Code'}
                 </span>
                 {staff.joiningDate && (
                   <>
-                    <span className="text-[#D7CCC8]">•</span>
+                    <span className="text-slate-200">•</span>
                     <span>Joined {new Date(staff.joiningDate).toLocaleDateString()}</span>
                   </>
                 )}
               </div>
 
-              <div className="text-xs text-[#8D6E63] flex flex-wrap items-center gap-y-1 gap-x-4 pt-0.5">
+              <div className="text-xs text-slate-400 flex flex-wrap items-center gap-y-1 gap-x-4 pt-0.5">
                 <span className="flex items-center gap-1">
                   <Mail className="w-3.5 h-3.5" /> {staff.user.email}
                 </span>
@@ -834,11 +870,11 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
           </div>
 
           {/* Quick Metrics & Actions */}
-          <div className="flex md:flex-col items-end justify-between md:justify-center border-t md:border-t-0 md:border-l border-[#D7CCC8] pt-4 md:pt-0 md:pl-6 shrink-0 gap-3">
+          <div className="flex md:flex-col items-end justify-between md:justify-center border-t md:border-t-0 md:border-l border-slate-200 pt-4 md:pt-0 md:pl-6 shrink-0 gap-3">
             <div className="text-right">
-              <div className="text-[11px] text-[#8D6E63] font-medium">Profile Completeness</div>
+              <div className="text-[11px] text-slate-400 font-medium">Profile Completeness</div>
               <div className="flex items-center gap-2 mt-1">
-                <div className="w-28 bg-[#EFEBE9] rounded-full h-2 overflow-hidden">
+                <div className="w-28 bg-slate-100 rounded-full h-2 overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all duration-500 ${
                       completeness >= 80
@@ -850,7 +886,7 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                     style={{ width: `${completeness}%` }}
                   />
                 </div>
-                <span className="text-xs font-bold text-[#4E342E]">{completeness}%</span>
+                <span className="text-xs font-bold text-indigo-600">{completeness}%</span>
               </div>
             </div>
 
@@ -859,9 +895,9 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                 setActiveTab('personal');
                 setEditingPersonal(true);
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-[#D7CCC8] hover:border-[#8D6E63] text-xs font-semibold text-[#4E342E] rounded-xl hover:bg-[#F7F2EF] transition-colors shadow-sm"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 hover:border-slate-400 text-xs font-semibold text-indigo-600 rounded-xl hover:bg-slate-50 transition-colors shadow-sm"
             >
-              <Edit3 className="w-3.5 h-3.5 text-[#8D6E63]" />
+              <Edit3 className="w-3.5 h-3.5 text-slate-400" />
               <span>Edit Profile</span>
             </button>
           </div>
@@ -869,7 +905,7 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
       </div>
 
       {/* Tabs Navigation */}
-      <div className="border-b border-[#D7CCC8] flex items-center gap-1 overflow-x-auto scrollbar-none">
+      <div className="border-b border-slate-200 flex items-center gap-1 overflow-x-auto scrollbar-none">
         {[
           { id: 'overview', label: 'Overview', icon: User },
           { id: 'personal', label: 'Personal Details', icon: User },
@@ -891,11 +927,11 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
               onClick={() => setActiveTab(tab.id as TabType)}
               className={`inline-flex items-center gap-2 px-4 py-3 text-xs font-bold whitespace-nowrap transition-all border-b-2 -mb-[2px] ${
                 isActive
-                  ? 'border-[#4E342E] text-[#4E342E] bg-white rounded-t-xl'
-                  : 'border-transparent text-[#8D6E63] hover:text-[#4E342E] hover:bg-[#FAF8F5]'
+                  ? 'border-indigo-600 text-indigo-600 bg-white rounded-t-xl'
+                  : 'border-transparent text-slate-400 hover:text-indigo-600 hover:bg-[#FAF8F5]'
               }`}
             >
-              <Icon className={`w-4 h-4 ${isActive ? 'text-[#4E342E]' : 'text-[#8D6E63]'}`} />
+              <Icon className={`w-4 h-4 ${isActive ? 'text-indigo-600' : 'text-slate-400'}`} />
               <span>{tab.label}</span>
             </button>
           );
@@ -909,42 +945,42 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
           <div className="lg:col-span-2 space-y-6">
             {/* Quick Cards Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              <div className="bg-white border border-[#D7CCC8] rounded-xl p-4 shadow-sm">
-                <span className="text-[11px] text-[#8D6E63] font-medium block">Length of Service</span>
-                <span className="text-sm font-bold text-[#2D1E18] mt-1 block">
+              <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                <span className="text-[11px] text-slate-400 font-medium block">Length of Service</span>
+                <span className="text-sm font-bold text-slate-900 mt-1 block">
                   {calculateLengthOfService(staff.joiningDate)}
                 </span>
               </div>
-              <div className="bg-white border border-[#D7CCC8] rounded-xl p-4 shadow-sm">
-                <span className="text-[11px] text-[#8D6E63] font-medium block">Batches Handled</span>
-                <span className="text-sm font-bold text-[#2D1E18] mt-1 block">
+              <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                <span className="text-[11px] text-slate-400 font-medium block">Batches Handled</span>
+                <span className="text-sm font-bold text-slate-900 mt-1 block">
                   {staff.assignments?.length || 0} Active
                 </span>
               </div>
-              <div className="bg-white border border-[#D7CCC8] rounded-xl p-4 shadow-sm">
-                <span className="text-[11px] text-[#8D6E63] font-medium block">Qualifications</span>
-                <span className="text-sm font-bold text-[#2D1E18] mt-1 block">
+              <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                <span className="text-[11px] text-slate-400 font-medium block">Qualifications</span>
+                <span className="text-sm font-bold text-slate-900 mt-1 block">
                   {staff.qualifications?.length || 0} Registered
                 </span>
               </div>
-              <div className="bg-white border border-[#D7CCC8] rounded-xl p-4 shadow-sm">
-                <span className="text-[11px] text-[#8D6E63] font-medium block">Documents</span>
-                <span className="text-sm font-bold text-[#2D1E18] mt-1 block">
+              <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                <span className="text-[11px] text-slate-400 font-medium block">Documents</span>
+                <span className="text-sm font-bold text-slate-900 mt-1 block">
                   {staff.documents?.length || 0} Verified
                 </span>
               </div>
             </div>
 
             {/* Current Teaching Assignments Snippet */}
-            <div className="bg-white border border-[#D7CCC8] rounded-2xl p-6 shadow-sm">
+            <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
-                  <BookOpen className="w-4 h-4 text-[#4E342E]" />
-                  <h3 className="text-sm font-bold text-[#2D1E18]">Current Teaching Assignments</h3>
+                  <BookOpen className="w-4 h-4 text-indigo-600" />
+                  <h3 className="text-sm font-bold text-slate-900">Current Teaching Assignments</h3>
                 </div>
                 <button
                   onClick={() => onOpenBatchAssignments(staff)}
-                  className="text-xs font-semibold text-[#8D6E63] hover:text-[#4E342E] flex items-center gap-1"
+                  className="text-xs font-semibold text-slate-400 hover:text-indigo-600 flex items-center gap-1"
                 >
                   Manage <ChevronRight className="w-3.5 h-3.5" />
                 </button>
@@ -957,16 +993,16 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                     return (
                       <div
                         key={a.id}
-                        className="bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl p-3.5 flex flex-col justify-between"
+                        className="bg-[#FAF8F5] border border-slate-200 rounded-xl p-3.5 flex flex-col justify-between"
                       >
                         <div>
-                          <div className="font-bold text-xs text-[#2D1E18]">{a.batch.name}</div>
-                          <div className="text-[11px] text-[#8D6E63] mt-0.5">
+                          <div className="font-bold text-xs text-slate-900">{a.batch.name}</div>
+                          <div className="text-[11px] text-slate-400 mt-0.5">
                             Academic Year: {a.batch.academicYear}
                           </div>
                         </div>
-                        <div className="mt-2.5 pt-2 border-t border-[#EFEBE9]">
-                          <span className="text-[10px] text-[#8D6E63] font-medium uppercase tracking-wider block mb-1">
+                        <div className="mt-2.5 pt-2 border-t border-slate-100">
+                          <span className="text-[10px] text-slate-400 font-medium uppercase tracking-wider block mb-1">
                             Subjects Handled:
                           </span>
                           {assignedSubs.length > 0 ? (
@@ -974,14 +1010,14 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                               {assignedSubs.map((bs) => (
                                 <span
                                   key={bs.id}
-                                  className="text-[10px] font-semibold bg-white border border-[#D7CCC8] text-[#4E342E] px-2 py-0.5 rounded"
+                                  className="text-[10px] font-semibold bg-white border border-slate-200 text-indigo-600 px-2 py-0.5 rounded"
                                 >
                                   {bs.subject.name}
                                 </span>
                               ))}
                             </div>
                           ) : (
-                            <span className="text-[10px] text-[#A1887F] italic">All Subjects / General</span>
+                            <span className="text-[10px] text-slate-400 italic">All Subjects / General</span>
                           )}
                         </div>
                       </div>
@@ -989,11 +1025,11 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                   })}
                 </div>
               ) : (
-                <div className="text-center py-6 text-xs text-[#8D6E63] bg-[#FAF8F5] rounded-xl border border-dashed border-[#D7CCC8]">
+                <div className="text-center py-6 text-xs text-slate-400 bg-[#FAF8F5] rounded-xl border border-dashed border-slate-200">
                   No batch assignments configured yet.
                   <button
                     onClick={() => onOpenBatchAssignments(staff)}
-                    className="block mx-auto mt-2 text-xs font-bold text-[#4E342E] underline"
+                    className="block mx-auto mt-2 text-xs font-bold text-indigo-600 underline"
                   >
                     Assign Batches Now
                   </button>
@@ -1002,32 +1038,32 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
             </div>
 
             {/* Qualifications Summary */}
-            <div className="bg-white border border-[#D7CCC8] rounded-2xl p-6 shadow-sm">
+            <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
-                  <GraduationCap className="w-4 h-4 text-[#4E342E]" />
-                  <h3 className="text-sm font-bold text-[#2D1E18]">Academic Qualifications</h3>
+                  <GraduationCap className="w-4 h-4 text-indigo-600" />
+                  <h3 className="text-sm font-bold text-slate-900">Academic Qualifications</h3>
                 </div>
                 <button
                   onClick={() => setActiveTab('qualifications')}
-                  className="text-xs font-semibold text-[#8D6E63] hover:text-[#4E342E] flex items-center gap-1"
+                  className="text-xs font-semibold text-slate-400 hover:text-indigo-600 flex items-center gap-1"
                 >
                   View Details <ChevronRight className="w-3.5 h-3.5" />
                 </button>
               </div>
 
               {staff.qualifications && staff.qualifications.length > 0 ? (
-                <div className="divide-y divide-[#EFEBE9]">
+                <div className="divide-y divide-slate-100">
                   {staff.qualifications.map((q) => (
                     <div key={q.id} className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between">
                       <div>
-                        <div className="text-xs font-bold text-[#2D1E18]">
+                        <div className="text-xs font-bold text-slate-900">
                           {q.degree} {q.fieldOfStudy && `in ${q.fieldOfStudy}`}
                         </div>
-                        <div className="text-[11px] text-[#6D4C41]">{q.institution}</div>
+                        <div className="text-[11px] text-slate-500">{q.institution}</div>
                       </div>
                       {q.yearOfCompletion && (
-                        <span className="text-[11px] font-mono font-semibold text-[#8D6E63] bg-[#F7F2EF] px-2 py-0.5 rounded border border-[#D7CCC8]">
+                        <span className="text-[11px] font-mono font-semibold text-slate-400 bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
                           {q.yearOfCompletion}
                         </span>
                       )}
@@ -1035,59 +1071,59 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                   ))}
                 </div>
               ) : (
-                <div className="text-xs text-[#A1887F] italic">No qualifications added yet.</div>
+                <div className="text-xs text-slate-400 italic">No qualifications added yet.</div>
               )}
             </div>
           </div>
 
           {/* Column 3: Contact & Address Quick Glance */}
           <div className="space-y-6">
-            <div className="bg-white border border-[#D7CCC8] rounded-2xl p-6 shadow-sm">
-              <h3 className="text-sm font-bold text-[#2D1E18] mb-4 flex items-center gap-2">
-                <Phone className="w-4 h-4 text-[#4E342E]" /> Contact Info
+            <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+              <h3 className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
+                <Phone className="w-4 h-4 text-indigo-600" /> Contact Info
               </h3>
               <div className="space-y-3 text-xs">
                 <div>
-                  <span className="text-[#8D6E63] text-[11px] block">Primary Phone</span>
-                  <span className="font-semibold text-[#2D1E18]">{staff.user.phone || 'Not provided'}</span>
+                  <span className="text-slate-400 text-[11px] block">Primary Phone</span>
+                  <span className="font-semibold text-slate-900">{staff.user.phone || 'Not provided'}</span>
                 </div>
                 {staff.altPhone && (
                   <div>
-                    <span className="text-[#8D6E63] text-[11px] block">Alternate Phone</span>
-                    <span className="font-semibold text-[#2D1E18]">{staff.altPhone}</span>
+                    <span className="text-slate-400 text-[11px] block">Alternate Phone</span>
+                    <span className="font-semibold text-slate-900">{staff.altPhone}</span>
                   </div>
                 )}
                 <div>
-                  <span className="text-[#8D6E63] text-[11px] block">Work Email (Login)</span>
-                  <span className="font-semibold text-[#2D1E18]">{staff.user.email}</span>
+                  <span className="text-slate-400 text-[11px] block">Work Email (Login)</span>
+                  <span className="font-semibold text-slate-900">{staff.user.email}</span>
                 </div>
                 {staff.personalEmail && (
                   <div>
-                    <span className="text-[#8D6E63] text-[11px] block">Personal Email</span>
-                    <span className="font-semibold text-[#2D1E18]">{staff.personalEmail}</span>
+                    <span className="text-slate-400 text-[11px] block">Personal Email</span>
+                    <span className="font-semibold text-slate-900">{staff.personalEmail}</span>
                   </div>
                 )}
                 {staff.emergencyContactName && (
-                  <div className="pt-2 border-t border-[#EFEBE9]">
-                    <span className="text-[#8D6E63] text-[11px] block">Emergency Contact</span>
-                    <span className="font-semibold text-[#2D1E18] block">
+                  <div className="pt-2 border-t border-slate-100">
+                    <span className="text-slate-400 text-[11px] block">Emergency Contact</span>
+                    <span className="font-semibold text-slate-900 block">
                       {staff.emergencyContactName} ({staff.emergencyContactRelation || 'Contact'})
                     </span>
-                    <span className="text-[#6D4C41]">{staff.emergencyContactPhone}</span>
+                    <span className="text-slate-500">{staff.emergencyContactPhone}</span>
                   </div>
                 )}
               </div>
             </div>
 
-            <div className="bg-white border border-[#D7CCC8] rounded-2xl p-6 shadow-sm">
-              <h3 className="text-sm font-bold text-[#2D1E18] mb-4 flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-[#4E342E]" /> Address Summary
+            <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+              <h3 className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-indigo-600" /> Address Summary
               </h3>
               <div className="space-y-3 text-xs">
                 <div>
-                  <span className="text-[#8D6E63] text-[11px] font-medium block">Current Address</span>
+                  <span className="text-slate-400 text-[11px] font-medium block">Current Address</span>
                   {staff.currentAddressLine1 ? (
-                    <p className="text-[#2D1E18] mt-0.5 leading-relaxed">
+                    <p className="text-slate-900 mt-0.5 leading-relaxed">
                       {staff.currentAddressLine1}
                       {staff.currentAddressLine2 && `, ${staff.currentAddressLine2}`}
                       <br />
@@ -1097,18 +1133,18 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                       {staff.currentCountry && `, ${staff.currentCountry}`}
                     </p>
                   ) : (
-                    <span className="text-[#A1887F] italic">Not provided</span>
+                    <span className="text-slate-400 italic">Not provided</span>
                   )}
                 </div>
 
-                <div className="pt-2 border-t border-[#EFEBE9]">
-                  <span className="text-[#8D6E63] text-[11px] font-medium block">Permanent Address</span>
+                <div className="pt-2 border-t border-slate-100">
+                  <span className="text-slate-400 text-[11px] font-medium block">Permanent Address</span>
                   {staff.sameAsCurrentAddress ? (
                     <span className="text-[11px] text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 mt-1 inline-block">
                       Same as current address
                     </span>
                   ) : staff.permanentAddressLine1 ? (
-                    <p className="text-[#2D1E18] mt-0.5 leading-relaxed">
+                    <p className="text-slate-900 mt-0.5 leading-relaxed">
                       {staff.permanentAddressLine1}
                       {staff.permanentAddressLine2 && `, ${staff.permanentAddressLine2}`}
                       <br />
@@ -1118,7 +1154,7 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                       {staff.permanentCountry && `, ${staff.permanentCountry}`}
                     </p>
                   ) : (
-                    <span className="text-[#A1887F] italic">Not provided</span>
+                    <span className="text-slate-400 italic">Not provided</span>
                   )}
                 </div>
               </div>
@@ -1129,18 +1165,18 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
 
       {/* Tab 2: Personal Details */}
       {activeTab === 'personal' && (
-        <div className="bg-white border border-[#D7CCC8] rounded-2xl p-6 shadow-sm">
-          <div className="flex items-center justify-between mb-6 pb-4 border-b border-[#EFEBE9]">
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+          <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
             <div>
-              <h3 className="text-base font-bold text-[#2D1E18]">Personal & Contact Information</h3>
-              <p className="text-xs text-[#6D4C41] mt-0.5">
+              <h3 className="text-base font-bold text-slate-900">Personal & Contact Information</h3>
+              <p className="text-xs text-slate-500 mt-0.5">
                 Staff identity, contact numbers, and residential address details
               </p>
             </div>
             {!editingPersonal && (
               <button
                 onClick={() => setEditingPersonal(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#4E342E] text-white text-xs font-semibold rounded-xl hover:bg-[#3E2723] transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700 transition-colors"
               >
                 <Edit3 className="w-3.5 h-3.5" /> Edit Personal Details
               </button>
@@ -1158,12 +1194,12 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
             <form onSubmit={handleSavePersonal} className="space-y-6">
               {/* Basic Details */}
               <div>
-                <h4 className="text-xs font-bold text-[#4E342E] uppercase tracking-wider mb-3">
+                <h4 className="text-xs font-bold text-indigo-600 uppercase tracking-wider mb-3">
                   Basic Identity
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                    <label className="block text-xs font-semibold text-slate-900 mb-1">
                       Full Name *
                     </label>
                     <input
@@ -1171,26 +1207,26 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                       required
                       value={personalForm.fullName}
                       onChange={(e) => setPersonalForm({ ...personalForm, fullName: e.target.value })}
-                      className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                    <label className="block text-xs font-semibold text-slate-900 mb-1">
                       Date of Birth
                     </label>
                     <input
                       type="date"
                       value={personalForm.dob}
                       onChange={(e) => setPersonalForm({ ...personalForm, dob: e.target.value })}
-                      className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#2D1E18] mb-1">Gender</label>
+                    <label className="block text-xs font-semibold text-slate-900 mb-1">Gender</label>
                     <select
                       value={personalForm.gender}
                       onChange={(e) => setPersonalForm({ ...personalForm, gender: e.target.value })}
-                      className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     >
                       <option value="">Select Gender</option>
                       <option value="Male">Male</option>
@@ -1203,37 +1239,46 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
               </div>
 
               {/* Contact Information */}
-              <div className="pt-4 border-t border-[#EFEBE9]">
-                <h4 className="text-xs font-bold text-[#4E342E] uppercase tracking-wider mb-3">
+              <div className="pt-4 border-t border-slate-100">
+                <h4 className="text-xs font-bold text-indigo-600 uppercase tracking-wider mb-3">
                   Contact Details
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
-                      Primary Phone
+                    <label className="block text-xs font-semibold text-slate-900 mb-1">
+                      Primary Phone <span className="text-rose-500">*</span>
                     </label>
                     <input
                       type="tel"
+                      inputMode="numeric"
+                      required
+                      maxLength={10}
+                      pattern="\d{10}"
+                      title="Enter a valid 10-digit phone number (numbers only)"
                       value={personalForm.phone}
-                      onChange={(e) => setPersonalForm({ ...personalForm, phone: e.target.value })}
-                      placeholder="e.g. +91 9876543210"
-                      className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      onChange={(e) => setPersonalForm({ ...personalForm, phone: sanitizePhone10(e.target.value) })}
+                      placeholder="10-digit mobile number"
+                      className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                    <label className="block text-xs font-semibold text-slate-900 mb-1">
                       Alternate Phone
                     </label>
                     <input
                       type="tel"
+                      inputMode="numeric"
+                      maxLength={10}
+                      pattern="\d{10}"
+                      title="Enter a valid 10-digit phone number (numbers only)"
                       value={personalForm.altPhone}
-                      onChange={(e) => setPersonalForm({ ...personalForm, altPhone: e.target.value })}
-                      placeholder="e.g. +91 9822233344"
-                      className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      onChange={(e) => setPersonalForm({ ...personalForm, altPhone: sanitizePhone10(e.target.value) })}
+                      placeholder="10-digit mobile number"
+                      className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                    <label className="block text-xs font-semibold text-slate-900 mb-1">
                       Personal Email
                     </label>
                     <input
@@ -1243,20 +1288,20 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                         setPersonalForm({ ...personalForm, personalEmail: e.target.value })
                       }
                       placeholder="e.g. faculty@gmail.com"
-                      className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
                 </div>
               </div>
 
               {/* Emergency Contact */}
-              <div className="pt-4 border-t border-[#EFEBE9]">
-                <h4 className="text-xs font-bold text-[#4E342E] uppercase tracking-wider mb-3">
+              <div className="pt-4 border-t border-slate-100">
+                <h4 className="text-xs font-bold text-indigo-600 uppercase tracking-wider mb-3">
                   Emergency Contact
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                    <label className="block text-xs font-semibold text-slate-900 mb-1">
                       Contact Name
                     </label>
                     <input
@@ -1266,11 +1311,11 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                         setPersonalForm({ ...personalForm, emergencyContactName: e.target.value })
                       }
                       placeholder="e.g. Spouse / Parent"
-                      className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                    <label className="block text-xs font-semibold text-slate-900 mb-1">
                       Relationship
                     </label>
                     <input
@@ -1283,37 +1328,41 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                         })
                       }
                       placeholder="e.g. Brother / Wife / Father"
-                      className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                    <label className="block text-xs font-semibold text-slate-900 mb-1">
                       Contact Phone
                     </label>
                     <input
                       type="tel"
+                      inputMode="numeric"
+                      maxLength={10}
+                      pattern="\d{10}"
+                      title="Enter a valid 10-digit phone number (numbers only)"
                       value={personalForm.emergencyContactPhone}
                       onChange={(e) =>
                         setPersonalForm({
                           ...personalForm,
-                          emergencyContactPhone: e.target.value,
+                          emergencyContactPhone: sanitizePhone10(e.target.value),
                         })
                       }
-                      placeholder="Emergency contact phone"
-                      className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      placeholder="10-digit mobile number"
+                      className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
                 </div>
               </div>
 
               {/* Current Address */}
-              <div className="pt-4 border-t border-[#EFEBE9]">
-                <h4 className="text-xs font-bold text-[#4E342E] uppercase tracking-wider mb-3">
+              <div className="pt-4 border-t border-slate-100">
+                <h4 className="text-xs font-bold text-indigo-600 uppercase tracking-wider mb-3">
                   Current Address
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                   <div>
-                    <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                    <label className="block text-xs font-semibold text-slate-900 mb-1">
                       Address Line 1
                     </label>
                     <input
@@ -1323,11 +1372,11 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                         setPersonalForm({ ...personalForm, currentAddressLine1: e.target.value })
                       }
                       placeholder="House / Flat / Street address"
-                      className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                    <label className="block text-xs font-semibold text-slate-900 mb-1">
                       Address Line 2 (Optional)
                     </label>
                     <input
@@ -1337,23 +1386,23 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                         setPersonalForm({ ...personalForm, currentAddressLine2: e.target.value })
                       }
                       placeholder="Apartment, suite, landmark"
-                      className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-[#2D1E18] mb-1">City</label>
+                    <label className="block text-xs font-semibold text-slate-900 mb-1">City</label>
                     <input
                       type="text"
                       value={personalForm.currentCity}
                       onChange={(e) => handleCurrentCityChange(e.target.value)}
                       placeholder="City"
-                      className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#2D1E18] mb-1">State</label>
+                    <label className="block text-xs font-semibold text-slate-900 mb-1">State</label>
                     <input
                       type="text"
                       value={personalForm.currentState}
@@ -1361,23 +1410,27 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                         setPersonalForm({ ...personalForm, currentState: e.target.value })
                       }
                       placeholder="State"
-                      className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                    <label className="block text-xs font-semibold text-slate-900 mb-1">
                       Postal Code
                     </label>
                     <input
                       type="text"
+                      inputMode="numeric"
+                      maxLength={6}
+                      pattern="\d{6}"
+                      title="Enter a valid 6-digit PIN code"
                       value={personalForm.currentPostalCode}
                       onChange={(e) => handleCurrentPostalCodeChange(e.target.value)}
-                      placeholder="Postal code / PIN"
-                      className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      placeholder="6-digit PIN"
+                      className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#2D1E18] mb-1">Country</label>
+                    <label className="block text-xs font-semibold text-slate-900 mb-1">Country</label>
                     <input
                       type="text"
                       value={personalForm.currentCountry}
@@ -1385,19 +1438,19 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                         setPersonalForm({ ...personalForm, currentCountry: e.target.value })
                       }
                       placeholder="Country"
-                      className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
                 </div>
               </div>
 
               {/* Permanent Address with "Same as Current" checkbox */}
-              <div className="pt-4 border-t border-[#EFEBE9]">
+              <div className="pt-4 border-t border-slate-100">
                 <div className="flex items-center justify-between mb-3">
-                  <h4 className="text-xs font-bold text-[#4E342E] uppercase tracking-wider">
+                  <h4 className="text-xs font-bold text-indigo-600 uppercase tracking-wider">
                     Permanent Address
                   </h4>
-                  <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-[#4E342E]">
+                  <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-indigo-600">
                     <input
                       type="checkbox"
                       checked={personalForm.sameAsCurrentAddress}
@@ -1426,7 +1479,7 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                             : personalForm.permanentCountry,
                         });
                       }}
-                      className="rounded border-[#D7CCC8] text-[#4E342E] focus:ring-[#8D6E63]"
+                      className="rounded border-slate-200 text-indigo-600 focus:ring-slate-400"
                     />
                     <span>Same as current address</span>
                   </label>
@@ -1436,7 +1489,7 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                   <div className="space-y-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                        <label className="block text-xs font-semibold text-slate-900 mb-1">
                           Address Line 1
                         </label>
                         <input
@@ -1449,11 +1502,11 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                             })
                           }
                           placeholder="Permanent house / street address"
-                          className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                          className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                        <label className="block text-xs font-semibold text-slate-900 mb-1">
                           Address Line 2 (Optional)
                         </label>
                         <input
@@ -1466,23 +1519,23 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                             })
                           }
                           placeholder="Apartment, suite, landmark"
-                          className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                          className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                         />
                       </div>
                     </div>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                       <div>
-                        <label className="block text-xs font-semibold text-[#2D1E18] mb-1">City</label>
+                        <label className="block text-xs font-semibold text-slate-900 mb-1">City</label>
                         <input
                           type="text"
                           value={personalForm.permanentCity}
                           onChange={(e) => handlePermanentCityChange(e.target.value)}
                           placeholder="City"
-                          className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                          className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-[#2D1E18] mb-1">State</label>
+                        <label className="block text-xs font-semibold text-slate-900 mb-1">State</label>
                         <input
                           type="text"
                           value={personalForm.permanentState}
@@ -1490,23 +1543,27 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                             setPersonalForm({ ...personalForm, permanentState: e.target.value })
                           }
                           placeholder="State"
-                          className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                          className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                        <label className="block text-xs font-semibold text-slate-900 mb-1">
                           Postal Code
                         </label>
                         <input
                           type="text"
+                          inputMode="numeric"
+                          maxLength={6}
+                          pattern="\d{6}"
+                          title="Enter a valid 6-digit PIN code"
                           value={personalForm.permanentPostalCode}
                           onChange={(e) => handlePermanentPostalCodeChange(e.target.value)}
-                          placeholder="Postal code / PIN"
-                          className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                          placeholder="6-digit PIN"
+                          className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-[#2D1E18] mb-1">Country</label>
+                        <label className="block text-xs font-semibold text-slate-900 mb-1">Country</label>
                         <input
                           type="text"
                           value={personalForm.permanentCountry}
@@ -1514,7 +1571,7 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                             setPersonalForm({ ...personalForm, permanentCountry: e.target.value })
                           }
                           placeholder="Country"
-                          className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                          className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                         />
                       </div>
                     </div>
@@ -1523,18 +1580,18 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
               </div>
 
               {/* Form Buttons */}
-              <div className="flex items-center justify-end gap-3 pt-6 border-t border-[#EFEBE9]">
+              <div className="flex items-center justify-end gap-3 pt-6 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => setEditingPersonal(false)}
-                  className="px-4 py-2 border border-[#D7CCC8] rounded-xl text-xs font-semibold text-[#6D4C41] hover:bg-[#F7F2EF]"
+                  className="px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={personalSaving}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#4E342E] text-white text-xs font-semibold rounded-xl hover:bg-[#3E2723] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700 transition-colors"
                 >
                   {personalSaving && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                   <span>{personalSaving ? 'Saving...' : 'Save Changes'}</span>
@@ -1545,86 +1602,86 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
             /* View Mode */
             <div className="space-y-6">
               <div>
-                <h4 className="text-xs font-bold text-[#4E342E] uppercase tracking-wider mb-3">
+                <h4 className="text-xs font-bold text-indigo-600 uppercase tracking-wider mb-3">
                   Basic Identity & Contacts
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-xs">
                   <div>
-                    <span className="text-[#8D6E63] text-[11px] block">Full Name</span>
-                    <span className="font-bold text-[#2D1E18] text-sm mt-0.5 block">
+                    <span className="text-slate-400 text-[11px] block">Full Name</span>
+                    <span className="font-bold text-slate-900 text-sm mt-0.5 block">
                       {staff.user.fullName}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[#8D6E63] text-[11px] block">Date of Birth</span>
-                    <span className="font-semibold text-[#2D1E18] mt-0.5 block">
+                    <span className="text-slate-400 text-[11px] block">Date of Birth</span>
+                    <span className="font-semibold text-slate-900 mt-0.5 block">
                       {staff.dob ? new Date(staff.dob).toLocaleDateString() : 'Not provided'}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[#8D6E63] text-[11px] block">Gender</span>
-                    <span className="font-semibold text-[#2D1E18] mt-0.5 block">
+                    <span className="text-slate-400 text-[11px] block">Gender</span>
+                    <span className="font-semibold text-slate-900 mt-0.5 block">
                       {staff.gender || 'Not specified'}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[#8D6E63] text-[11px] block">Primary Phone</span>
-                    <span className="font-semibold text-[#2D1E18] mt-0.5 block">
+                    <span className="text-slate-400 text-[11px] block">Primary Phone</span>
+                    <span className="font-semibold text-slate-900 mt-0.5 block">
                       {staff.user.phone || 'Not provided'}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[#8D6E63] text-[11px] block">Alternate Phone</span>
-                    <span className="font-semibold text-[#2D1E18] mt-0.5 block">
+                    <span className="text-slate-400 text-[11px] block">Alternate Phone</span>
+                    <span className="font-semibold text-slate-900 mt-0.5 block">
                       {staff.altPhone || 'Not provided'}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[#8D6E63] text-[11px] block">Personal Email</span>
-                    <span className="font-semibold text-[#2D1E18] mt-0.5 block">
+                    <span className="text-slate-400 text-[11px] block">Personal Email</span>
+                    <span className="font-semibold text-slate-900 mt-0.5 block">
                       {staff.personalEmail || 'Not provided'}
                     </span>
                   </div>
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-[#EFEBE9]">
-                <h4 className="text-xs font-bold text-[#4E342E] uppercase tracking-wider mb-3">
+              <div className="pt-4 border-t border-slate-100">
+                <h4 className="text-xs font-bold text-indigo-600 uppercase tracking-wider mb-3">
                   Emergency Contact
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-xs">
                   <div>
-                    <span className="text-[#8D6E63] text-[11px] block">Contact Person</span>
-                    <span className="font-semibold text-[#2D1E18] mt-0.5 block">
+                    <span className="text-slate-400 text-[11px] block">Contact Person</span>
+                    <span className="font-semibold text-slate-900 mt-0.5 block">
                       {staff.emergencyContactName || 'Not recorded'}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[#8D6E63] text-[11px] block">Relationship</span>
-                    <span className="font-semibold text-[#2D1E18] mt-0.5 block">
+                    <span className="text-slate-400 text-[11px] block">Relationship</span>
+                    <span className="font-semibold text-slate-900 mt-0.5 block">
                       {staff.emergencyContactRelation || 'Not recorded'}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[#8D6E63] text-[11px] block">Emergency Phone</span>
-                    <span className="font-semibold text-[#2D1E18] mt-0.5 block">
+                    <span className="text-slate-400 text-[11px] block">Emergency Phone</span>
+                    <span className="font-semibold text-slate-900 mt-0.5 block">
                       {staff.emergencyContactPhone || 'Not recorded'}
                     </span>
                   </div>
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-[#EFEBE9]">
-                <h4 className="text-xs font-bold text-[#4E342E] uppercase tracking-wider mb-3">
+              <div className="pt-4 border-t border-slate-100">
+                <h4 className="text-xs font-bold text-indigo-600 uppercase tracking-wider mb-3">
                   Address Information
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs">
-                  <div className="bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl p-4">
-                    <span className="text-[11px] font-bold text-[#4E342E] block mb-1">
+                  <div className="bg-[#FAF8F5] border border-slate-200 rounded-xl p-4">
+                    <span className="text-[11px] font-bold text-indigo-600 block mb-1">
                       Current Residence
                     </span>
                     {staff.currentAddressLine1 ? (
-                      <p className="text-[#2D1E18] leading-relaxed">
+                      <p className="text-slate-900 leading-relaxed">
                         {staff.currentAddressLine1}
                         {staff.currentAddressLine2 && `, ${staff.currentAddressLine2}`}
                         <br />
@@ -1634,13 +1691,13 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                         {staff.currentCountry && `, ${staff.currentCountry}`}
                       </p>
                     ) : (
-                      <span className="text-[#A1887F] italic">No current address recorded</span>
+                      <span className="text-slate-400 italic">No current address recorded</span>
                     )}
                   </div>
 
-                  <div className="bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl p-4">
+                  <div className="bg-[#FAF8F5] border border-slate-200 rounded-xl p-4">
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-[11px] font-bold text-[#4E342E] block">
+                      <span className="text-[11px] font-bold text-indigo-600 block">
                         Permanent Address
                       </span>
                       {staff.sameAsCurrentAddress && (
@@ -1650,7 +1707,7 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                       )}
                     </div>
                     {staff.sameAsCurrentAddress ? (
-                      <p className="text-[#2D1E18] leading-relaxed">
+                      <p className="text-slate-900 leading-relaxed">
                         {staff.currentAddressLine1}
                         {staff.currentAddressLine2 && `, ${staff.currentAddressLine2}`}
                         <br />
@@ -1660,7 +1717,7 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                         {staff.currentCountry && `, ${staff.currentCountry}`}
                       </p>
                     ) : staff.permanentAddressLine1 ? (
-                      <p className="text-[#2D1E18] leading-relaxed">
+                      <p className="text-slate-900 leading-relaxed">
                         {staff.permanentAddressLine1}
                         {staff.permanentAddressLine2 && `, ${staff.permanentAddressLine2}`}
                         <br />
@@ -1670,7 +1727,7 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                         {staff.permanentCountry && `, ${staff.permanentCountry}`}
                       </p>
                     ) : (
-                      <span className="text-[#A1887F] italic">No permanent address recorded</span>
+                      <span className="text-slate-400 italic">No permanent address recorded</span>
                     )}
                   </div>
                 </div>
@@ -1682,18 +1739,18 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
 
       {/* Tab 3: Employment Details */}
       {activeTab === 'employment' && (
-        <div className="bg-white border border-[#D7CCC8] rounded-2xl p-6 shadow-sm">
-          <div className="flex items-center justify-between mb-6 pb-4 border-b border-[#EFEBE9]">
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+          <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
             <div>
-              <h3 className="text-base font-bold text-[#2D1E18]">Employment & Institute Records</h3>
-              <p className="text-xs text-[#6D4C41] mt-0.5">
+              <h3 className="text-base font-bold text-slate-900">Employment & Institute Records</h3>
+              <p className="text-xs text-slate-500 mt-0.5">
                 Official role, department, tenure dates, and employment agreements
               </p>
             </div>
             {!editingEmployment && (
               <button
                 onClick={() => setEditingEmployment(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#4E342E] text-white text-xs font-semibold rounded-xl hover:bg-[#3E2723] transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700 transition-colors"
               >
                 <Edit3 className="w-3.5 h-3.5" /> Edit Employment Details
               </button>
@@ -1711,7 +1768,7 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
             <form onSubmit={handleSaveEmployment} className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                  <label className="block text-xs font-semibold text-slate-900 mb-1">
                     Employee Code *
                   </label>
                   <input
@@ -1721,14 +1778,14 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                       setEmploymentForm({ ...employmentForm, employeeCode: e.target.value })
                     }
                     placeholder="e.g. APEX-EMP-001"
-                    className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs font-mono font-bold text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                    className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                   />
-                  <span className="text-[10px] text-[#8D6E63] mt-1 block">
+                  <span className="text-[10px] text-slate-400 mt-1 block">
                     Unique identifier within this institute
                   </span>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                  <label className="block text-xs font-semibold text-slate-900 mb-1">
                     Designation *
                   </label>
                   <input
@@ -1739,11 +1796,11 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                       setEmploymentForm({ ...employmentForm, designation: e.target.value })
                     }
                     placeholder="e.g. Senior Physics Faculty"
-                    className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                    className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                  <label className="block text-xs font-semibold text-slate-900 mb-1">
                     Department
                   </label>
                   <input
@@ -1753,14 +1810,14 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                       setEmploymentForm({ ...employmentForm, department: e.target.value })
                     }
                     placeholder="e.g. Science / Mathematics"
-                    className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                    className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                  <label className="block text-xs font-semibold text-slate-900 mb-1">
                     Employment Type
                   </label>
                   <select
@@ -1768,7 +1825,7 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                     onChange={(e) =>
                       setEmploymentForm({ ...employmentForm, employmentType: e.target.value })
                     }
-                    className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                    className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                   >
                     <option value="FULL_TIME">Full-time</option>
                     <option value="PART_TIME">Part-time</option>
@@ -1777,7 +1834,7 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                  <label className="block text-xs font-semibold text-slate-900 mb-1">
                     Joining Date
                   </label>
                   <input
@@ -1786,11 +1843,11 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                     onChange={(e) =>
                       setEmploymentForm({ ...employmentForm, joiningDate: e.target.value })
                     }
-                    className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                    className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                  <label className="block text-xs font-semibold text-slate-900 mb-1">
                     Probation End Date
                   </label>
                   <input
@@ -1799,13 +1856,13 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                     onChange={(e) =>
                       setEmploymentForm({ ...employmentForm, probationEndDate: e.target.value })
                     }
-                    className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                    className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                <label className="block text-xs font-semibold text-slate-900 mb-1">
                   Work Location / Branch Campus
                 </label>
                 <input
@@ -1815,12 +1872,12 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                     setEmploymentForm({ ...employmentForm, workLocation: e.target.value })
                   }
                   placeholder="e.g. Main Campus, Building A"
-                  className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                  className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                <label className="block text-xs font-semibold text-slate-900 mb-1">
                   Employment Notes & Remarks
                 </label>
                 <textarea
@@ -1830,22 +1887,22 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                     setEmploymentForm({ ...employmentForm, employmentNotes: e.target.value })
                   }
                   placeholder="Internal administrative notes (confidential to Academic Admins)"
-                  className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl p-3 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                  className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl p-3 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#EFEBE9]">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => setEditingEmployment(false)}
-                  className="px-4 py-2 border border-[#D7CCC8] rounded-xl text-xs font-semibold text-[#6D4C41] hover:bg-[#F7F2EF]"
+                  className="px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={employmentSaving}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#4E342E] text-white text-xs font-semibold rounded-xl hover:bg-[#3E2723] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700 transition-colors"
                 >
                   {employmentSaving && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                   <span>{employmentSaving ? 'Saving...' : 'Save Employment Details'}</span>
@@ -1857,63 +1914,63 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
             <div className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-xs">
                 <div>
-                  <span className="text-[#8D6E63] text-[11px] block">Employee Code</span>
-                  <span className="font-mono font-bold text-[#4E342E] text-sm mt-0.5 inline-block bg-[#F7F2EF] px-2.5 py-1 rounded border border-[#D7CCC8]">
+                  <span className="text-slate-400 text-[11px] block">Employee Code</span>
+                  <span className="font-mono font-bold text-indigo-600 text-sm mt-0.5 inline-block bg-slate-50 px-2.5 py-1 rounded border border-slate-200">
                     {staff.employeeCode || 'Not Assigned'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[#8D6E63] text-[11px] block">Designation</span>
-                  <span className="font-bold text-[#2D1E18] text-sm mt-0.5 block">
+                  <span className="text-slate-400 text-[11px] block">Designation</span>
+                  <span className="font-bold text-slate-900 text-sm mt-0.5 block">
                     {staff.designation}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[#8D6E63] text-[11px] block">Department</span>
-                  <span className="font-semibold text-[#2D1E18] mt-0.5 block">
+                  <span className="text-slate-400 text-[11px] block">Department</span>
+                  <span className="font-semibold text-slate-900 mt-0.5 block">
                     {staff.department || 'General'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[#8D6E63] text-[11px] block">Employment Type</span>
-                  <span className="font-semibold text-[#2D1E18] mt-0.5 block">
+                  <span className="text-slate-400 text-[11px] block">Employment Type</span>
+                  <span className="font-semibold text-slate-900 mt-0.5 block">
                     {staff.employmentType?.replace('_', ' ') || 'FULL TIME'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[#8D6E63] text-[11px] block">Joining Date</span>
-                  <span className="font-semibold text-[#2D1E18] mt-0.5 block">
+                  <span className="text-slate-400 text-[11px] block">Joining Date</span>
+                  <span className="font-semibold text-slate-900 mt-0.5 block">
                     {staff.joiningDate ? new Date(staff.joiningDate).toLocaleDateString() : 'Not recorded'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[#8D6E63] text-[11px] block">Probation End Date</span>
-                  <span className="font-semibold text-[#2D1E18] mt-0.5 block">
+                  <span className="text-slate-400 text-[11px] block">Probation End Date</span>
+                  <span className="font-semibold text-slate-900 mt-0.5 block">
                     {staff.probationEndDate
                       ? new Date(staff.probationEndDate).toLocaleDateString()
                       : 'Completed / Not Applicable'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[#8D6E63] text-[11px] block">Work Location</span>
-                  <span className="font-semibold text-[#2D1E18] mt-0.5 block">
+                  <span className="text-slate-400 text-[11px] block">Work Location</span>
+                  <span className="font-semibold text-slate-900 mt-0.5 block">
                     {staff.workLocation || 'Main Campus'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[#8D6E63] text-[11px] block">Length of Service</span>
-                  <span className="font-semibold text-[#2D1E18] mt-0.5 block">
+                  <span className="text-slate-400 text-[11px] block">Length of Service</span>
+                  <span className="font-semibold text-slate-900 mt-0.5 block">
                     {calculateLengthOfService(staff.joiningDate)}
                   </span>
                 </div>
               </div>
 
               {staff.employmentNotes && (
-                <div className="pt-4 border-t border-[#EFEBE9]">
-                  <span className="text-[#8D6E63] text-[11px] font-bold uppercase tracking-wider block mb-1">
+                <div className="pt-4 border-t border-slate-100">
+                  <span className="text-slate-400 text-[11px] font-bold uppercase tracking-wider block mb-1">
                     Administrative Remarks
                   </span>
-                  <div className="p-3 bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl text-xs text-[#4E342E] whitespace-pre-wrap leading-relaxed">
+                  <div className="p-3 bg-[#FAF8F5] border border-slate-200 rounded-xl text-xs text-indigo-600 whitespace-pre-wrap leading-relaxed">
                     {staff.employmentNotes}
                   </div>
                 </div>
@@ -1927,11 +1984,11 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
       {activeTab === 'qualifications' && (
         <div className="space-y-6">
           {/* Section A: Academic Qualifications */}
-          <div className="bg-white border border-[#D7CCC8] rounded-2xl p-6 shadow-sm">
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="text-base font-bold text-[#2D1E18]">Academic Qualifications</h3>
-                <p className="text-xs text-[#6D4C41] mt-0.5">
+                <h3 className="text-base font-bold text-slate-900">Academic Qualifications</h3>
+                <p className="text-xs text-slate-500 mt-0.5">
                   Degrees, diplomas, and certifications earned by this staff member
                 </p>
               </div>
@@ -1947,7 +2004,7 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                   });
                   setShowQualModal(true);
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#4E342E] text-white text-xs font-semibold rounded-xl hover:bg-[#3E2723] transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700 transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" /> Add Qualification
               </button>
@@ -1957,7 +2014,7 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#D7CCC8] text-[#6D4C41] bg-[#F7F2EF]">
+                    <tr className="border-b border-slate-200 text-slate-500 bg-slate-50">
                       <th className="py-2.5 px-3 font-bold">Degree / Diploma</th>
                       <th className="py-2.5 px-3 font-bold">Field / Specialization</th>
                       <th className="py-2.5 px-3 font-bold">Institution / University</th>
@@ -1966,16 +2023,16 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                       <th className="py-2.5 px-3 font-bold text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EFEBE9]">
+                  <tbody className="divide-y divide-slate-100">
                     {staff.qualifications.map((q) => (
                       <tr key={q.id} className="hover:bg-[#FAF8F5]">
-                        <td className="py-3 px-3 font-bold text-[#2D1E18]">{q.degree}</td>
-                        <td className="py-3 px-3 text-[#5D4037]">{q.fieldOfStudy || '—'}</td>
-                        <td className="py-3 px-3 text-[#5D4037]">{q.institution}</td>
-                        <td className="py-3 px-3 font-mono font-semibold text-[#8D6E63]">
+                        <td className="py-3 px-3 font-bold text-slate-900">{q.degree}</td>
+                        <td className="py-3 px-3 text-slate-700">{q.fieldOfStudy || '—'}</td>
+                        <td className="py-3 px-3 text-slate-700">{q.institution}</td>
+                        <td className="py-3 px-3 font-mono font-semibold text-slate-400">
                           {q.yearOfCompletion || '—'}
                         </td>
-                        <td className="py-3 px-3 text-[#5D4037]">{q.gradeScore || '—'}</td>
+                        <td className="py-3 px-3 text-slate-700">{q.gradeScore || '—'}</td>
                         <td className="py-3 px-3 text-right">
                           <div className="inline-flex items-center gap-1">
                             <button
@@ -1990,14 +2047,14 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                                 });
                                 setShowQualModal(true);
                               }}
-                              className="p-1 hover:bg-[#F7F2EF] rounded text-[#8D6E63] hover:text-[#4E342E]"
+                              className="p-1 hover:bg-slate-50 rounded text-slate-400 hover:text-indigo-600"
                               title="Edit qualification"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
                             </button>
                             <button
                               onClick={() => handleDeleteQualification(q.id)}
-                              className="p-1 hover:bg-rose-50 rounded text-[#8D6E63] hover:text-rose-600"
+                              className="p-1 hover:bg-rose-50 rounded text-slate-400 hover:text-rose-600"
                               title="Delete qualification"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -2010,20 +2067,20 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                 </table>
               </div>
             ) : (
-              <div className="text-center py-6 text-xs text-[#8D6E63] bg-[#FAF8F5] rounded-xl border border-dashed border-[#D7CCC8]">
+              <div className="text-center py-6 text-xs text-slate-400 bg-[#FAF8F5] rounded-xl border border-dashed border-slate-200">
                 No educational qualifications added yet.
               </div>
             )}
           </div>
 
           {/* Section B: Teaching & Professional Experience */}
-          <div className="bg-white border border-[#D7CCC8] rounded-2xl p-6 shadow-sm">
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="text-base font-bold text-[#2D1E18]">
+                <h3 className="text-base font-bold text-slate-900">
                   Teaching & Professional Experience
                 </h3>
-                <p className="text-xs text-[#6D4C41] mt-0.5">
+                <p className="text-xs text-slate-500 mt-0.5">
                   Chronological employment history, past institutes, and subject competencies
                 </p>
               </div>
@@ -2042,7 +2099,7 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                   });
                   setShowExpModal(true);
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#4E342E] text-white text-xs font-semibold rounded-xl hover:bg-[#3E2723] transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700 transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" /> Add Experience
               </button>
@@ -2053,13 +2110,13 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                 {staff.experiences.map((exp) => (
                   <div
                     key={exp.id}
-                    className="p-4 bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl flex items-start justify-between gap-4"
+                    className="p-4 bg-[#FAF8F5] border border-slate-200 rounded-xl flex items-start justify-between gap-4"
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-sm text-[#2D1E18]">{exp.designation}</span>
-                        <span className="text-xs text-[#6D4C41]">at</span>
-                        <span className="font-semibold text-xs text-[#4E342E]">{exp.institution}</span>
+                        <span className="font-bold text-sm text-slate-900">{exp.designation}</span>
+                        <span className="text-xs text-slate-500">at</span>
+                        <span className="font-semibold text-xs text-indigo-600">{exp.institution}</span>
                         {exp.isCurrent && (
                           <span className="text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-full">
                             Current Role
@@ -2067,7 +2124,7 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                         )}
                       </div>
 
-                      <div className="text-xs text-[#6D4C41] flex flex-wrap items-center gap-x-3">
+                      <div className="text-xs text-slate-500 flex flex-wrap items-center gap-x-3">
                         {exp.subjects && (
                           <span>
                             Subjects: <strong>{exp.subjects}</strong>
@@ -2079,7 +2136,7 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                           </span>
                         )}
                         {(exp.startDate || exp.endDate) && (
-                          <span className="text-[#8D6E63]">
+                          <span className="text-slate-400">
                             ({exp.startDate ? new Date(exp.startDate).toLocaleDateString() : '—'} to{' '}
                             {exp.isCurrent
                               ? 'Present'
@@ -2092,7 +2149,7 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                       </div>
 
                       {exp.notes && (
-                        <p className="text-xs text-[#8D6E63] italic pt-1">{exp.notes}</p>
+                        <p className="text-xs text-slate-400 italic pt-1">{exp.notes}</p>
                       )}
                     </div>
 
@@ -2112,14 +2169,14 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                           });
                           setShowExpModal(true);
                         }}
-                        className="p-1 hover:bg-white rounded text-[#8D6E63] hover:text-[#4E342E]"
+                        className="p-1 hover:bg-white rounded text-slate-400 hover:text-indigo-600"
                         title="Edit experience"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                       </button>
                       <button
                         onClick={() => handleDeleteExperience(exp.id)}
-                        className="p-1 hover:bg-rose-50 rounded text-[#8D6E63] hover:text-rose-600"
+                        className="p-1 hover:bg-rose-50 rounded text-slate-400 hover:text-rose-600"
                         title="Delete experience"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -2129,7 +2186,7 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                 ))}
               </div>
             ) : (
-              <div className="text-center py-6 text-xs text-[#8D6E63] bg-[#FAF8F5] rounded-xl border border-dashed border-[#D7CCC8]">
+              <div className="text-center py-6 text-xs text-slate-400 bg-[#FAF8F5] rounded-xl border border-dashed border-slate-200">
                 No previous teaching experience records added yet.
               </div>
             )}
@@ -2139,19 +2196,19 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
 
       {/* Tab 5: Teaching Assignments */}
       {activeTab === 'assignments' && (
-        <div className="bg-white border border-[#D7CCC8] rounded-2xl p-6 shadow-sm space-y-6">
-          <div className="flex items-center justify-between pb-4 border-b border-[#EFEBE9]">
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-6">
+          <div className="flex items-center justify-between pb-4 border-b border-slate-100">
             <div>
-              <h3 className="text-base font-bold text-[#2D1E18]">
+              <h3 className="text-base font-bold text-slate-900">
                 Assigned Batches & Course Subjects
               </h3>
-              <p className="text-xs text-[#6D4C41] mt-0.5">
+              <p className="text-xs text-slate-500 mt-0.5">
                 Real-time active class assignments for this faculty member
               </p>
             </div>
             <button
               onClick={() => onOpenBatchAssignments(staff)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#4E342E] text-white text-xs font-semibold rounded-xl hover:bg-[#3E2723] transition-colors shadow-sm"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700 transition-colors shadow-sm"
             >
               <BookOpen className="w-4 h-4" /> Manage Batch Assignments
             </button>
@@ -2167,30 +2224,30 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                 return (
                   <div
                     key={assignment.id}
-                    className="bg-[#FAF8F5] border border-[#D7CCC8] rounded-2xl p-5 flex flex-col justify-between"
+                    className="bg-[#FAF8F5] border border-slate-200 rounded-2xl p-5 flex flex-col justify-between"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-extrabold text-sm text-[#2D1E18]">
+                        <span className="font-extrabold text-sm text-slate-900">
                           {assignment.batch.name}
                         </span>
-                        <span className="text-[10px] font-mono font-semibold bg-white border border-[#D7CCC8] text-[#4E342E] px-2 py-0.5 rounded">
+                        <span className="text-[10px] font-mono font-semibold bg-white border border-slate-200 text-indigo-600 px-2 py-0.5 rounded">
                           {fullBatch?.code || 'BATCH'}
                         </span>
                       </div>
-                      <div className="text-xs text-[#6D4C41] mt-1">
+                      <div className="text-xs text-slate-500 mt-1">
                         Academic Year: <strong>{assignment.batch.academicYear}</strong>
                       </div>
                       {fullBatch?.schedule && (
-                        <div className="text-xs text-[#8D6E63] flex items-center gap-1 mt-1.5">
-                          <Clock className="w-3.5 h-3.5 text-[#8D6E63]" />
+                        <div className="text-xs text-slate-400 flex items-center gap-1 mt-1.5">
+                          <Clock className="w-3.5 h-3.5 text-slate-400" />
                           <span>{fullBatch.schedule}</span>
                         </div>
                       )}
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-[#EFEBE9]">
-                      <span className="text-[11px] font-bold text-[#4E342E] block mb-2 uppercase tracking-wider">
+                    <div className="mt-4 pt-3 border-t border-slate-100">
+                      <span className="text-[11px] font-bold text-indigo-600 block mb-2 uppercase tracking-wider">
                         Subjects Taught in this Batch
                       </span>
                       {assignedSubs.length > 0 ? (
@@ -2198,14 +2255,14 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                           {assignedSubs.map((bs) => (
                             <span
                               key={bs.id}
-                              className="text-xs font-semibold bg-white text-[#4E342E] border border-[#D7CCC8] px-2.5 py-1 rounded-lg"
+                              className="text-xs font-semibold bg-white text-indigo-600 border border-slate-200 px-2.5 py-1 rounded-lg"
                             >
                               {bs.subject.name}
                             </span>
                           ))}
                         </div>
                       ) : (
-                        <div className="text-xs text-[#8D6E63] italic">
+                        <div className="text-xs text-slate-400 italic">
                           Assigned to entire batch / all subjects
                         </div>
                       )}
@@ -2215,15 +2272,15 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
               })}
             </div>
           ) : (
-            <div className="text-center py-12 bg-[#FAF8F5] rounded-2xl border border-dashed border-[#D7CCC8]">
-              <BookOpen className="w-8 h-8 text-[#8D6E63] mx-auto mb-2" />
-              <p className="text-sm font-bold text-[#4E342E]">No Batches Currently Assigned</p>
-              <p className="text-xs text-[#6D4C41] mt-1 max-w-sm mx-auto">
+            <div className="text-center py-12 bg-[#FAF8F5] rounded-2xl border border-dashed border-slate-200">
+              <BookOpen className="w-8 h-8 text-slate-400 mx-auto mb-2" />
+              <p className="text-sm font-bold text-indigo-600">No Batches Currently Assigned</p>
+              <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
                 Assign this faculty member to classes and curriculum subjects so they can manage attendance and grades.
               </p>
               <button
                 onClick={() => onOpenBatchAssignments(staff)}
-                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 bg-[#4E342E] text-white text-xs font-semibold rounded-xl hover:bg-[#3E2723]"
+                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700"
               >
                 Assign Batches Now
               </button>
@@ -2234,11 +2291,11 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
 
       {/* Tab 6: Documents */}
       {activeTab === 'documents' && (
-        <div className="bg-white border border-[#D7CCC8] rounded-2xl p-6 shadow-sm space-y-6">
-          <div className="flex items-center justify-between pb-4 border-b border-[#EFEBE9]">
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-6">
+          <div className="flex items-center justify-between pb-4 border-b border-slate-100">
             <div>
-              <h3 className="text-base font-bold text-[#2D1E18]">Staff Documents & Records</h3>
-              <p className="text-xs text-[#6D4C41] mt-0.5">
+              <h3 className="text-base font-bold text-slate-900">Staff Documents & Records</h3>
+              <p className="text-xs text-slate-500 mt-0.5">
                 Official certificates, ID verification, contracts, and uploaded credentials
               </p>
             </div>
@@ -2249,7 +2306,7 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                 setDocForm({ documentType: 'ID_PROOF', displayName: '', expiryDate: '', notes: '' });
                 setShowDocModal(true);
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#4E342E] text-white text-xs font-semibold rounded-xl hover:bg-[#3E2723] transition-colors shadow-sm"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700 transition-colors shadow-sm"
             >
               <UploadCloud className="w-4 h-4" /> Upload Document
             </button>
@@ -2260,22 +2317,22 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
               {staff.documents.map((doc) => (
                 <div
                   key={doc.id}
-                  className="bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl p-4 flex flex-col justify-between"
+                  className="bg-[#FAF8F5] border border-slate-200 rounded-xl p-4 flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-white border border-[#D7CCC8] text-[#4E342E]">
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-white border border-slate-200 text-indigo-600">
                         {doc.documentType.replace('_', ' ')}
                       </span>
-                      <span className="text-[10px] font-mono text-[#8D6E63]">
+                      <span className="text-[10px] font-mono text-slate-400">
                         {(doc.fileSize / 1024 / 1024).toFixed(2)} MB
                       </span>
                     </div>
 
-                    <h4 className="font-bold text-xs text-[#2D1E18] mt-2 line-clamp-1">
+                    <h4 className="font-bold text-xs text-slate-900 mt-2 line-clamp-1">
                       {doc.displayName}
                     </h4>
-                    <p className="text-[11px] text-[#8D6E63] mt-0.5 line-clamp-1">{doc.fileName}</p>
+                    <p className="text-[11px] text-slate-400 mt-0.5 line-clamp-1">{doc.fileName}</p>
 
                     {doc.expiryDate && (
                       <div className="text-[10px] text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded mt-2 inline-block">
@@ -2284,14 +2341,14 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-[#EFEBE9]">
+                  <div className="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-100">
                     <a
                       href={`/api/staff/${staff.id}/documents/${doc.id}/download`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#4E342E] hover:text-[#2D1E18]"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-slate-900"
                     >
-                      <Download className="w-3.5 h-3.5 text-[#8D6E63]" /> Download
+                      <Download className="w-3.5 h-3.5 text-slate-400" /> Download
                     </a>
                     <button
                       onClick={() => handleDeleteDocument(doc.id)}
@@ -2304,15 +2361,15 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
               ))}
             </div>
           ) : (
-            <div className="text-center py-12 bg-[#FAF8F5] rounded-2xl border border-dashed border-[#D7CCC8]">
-              <FileText className="w-8 h-8 text-[#8D6E63] mx-auto mb-2" />
-              <p className="text-sm font-bold text-[#4E342E]">No Documents Uploaded</p>
-              <p className="text-xs text-[#6D4C41] mt-1 max-w-sm mx-auto">
+            <div className="text-center py-12 bg-[#FAF8F5] rounded-2xl border border-dashed border-slate-200">
+              <FileText className="w-8 h-8 text-slate-400 mx-auto mb-2" />
+              <p className="text-sm font-bold text-indigo-600">No Documents Uploaded</p>
+              <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
                 Upload Aadhaar/ID proof, degree certificates, joining contracts, or resumes.
               </p>
               <button
                 onClick={() => setShowDocModal(true)}
-                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 bg-[#4E342E] text-white text-xs font-semibold rounded-xl hover:bg-[#3E2723]"
+                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700"
               >
                 Upload First Document
               </button>
@@ -2325,24 +2382,24 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
       {activeTab === 'account' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Left: Account Status & Info */}
-          <div className="bg-white border border-[#D7CCC8] rounded-2xl p-6 shadow-sm space-y-4">
-            <h3 className="text-base font-bold text-[#2D1E18] flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-[#4E342E]" /> Account Status & Roles
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+            <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+              <ShieldCheck className="w-5 h-5 text-indigo-600" /> Account Status & Roles
             </h3>
 
             <div className="space-y-3 text-xs">
-              <div className="flex items-center justify-between py-2 border-b border-[#EFEBE9]">
-                <span className="text-[#8D6E63]">Login Email</span>
-                <span className="font-bold text-[#2D1E18]">{staff.user.email}</span>
+              <div className="flex items-center justify-between py-2 border-b border-slate-100">
+                <span className="text-slate-400">Login Email</span>
+                <span className="font-bold text-slate-900">{staff.user.email}</span>
               </div>
-              <div className="flex items-center justify-between py-2 border-b border-[#EFEBE9]">
-                <span className="text-[#8D6E63]">System Role</span>
-                <span className="font-mono font-bold text-[#4E342E] bg-[#F7F2EF] px-2 py-0.5 rounded border border-[#D7CCC8]">
+              <div className="flex items-center justify-between py-2 border-b border-slate-100">
+                <span className="text-slate-400">System Role</span>
+                <span className="font-mono font-bold text-indigo-600 bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
                   {staff.user.role}
                 </span>
               </div>
-              <div className="flex items-center justify-between py-2 border-b border-[#EFEBE9]">
-                <span className="text-[#8D6E63]">Account Status</span>
+              <div className="flex items-center justify-between py-2 border-b border-slate-100">
+                <span className="text-slate-400">Account Status</span>
                 {staff.user.isActive ? (
                   <span className="font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-300">
                     Active & Permitted
@@ -2353,27 +2410,27 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                   </span>
                 )}
               </div>
-              <div className="flex items-center justify-between py-2 border-b border-[#EFEBE9]">
-                <span className="text-[#8D6E63]">Last Login</span>
-                <span className="text-[#6D4C41]">
+              <div className="flex items-center justify-between py-2 border-b border-slate-100">
+                <span className="text-slate-400">Last Login</span>
+                <span className="text-slate-500">
                   {staff.user.lastLoginAt
                     ? new Date(staff.user.lastLoginAt).toLocaleString()
                     : 'Never logged in'}
                 </span>
               </div>
               <div className="flex items-center justify-between py-2">
-                <span className="text-[#8D6E63]">Must Change Password</span>
-                <span className="font-medium text-[#6D4C41]">
+                <span className="text-slate-400">Must Change Password</span>
+                <span className="font-medium text-slate-500">
                   {staff.user.mustChangePassword ? 'Yes, upon next login' : 'No'}
                 </span>
               </div>
             </div>
 
             {/* Quick Share Credentials Box */}
-            <div className="pt-4 border-t border-[#EFEBE9]">
-              <div className="p-4 bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl space-y-2">
+            <div className="pt-4 border-t border-slate-100">
+              <div className="p-4 bg-[#FAF8F5] border border-slate-200 rounded-xl space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#4E342E]">Staff Login Coordinates</span>
+                  <span className="text-xs font-bold text-indigo-600">Staff Login Coordinates</span>
                   <button
                     onClick={() =>
                       copyToClipboard(
@@ -2381,7 +2438,7 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                         'coords'
                       )
                     }
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#8D6E63] hover:text-[#4E342E]"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400 hover:text-indigo-600"
                   >
                     {copiedKey === 'coords' ? (
                       <Check className="w-3.5 h-3.5 text-emerald-600" />
@@ -2391,13 +2448,13 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                     <span>{copiedKey === 'coords' ? 'Copied' : 'Copy'}</span>
                   </button>
                 </div>
-                <div className="text-xs text-[#6D4C41] space-y-1">
+                <div className="text-xs text-slate-500 space-y-1">
                   <div>
-                    Username: <span className="font-mono text-[#2D1E18]">{staff.user.email}</span>
+                    Username: <span className="font-mono text-slate-900">{staff.user.email}</span>
                   </div>
                   <div>
                     Institute Code:{' '}
-                    <span className="font-mono text-[#2D1E18]">{staff.employeeCode || 'N/A'}</span>
+                    <span className="font-mono text-slate-900">{staff.employeeCode || 'N/A'}</span>
                   </div>
                 </div>
               </div>
@@ -2405,11 +2462,11 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
           </div>
 
           {/* Right: Reset Password Form */}
-          <div className="bg-white border border-[#D7CCC8] rounded-2xl p-6 shadow-sm space-y-4">
-            <h3 className="text-base font-bold text-[#2D1E18] flex items-center gap-2">
-              <Key className="w-5 h-5 text-[#4E342E]" /> Change Permanent Password
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+            <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+              <Key className="w-5 h-5 text-indigo-600" /> Change Permanent Password
             </h3>
-            <p className="text-xs text-[#6D4C41] leading-relaxed">
+            <p className="text-xs text-slate-500 leading-relaxed">
               Academic Admin can assign a new permanent password directly to this staff member. You can review and copy it below.
             </p>
 
@@ -2433,11 +2490,11 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
             <form onSubmit={handleResetPassword} className="space-y-4">
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="text-xs font-semibold text-[#2D1E18]">New Password</label>
+                  <label className="text-xs font-semibold text-slate-900">New Password</label>
                   <button
                     type="button"
                     onClick={() => setResetPasswordInput(generateStrongPassword())}
-                    className="text-[11px] font-semibold text-[#8D6E63] hover:text-[#4E342E] flex items-center gap-1"
+                    className="text-[11px] font-semibold text-slate-400 hover:text-indigo-600 flex items-center gap-1"
                   >
                     <Sparkles className="w-3 h-3" /> Auto-generate
                   </button>
@@ -2448,12 +2505,12 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                     value={resetPasswordInput}
                     onChange={(e) => setResetPasswordInput(e.target.value)}
                     placeholder="Type or auto-generate password"
-                    className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl pl-3 pr-10 py-2 text-xs font-mono text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                    className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl pl-3 pr-10 py-2 text-xs font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                   />
                   <button
                     type="button"
                     onClick={() => setShowResetInputPassword(!showResetInputPassword)}
-                    className="absolute right-3 top-2.5 text-[#8D6E63] hover:text-[#4E342E]"
+                    className="absolute right-3 top-2.5 text-slate-400 hover:text-indigo-600"
                   >
                     {showResetInputPassword ? (
                       <EyeOff className="w-4 h-4" />
@@ -2467,7 +2524,7 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
               <button
                 type="submit"
                 disabled={resetLoading || !resetPasswordInput}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold rounded-xl transition shadow-md shadow-[#3E2723]/25 disabled:opacity-50"
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition shadow-md shadow-indigo-700/25 disabled:opacity-50"
               >
                 {resetLoading ? (
                   <RefreshCw className="w-4 h-4 animate-spin" />
@@ -2484,14 +2541,14 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
       {/* Qualification Modal */}
       {showQualModal && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-[#D7CCC8] animate-in fade-in zoom-in-95">
-            <div className="flex items-center justify-between pb-3 border-b border-[#EFEBE9]">
-              <h3 className="text-base font-bold text-[#2D1E18]">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 animate-in fade-in zoom-in-95">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h3 className="text-base font-bold text-slate-900">
                 {editingQual ? 'Edit Qualification' : 'Add Academic Qualification'}
               </h3>
               <button
                 onClick={() => setShowQualModal(false)}
-                className="text-[#8D6E63] hover:text-[#2D1E18]"
+                className="text-slate-400 hover:text-slate-900"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -2499,7 +2556,7 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
 
             <form onSubmit={handleSaveQualification} className="space-y-4 mt-4">
               <div>
-                <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                <label className="block text-xs font-semibold text-slate-900 mb-1">
                   Degree / Diploma / Certification *
                 </label>
                 <input
@@ -2508,12 +2565,12 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                   value={qualForm.degree}
                   onChange={(e) => setQualForm({ ...qualForm, degree: e.target.value })}
                   placeholder="e.g. M.Sc, B.Ed, Ph.D, B.Tech"
-                  className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                  className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                <label className="block text-xs font-semibold text-slate-900 mb-1">
                   Field of Study / Specialization
                 </label>
                 <input
@@ -2521,12 +2578,12 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                   value={qualForm.fieldOfStudy}
                   onChange={(e) => setQualForm({ ...qualForm, fieldOfStudy: e.target.value })}
                   placeholder="e.g. Physics, Applied Mathematics, Organic Chemistry"
-                  className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                  className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                <label className="block text-xs font-semibold text-slate-900 mb-1">
                   Institution / University *
                 </label>
                 <input
@@ -2535,13 +2592,13 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                   value={qualForm.institution}
                   onChange={(e) => setQualForm({ ...qualForm, institution: e.target.value })}
                   placeholder="e.g. University of Delhi"
-                  className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                  className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                  <label className="block text-xs font-semibold text-slate-900 mb-1">
                     Year of Completion
                   </label>
                   <input
@@ -2551,11 +2608,11 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                     value={qualForm.yearOfCompletion}
                     onChange={(e) => setQualForm({ ...qualForm, yearOfCompletion: e.target.value })}
                     placeholder="e.g. 2018"
-                    className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                    className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                  <label className="block text-xs font-semibold text-slate-900 mb-1">
                     Grade / Percentage / CGPA
                   </label>
                   <input
@@ -2563,23 +2620,23 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                     value={qualForm.gradeScore}
                     onChange={(e) => setQualForm({ ...qualForm, gradeScore: e.target.value })}
                     placeholder="e.g. 8.9 CGPA / 85%"
-                    className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                    className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#EFEBE9]">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => setShowQualModal(false)}
-                  className="px-4 py-2 border border-[#D7CCC8] rounded-xl text-xs font-semibold text-[#6D4C41] hover:bg-[#F7F2EF]"
+                  className="px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={qualSaving}
-                  className="px-4 py-2 bg-[#4E342E] text-white text-xs font-semibold rounded-xl hover:bg-[#3E2723]"
+                  className="px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700"
                 >
                   {qualSaving ? 'Saving...' : editingQual ? 'Save Changes' : 'Add Qualification'}
                 </button>
@@ -2592,14 +2649,14 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
       {/* Experience Modal */}
       {showExpModal && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-[#D7CCC8] animate-in fade-in zoom-in-95">
-            <div className="flex items-center justify-between pb-3 border-b border-[#EFEBE9]">
-              <h3 className="text-base font-bold text-[#2D1E18]">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 animate-in fade-in zoom-in-95">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h3 className="text-base font-bold text-slate-900">
                 {editingExp ? 'Edit Experience' : 'Add Teaching Experience'}
               </h3>
               <button
                 onClick={() => setShowExpModal(false)}
-                className="text-[#8D6E63] hover:text-[#2D1E18]"
+                className="text-slate-400 hover:text-slate-900"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -2607,7 +2664,7 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
 
             <form onSubmit={handleSaveExperience} className="space-y-4 mt-4">
               <div>
-                <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                <label className="block text-xs font-semibold text-slate-900 mb-1">
                   Institution / School / Organization *
                 </label>
                 <input
@@ -2616,12 +2673,12 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                   value={expForm.institution}
                   onChange={(e) => setExpForm({ ...expForm, institution: e.target.value })}
                   placeholder="e.g. Apex Coaching Institute"
-                  className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                  className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                <label className="block text-xs font-semibold text-slate-900 mb-1">
                   Designation / Role *
                 </label>
                 <input
@@ -2630,13 +2687,13 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                   value={expForm.designation}
                   onChange={(e) => setExpForm({ ...expForm, designation: e.target.value })}
                   placeholder="e.g. Senior Faculty / Lecturer"
-                  className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                  className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                  <label className="block text-xs font-semibold text-slate-900 mb-1">
                     Subjects Taught
                   </label>
                   <input
@@ -2644,11 +2701,11 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                     value={expForm.subjects}
                     onChange={(e) => setExpForm({ ...expForm, subjects: e.target.value })}
                     placeholder="e.g. Physics, Mechanics"
-                    className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                    className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                  <label className="block text-xs font-semibold text-slate-900 mb-1">
                     Total Duration (Years)
                   </label>
                   <input
@@ -2657,7 +2714,7 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                     value={expForm.totalYears}
                     onChange={(e) => setExpForm({ ...expForm, totalYears: e.target.value })}
                     placeholder="e.g. 3.5"
-                    className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                    className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                   />
                 </div>
               </div>
@@ -2668,38 +2725,38 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                   id="isCurrentExp"
                   checked={expForm.isCurrent}
                   onChange={(e) => setExpForm({ ...expForm, isCurrent: e.target.checked })}
-                  className="rounded border-[#D7CCC8] text-[#4E342E] focus:ring-[#8D6E63]"
+                  className="rounded border-slate-200 text-indigo-600 focus:ring-slate-400"
                 />
-                <label htmlFor="isCurrentExp" className="text-xs font-semibold text-[#4E342E]">
+                <label htmlFor="isCurrentExp" className="text-xs font-semibold text-indigo-600">
                   This is my current organization / concurrent role
                 </label>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#2D1E18] mb-1">Start Date</label>
+                  <label className="block text-xs font-semibold text-slate-900 mb-1">Start Date</label>
                   <input
                     type="date"
                     value={expForm.startDate}
                     onChange={(e) => setExpForm({ ...expForm, startDate: e.target.value })}
-                    className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                    className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                   />
                 </div>
                 {!expForm.isCurrent && (
                   <div>
-                    <label className="block text-xs font-semibold text-[#2D1E18] mb-1">End Date</label>
+                    <label className="block text-xs font-semibold text-slate-900 mb-1">End Date</label>
                     <input
                       type="date"
                       value={expForm.endDate}
                       onChange={(e) => setExpForm({ ...expForm, endDate: e.target.value })}
-                      className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
                 )}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                <label className="block text-xs font-semibold text-slate-900 mb-1">
                   Key Achievements / Notes
                 </label>
                 <textarea
@@ -2707,22 +2764,22 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                   value={expForm.notes}
                   onChange={(e) => setExpForm({ ...expForm, notes: e.target.value })}
                   placeholder="Additional remarks or responsibilities handled"
-                  className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl p-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                  className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl p-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#EFEBE9]">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => setShowExpModal(false)}
-                  className="px-4 py-2 border border-[#D7CCC8] rounded-xl text-xs font-semibold text-[#6D4C41] hover:bg-[#F7F2EF]"
+                  className="px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={expSaving}
-                  className="px-4 py-2 bg-[#4E342E] text-white text-xs font-semibold rounded-xl hover:bg-[#3E2723]"
+                  className="px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700"
                 >
                   {expSaving ? 'Saving...' : editingExp ? 'Save Changes' : 'Add Experience'}
                 </button>
@@ -2735,12 +2792,12 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
       {/* Document Upload Modal */}
       {showDocModal && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-[#D7CCC8] animate-in fade-in zoom-in-95">
-            <div className="flex items-center justify-between pb-3 border-b border-[#EFEBE9]">
-              <h3 className="text-base font-bold text-[#2D1E18]">Upload Staff Document</h3>
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 animate-in fade-in zoom-in-95">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h3 className="text-base font-bold text-slate-900">Upload Staff Document</h3>
               <button
                 onClick={() => setShowDocModal(false)}
-                className="text-[#8D6E63] hover:text-[#2D1E18]"
+                className="text-slate-400 hover:text-slate-900"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -2755,13 +2812,13 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
 
             <form onSubmit={handleUploadDocument} className="space-y-4 mt-4">
               <div>
-                <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                <label className="block text-xs font-semibold text-slate-900 mb-1">
                   Document Type *
                 </label>
                 <select
                   value={docForm.documentType}
                   onChange={(e) => setDocForm({ ...docForm, documentType: e.target.value })}
-                  className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                  className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                 >
                   <option value="ID_PROOF">Government ID Proof (Aadhaar/PAN/Passport)</option>
                   <option value="CERTIFICATE">Academic Degree / Certification</option>
@@ -2773,7 +2830,7 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                <label className="block text-xs font-semibold text-slate-900 mb-1">
                   Display Title (Optional)
                 </label>
                 <input
@@ -2781,12 +2838,12 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                   value={docForm.displayName}
                   onChange={(e) => setDocForm({ ...docForm, displayName: e.target.value })}
                   placeholder="e.g. Master's Degree Certificate"
-                  className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                  className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                <label className="block text-xs font-semibold text-slate-900 mb-1">
                   Choose File (PDF or Image, max 25MB) *
                 </label>
                 <input
@@ -2794,46 +2851,46 @@ export const StaffProfileView: React.FC<StaffProfileViewProps> = ({
                   required
                   accept="application/pdf,image/jpeg,image/png,image/webp"
                   onChange={(e) => setDocFile(e.target.files?.[0] || null)}
-                  className="w-full text-xs text-[#4E342E] file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#4E342E] file:text-white hover:file:bg-[#3E2723] cursor-pointer"
+                  className="w-full text-xs text-indigo-600 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                  <label className="block text-xs font-semibold text-slate-900 mb-1">
                     Expiration Date (if any)
                   </label>
                   <input
                     type="date"
                     value={docForm.expiryDate}
                     onChange={(e) => setDocForm({ ...docForm, expiryDate: e.target.value })}
-                    className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                    className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#2D1E18] mb-1">Notes</label>
+                  <label className="block text-xs font-semibold text-slate-900 mb-1">Notes</label>
                   <input
                     type="text"
                     value={docForm.notes}
                     onChange={(e) => setDocForm({ ...docForm, notes: e.target.value })}
                     placeholder="Short description"
-                    className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                    className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#EFEBE9]">
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => setShowDocModal(false)}
-                  className="px-4 py-2 border border-[#D7CCC8] rounded-xl text-xs font-semibold text-[#6D4C41] hover:bg-[#F7F2EF]"
+                  className="px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={docUploading || !docFile}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#4E342E] text-white text-xs font-semibold rounded-xl hover:bg-[#3E2723] disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700 disabled:opacity-50"
                 >
                   {docUploading && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                   <span>{docUploading ? 'Uploading...' : 'Upload File'}</span>

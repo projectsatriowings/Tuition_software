@@ -486,11 +486,11 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
       {/* Quiz Top Action Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-[#2D1E18] flex items-center gap-2">
-            <HelpCircle className="w-6 h-6 text-[#6D4C41]" />
+          <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+            <HelpCircle className="w-6 h-6 text-slate-500" />
             <span>Interactive Quizzes & Assessments</span>
           </h2>
-          <p className="text-xs text-[#6D4C41] mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             Timed single & multiple choice quizzes with instant automated scoring
           </p>
         </div>
@@ -498,7 +498,7 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
         {isStaffOrAdmin && (
           <button
             onClick={() => setShowCreateModal(true)}
-            className="flex items-center gap-2 px-4 py-2.5 bg-[#4E342E] hover:bg-[#3E2723] text-white rounded-xl font-semibold text-xs shadow-sm transition-all"
+            className="flex items-center gap-2 px-4 py-2.5 bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white rounded-xl font-semibold text-xs shadow-sm transition-all"
           >
             <Plus className="w-4 h-4" /> Create New Quiz
           </button>
@@ -524,15 +524,15 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
       )}
 
       {/* Filter Bar */}
-      <div className="p-4 rounded-2xl bg-white border border-[#D7CCC8] shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+      <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
         <div className="relative w-full md:w-80">
-          <Search className="w-4 h-4 text-[#8D6E63] absolute left-3.5 top-3" />
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
           <input
             type="text"
             placeholder="Search quizzes by title..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl pl-10 pr-4 py-2 text-xs text-[#2D1E18] placeholder-[#8D6E63] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+            className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-400"
           />
         </div>
 
@@ -541,7 +541,7 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
             <select
               value={selectedBatchFilter}
               onChange={(e) => setSelectedBatchFilter(e.target.value)}
-              className="bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+              className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
             >
               <option value="ALL">All Batches</option>
               {batches.map((b) => (
@@ -556,7 +556,7 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
             <select
               value={selectedStatusFilter}
               onChange={(e) => setSelectedStatusFilter(e.target.value)}
-              className="bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+              className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
             >
               <option value="ALL">All Status</option>
               <option value="PUBLISHED">Published</option>
@@ -568,15 +568,15 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
 
       {/* Quizzes Grid */}
       {loading ? (
-        <div className="p-12 text-center text-[#8D6E63] text-xs flex items-center justify-center gap-2">
-          <div className="w-3.5 h-3.5 rounded-full bg-[#6D4C41] animate-ping"></div>
+        <div className="p-12 text-center text-slate-400 text-xs flex items-center justify-center gap-2">
+          <div className="w-3.5 h-3.5 rounded-full bg-slate-500 animate-ping"></div>
           <span>Loading quizzes...</span>
         </div>
       ) : filteredQuizzes.length === 0 ? (
-        <div className="p-12 text-center rounded-2xl bg-white border border-[#D7CCC8] text-[#8D6E63] text-xs shadow-sm space-y-2">
-          <HelpCircle className="w-8 h-8 text-[#BCAAA4] mx-auto" />
+        <div className="p-12 text-center rounded-2xl bg-white border border-slate-200 text-slate-400 text-xs shadow-sm space-y-2">
+          <HelpCircle className="w-8 h-8 text-slate-300 mx-auto" />
           <p className="font-semibold text-sm">No quizzes found.</p>
-          <p className="text-[11px] text-[#A1887F]">
+          <p className="text-[11px] text-slate-400">
             {isStaffOrAdmin
               ? 'Click "Create New Quiz" to publish your first assessment.'
               : 'Quizzes assigned to your batches will appear here.'}
@@ -588,13 +588,13 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
             <div
               key={quiz.id}
               className={`p-5 rounded-2xl bg-white border shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4 ${
-                !quiz.isPublished ? 'border-amber-300 bg-amber-50/20' : 'border-[#D7CCC8]'
+                !quiz.isPublished ? 'border-amber-300 bg-amber-50/20' : 'border-slate-200'
               }`}
             >
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
-                  <div className="p-2.5 rounded-xl bg-[#F7F2EF] border border-[#EFEBE9]">
-                    <HelpCircle className="w-5 h-5 text-indigo-700" />
+                  <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                    <HelpCircle className="w-5 h-5 text-[var(--role-text)]" />
                   </div>
                   <div className="flex items-center gap-1.5">
                     {!quiz.isPublished && (
@@ -607,24 +607,24 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
                         Results Out
                       </span>
                     )}
-                    <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#D7CCC8]/40 text-[#4E342E] border border-[#BCAAA4]">
+                    <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-200/40 text-[var(--role-primary)] border border-slate-300">
                       {quiz._count?.questions || 0} Questions
                     </span>
                   </div>
                 </div>
 
                 <div>
-                  <h3 className="font-bold text-[#2D1E18] text-base leading-snug">{quiz.title}</h3>
+                  <h3 className="font-bold text-slate-900 text-base leading-snug">{quiz.title}</h3>
                   {quiz.instructions && (
-                    <p className="text-xs text-[#6D4C41] mt-1 line-clamp-2">{quiz.instructions}</p>
+                    <p className="text-xs text-slate-500 mt-1 line-clamp-2">{quiz.instructions}</p>
                   )}
                 </div>
 
-                <div className="flex flex-wrap gap-2 text-[11px] text-[#6D4C41]">
-                  <span className="px-2 py-0.5 rounded bg-[#F7F2EF] border border-[#D7CCC8]">
+                <div className="flex flex-wrap gap-2 text-[11px] text-slate-500">
+                  <span className="px-2 py-0.5 rounded bg-slate-50 border border-slate-200">
                     {quiz.batch?.name}
                   </span>
-                  <span className="px-2 py-0.5 rounded bg-[#F7F2EF] border border-[#D7CCC8]">
+                  <span className="px-2 py-0.5 rounded bg-slate-50 border border-slate-200">
                     {quiz.subject?.name || 'All Subjects'}
                   </span>
                   {quiz.durationMinutes && (
@@ -650,8 +650,8 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
                 )}
               </div>
 
-              <div className="pt-3 border-t border-[#EFEBE9] flex items-center justify-between text-xs">
-                <span className="text-[11px] text-[#8D6E63]">
+              <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                <span className="text-[11px] text-slate-400">
                   {new Date(quiz.createdAt).toLocaleDateString()}
                 </span>
 
@@ -661,14 +661,14 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
                       {!quiz.myAttempt ? (
                         <button
                           onClick={() => handleStartQuiz(quiz)}
-                          className="px-3.5 py-1.5 rounded-xl bg-[#4E342E] hover:bg-[#3E2723] text-white flex items-center gap-1.5 text-xs font-semibold shadow-sm transition-all"
+                          className="px-3.5 py-1.5 rounded-xl bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white flex items-center gap-1.5 text-xs font-semibold shadow-sm transition-all"
                         >
                           <Play className="w-3.5 h-3.5 fill-current" /> Start Quiz
                         </button>
                       ) : (
                         <button
                           onClick={() => handleViewReview(quiz)}
-                          className="px-3 py-1.5 rounded-xl bg-[#F7F2EF] hover:bg-[#EFEBE9] text-[#4E342E] border border-[#D7CCC8] flex items-center gap-1.5 text-xs font-semibold transition-all shadow-sm"
+                          className="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-[var(--role-primary)] border border-slate-200 flex items-center gap-1.5 text-xs font-semibold transition-all shadow-sm"
                         >
                           <Eye className="w-3.5 h-3.5 text-emerald-700" /> View Evaluation & Review
                         </button>
@@ -727,26 +727,26 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
       {/* Staff Quiz Builder Modal */}
       {showCreateModal && typeof document !== 'undefined' && createPortal(
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white border border-[#D7CCC8] rounded-3xl p-6 sm:p-8 max-w-3xl w-full max-h-[90vh] flex flex-col space-y-4 shadow-2xl">
+          <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 max-w-3xl w-full max-h-[90vh] flex flex-col space-y-4 shadow-2xl">
             {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-[#EFEBE9] pb-3">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <h2 className="text-xl font-bold text-[#2D1E18]">Create Interactive Quiz</h2>
-                <p className="text-xs text-[#6D4C41] mt-0.5">
+                <h2 className="text-xl font-bold text-slate-900">Create Interactive Quiz</h2>
+                <p className="text-xs text-slate-500 mt-0.5">
                   Configure questions, options, automated grading, and duration
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowCreateModal(false)}
-                className="text-[#8D6E63] hover:text-[#2D1E18] p-1 rounded-lg hover:bg-[#F7F2EF] transition"
+                className="text-slate-400 hover:text-slate-900 p-1 rounded-lg hover:bg-slate-50 transition"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Stepper / Tab Navigation */}
-            <div className="grid grid-cols-2 gap-2 bg-[#F7F2EF] p-1.5 rounded-2xl border border-[#EFEBE9]">
+            <div className="grid grid-cols-2 gap-2 bg-slate-50 p-1.5 rounded-2xl border border-slate-100">
               <button
                 type="button"
                 onClick={() => {
@@ -755,17 +755,17 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
                 }}
                 className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
                   activeModalTab === 'details'
-                    ? 'bg-white text-[#2D1E18] shadow-sm border border-[#D7CCC8]'
-                    : 'text-[#6D4C41] hover:text-[#2D1E18]'
+                    ? 'bg-white text-slate-900 shadow-sm border border-slate-200'
+                    : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
                 <div
                   className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
                     activeModalTab === 'details'
-                      ? 'bg-[#4E342E] text-white'
+                      ? 'bg-[var(--role-primary)] text-white'
                       : title.trim() && batchId
                       ? 'bg-emerald-600 text-white'
-                      : 'bg-[#D7CCC8] text-[#4E342E]'
+                      : 'bg-slate-200 text-[var(--role-primary)]'
                   }`}
                 >
                   {title.trim() && batchId && activeModalTab !== 'details' ? (
@@ -793,21 +793,21 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
                 }}
                 className={`py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
                   activeModalTab === 'questions'
-                    ? 'bg-white text-[#2D1E18] shadow-sm border border-[#D7CCC8]'
-                    : 'text-[#6D4C41] hover:text-[#2D1E18]'
+                    ? 'bg-white text-slate-900 shadow-sm border border-slate-200'
+                    : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
                 <div
                   className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
                     activeModalTab === 'questions'
-                      ? 'bg-[#4E342E] text-white'
-                      : 'bg-[#D7CCC8] text-[#4E342E]'
+                      ? 'bg-[var(--role-primary)] text-white'
+                      : 'bg-slate-200 text-[var(--role-primary)]'
                   }`}
                 >
                   2
                 </div>
                 <span>2. Questions & Options</span>
-                <span className="text-[10px] bg-[#EFEBE9] px-2 py-0.5 rounded-full text-[#4E342E] font-bold">
+                <span className="text-[10px] bg-slate-100 px-2 py-0.5 rounded-full text-[var(--role-primary)] font-bold">
                   {questions.length}
                 </span>
               </button>
@@ -836,20 +836,20 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
               {activeModalTab === 'details' && (
                 <div className="space-y-4 pt-1">
                   <div>
-                    <label className="block text-xs font-semibold text-[#4E342E] mb-1">Quiz Title *</label>
+                    <label className="block text-xs font-semibold text-[var(--role-primary)] mb-1">Quiz Title *</label>
                     <input
                       type="text"
                       required
                       placeholder="e.g. Chapter 4 Quiz: Quadratic Equations"
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
-                      className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-semibold text-[#4E342E] mb-1">Target Batch *</label>
+                      <label className="block text-xs font-semibold text-[var(--role-primary)] mb-1">Target Batch *</label>
                       <select
                         value={batchId}
                         onChange={(e) => {
@@ -857,7 +857,7 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
                           setSubjectId('');
                         }}
                         required
-                        className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                       >
                         <option value="">Select Batch</option>
                         {batches.map((b) => (
@@ -869,12 +869,12 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#4E342E] mb-1">Subject (Optional)</label>
+                      <label className="block text-xs font-semibold text-[var(--role-primary)] mb-1">Subject (Optional)</label>
                       <select
                         value={subjectId}
                         onChange={(e) => setSubjectId(e.target.value)}
                         disabled={!batchId}
-                        className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63] disabled:opacity-50"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400 disabled:opacity-50"
                       >
                         <option value="">All Batch Curriculum</option>
                         {availableSubjects.map((s) => (
@@ -888,33 +888,33 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
 
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-xs font-semibold text-[#4E342E] mb-1">Duration (Minutes)</label>
+                      <label className="block text-xs font-semibold text-[var(--role-primary)] mb-1">Duration (Minutes)</label>
                       <input
                         type="number"
                         min="1"
                         max="180"
                         value={durationMinutes}
                         onChange={(e) => setDurationMinutes(e.target.value)}
-                        className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#4E342E] mb-1">Max Attempts</label>
+                      <label className="block text-xs font-semibold text-[var(--role-primary)] mb-1">Max Attempts</label>
                       <input
                         type="number"
                         min="1"
                         max="5"
                         value={maxAttempts}
                         onChange={(e) => setMaxAttempts(e.target.value)}
-                        className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#4E342E] mb-1">Publication</label>
+                      <label className="block text-xs font-semibold text-[var(--role-primary)] mb-1">Publication</label>
                       <select
                         value={isPublished ? 'PUB' : 'DRAFT'}
                         onChange={(e) => setIsPublished(e.target.value === 'PUB')}
-                        className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                       >
                         <option value="PUB">Publish Immediately</option>
                         <option value="DRAFT">Save as Draft</option>
@@ -923,13 +923,13 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#4E342E] mb-1">Instructions (Optional)</label>
+                    <label className="block text-xs font-semibold text-[var(--role-primary)] mb-1">Instructions (Optional)</label>
                     <textarea
                       rows={3}
                       placeholder="e.g. Choose the best answer for each question. Negative marking is not applied."
                       value={instructions}
                       onChange={(e) => setInstructions(e.target.value)}
-                      className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
                 </div>
@@ -938,15 +938,15 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
               {/* TAB 2: Questions & Options */}
               {activeModalTab === 'questions' && (
                 <div className="space-y-4 pt-1">
-                  <div className="flex items-center justify-between border-b border-[#EFEBE9] pb-2">
+                  <div className="flex items-center justify-between border-b border-slate-100 pb-2">
                     <div>
-                      <h3 className="text-sm font-bold text-[#2D1E18]">Questions ({questions.length})</h3>
-                      <p className="text-[11px] text-[#6D4C41]">Configure questions, answer choices, and mark the correct option.</p>
+                      <h3 className="text-sm font-bold text-slate-900">Questions ({questions.length})</h3>
+                      <p className="text-[11px] text-slate-500">Configure questions, answer choices, and mark the correct option.</p>
                     </div>
                     <button
                       type="button"
                       onClick={handleAddQuestion}
-                      className="px-3.5 py-1.5 bg-[#4E342E] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 hover:bg-[#3E2723] shadow-sm transition"
+                      className="px-3.5 py-1.5 bg-[var(--role-primary)] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 hover:bg-[var(--role-hover)] shadow-sm transition"
                     >
                       <Plus className="w-3.5 h-3.5" /> Add Question
                     </button>
@@ -954,13 +954,13 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
 
                   <div className="space-y-3">
                     {questions.map((q, qIdx) => (
-                      <div key={qIdx} className="p-4 rounded-2xl bg-[#F7F2EF] border border-[#D7CCC8] space-y-3">
+                      <div key={qIdx} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <span className="w-6 h-6 rounded-full bg-[#4E342E] text-white flex items-center justify-center text-xs font-bold">
+                            <span className="w-6 h-6 rounded-full bg-[var(--role-primary)] text-white flex items-center justify-center text-xs font-bold">
                               {qIdx + 1}
                             </span>
-                            <span className="text-xs font-bold text-[#4E342E]">Question #{qIdx + 1}</span>
+                            <span className="text-xs font-bold text-[var(--role-primary)]">Question #{qIdx + 1}</span>
                           </div>
                           <div className="flex items-center gap-2">
                             <select
@@ -970,7 +970,7 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
                                 next[qIdx].questionType = e.target.value as any;
                                 setQuestions(next);
                               }}
-                              className="bg-white border border-[#D7CCC8] rounded-lg px-2.5 py-1 text-[11px] font-semibold text-[#2D1E18]"
+                              className="bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-slate-900"
                             >
                               <option value="SINGLE_CHOICE">Single Choice (Radio)</option>
                               <option value="MULTIPLE_CHOICE">Multiple Choice (Checkboxes)</option>
@@ -997,16 +997,16 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
                             next[qIdx].questionText = e.target.value;
                             setQuestions(next);
                           }}
-                          className="w-full bg-white border border-[#D7CCC8] rounded-xl px-3.5 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                          className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                         />
 
                         {/* Options */}
                         <div className="space-y-2 pt-1">
                           <div className="flex items-center justify-between">
-                            <span className="text-[11px] font-semibold text-[#6D4C41]">
+                            <span className="text-[11px] font-semibold text-slate-500">
                               Answer Options (Select correct answer):
                             </span>
-                            <span className="text-[10px] text-[#8D6E63] italic">
+                            <span className="text-[10px] text-slate-400 italic">
                               {q.questionType === 'SINGLE_CHOICE' ? 'Select 1 correct option' : 'Select 1 or more correct options'}
                             </span>
                           </div>
@@ -1018,7 +1018,7 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
                                 name={`correct-q-${qIdx}`}
                                 checked={opt.isCorrect}
                                 onChange={() => handleToggleCorrect(qIdx, oIdx)}
-                                className="w-4 h-4 text-emerald-600 rounded cursor-pointer accent-[#4E342E]"
+                                className="w-4 h-4 text-emerald-600 rounded cursor-pointer accent-indigo-600"
                                 title="Mark as correct answer"
                               />
                               <input
@@ -1030,8 +1030,8 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
                                   next[qIdx].options[oIdx].optionText = e.target.value;
                                   setQuestions(next);
                                 }}
-                                className={`flex-1 bg-white border rounded-xl px-3 py-1.5 text-xs text-[#2D1E18] ${
-                                  opt.isCorrect ? 'border-emerald-500 ring-1 ring-emerald-500/30 font-medium' : 'border-[#D7CCC8]'
+                                className={`flex-1 bg-white border rounded-xl px-3 py-1.5 text-xs text-slate-900 ${
+                                  opt.isCorrect ? 'border-emerald-500 ring-1 ring-emerald-500/30 font-medium' : 'border-slate-200'
                                 }`}
                               />
                               {q.options.length > 2 && (
@@ -1049,7 +1049,7 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
                           <button
                             type="button"
                             onClick={() => handleAddOption(qIdx)}
-                            className="text-[11px] text-[#4E342E] font-semibold hover:underline flex items-center gap-1 mt-1.5"
+                            className="text-[11px] text-[var(--role-primary)] font-semibold hover:underline flex items-center gap-1 mt-1.5"
                           >
                             <Plus className="w-3 h-3" /> Add Option
                           </button>
@@ -1061,13 +1061,13 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
               )}
 
               {/* Dynamic Footer Navigation Based on Active Tab */}
-              <div className="pt-4 flex items-center justify-between border-t border-[#EFEBE9] mt-4">
+              <div className="pt-4 flex items-center justify-between border-t border-slate-100 mt-4">
                 {activeModalTab === 'details' ? (
                   <>
                     <button
                       type="button"
                       onClick={() => setShowCreateModal(false)}
-                      className="px-4 py-2 border border-[#D7CCC8] rounded-xl text-xs font-semibold text-[#6D4C41] hover:bg-[#F7F2EF] transition"
+                      className="px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-50 transition"
                     >
                       Cancel
                     </button>
@@ -1085,7 +1085,7 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
                         setMessage(null);
                         setActiveModalTab('questions');
                       }}
-                      className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold rounded-xl shadow-md transition-all"
+                      className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white text-xs font-semibold rounded-xl shadow-md transition-all"
                     >
                       <span>Continue to Questions</span>
                       <ChevronRight className="w-4 h-4" />
@@ -1099,7 +1099,7 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
                         setMessage(null);
                         setActiveModalTab('details');
                       }}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 border border-[#D7CCC8] rounded-xl text-xs font-semibold text-[#6D4C41] hover:bg-[#F7F2EF] transition"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-50 transition"
                     >
                       <ChevronLeft className="w-4 h-4" />
                       <span>Back to Details</span>
@@ -1108,14 +1108,14 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
                       <button
                         type="button"
                         onClick={() => setShowCreateModal(false)}
-                        className="px-4 py-2 border border-[#D7CCC8] rounded-xl text-xs font-semibold text-[#6D4C41] hover:bg-[#F7F2EF] transition"
+                        className="px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-50 transition"
                       >
                         Cancel
                       </button>
                       <button
                         type="submit"
                         disabled={submitting}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold rounded-xl shadow-md transition-all disabled:opacity-50"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white text-xs font-semibold rounded-xl shadow-md transition-all disabled:opacity-50"
                       >
                         <span>{submitting ? 'Creating Quiz...' : isPublished ? 'Create & Publish Quiz' : 'Save as Draft'}</span>
                       </button>
@@ -1132,16 +1132,16 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
       {/* Student Quiz Taker Modal */}
       {activeQuizForTaker && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className={`bg-white border border-[#D7CCC8] rounded-3xl p-6 sm:p-8 w-full max-h-[88vh] flex flex-col space-y-4 shadow-2xl transition-all ${
+          <div className={`bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 w-full max-h-[88vh] flex flex-col space-y-4 shadow-2xl transition-all ${
             takerResult ? 'max-w-3xl' : 'max-w-2xl'
           }`}>
             {/* Header with Title, Status & Timer */}
-            <div className="flex items-center justify-between border-b border-[#EFEBE9] pb-3">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <h2 className="text-lg font-bold text-[#2D1E18]">
+                <h2 className="text-lg font-bold text-slate-900">
                   {activeQuizForTaker.title} {takerResult && '— Evaluation & Review'}
                 </h2>
-                <span className="text-xs text-[#6D4C41]">
+                <span className="text-xs text-slate-500">
                   {takerResult
                     ? `Total: ${takerResult.totalQuestions ?? activeQuizForTaker.questions.length} Questions Reviewed`
                     : `Question ${currentQuestionIndex + 1} of ${activeQuizForTaker.questions.length}`}
@@ -1160,7 +1160,7 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
                       setActiveQuizForTaker(null);
                       setTakerResult(null);
                     }}
-                    className="p-1.5 text-[#8D6E63] hover:text-[#2D1E18] hover:bg-[#F7F2EF] rounded-xl transition"
+                    className="p-1.5 text-slate-400 hover:text-slate-900 hover:bg-slate-50 rounded-xl transition"
                     title="Close Review"
                   >
                     <X className="w-5 h-5" />
@@ -1178,19 +1178,19 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
                     <Award className="w-7 h-7" />
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold text-[#2D1E18]">Quiz Submitted & Evaluated!</h3>
-                    <p className="text-xs text-[#6D4C41]">Here is your verified score breakdown and detailed answer key review.</p>
+                    <h3 className="text-xl font-bold text-slate-900">Quiz Submitted & Evaluated!</h3>
+                    <p className="text-xs text-slate-500">Here is your verified score breakdown and detailed answer key review.</p>
                   </div>
                 </div>
 
                 {/* Score Summary Metrics (3-column responsive card grid) */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div className="p-3.5 rounded-2xl bg-[#F7F2EF] border border-[#D7CCC8] text-center">
-                    <span className="text-[11px] font-semibold text-[#6D4C41] block">Your Score</span>
-                    <p className="text-2xl font-black text-[#4E342E] mt-0.5">
-                      {takerResult.score} <span className="text-sm font-semibold text-[#8D6E63]">/ {takerResult.totalMarks}</span>
+                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+                    <span className="text-[11px] font-semibold text-slate-500 block">Your Score</span>
+                    <p className="text-2xl font-black text-[var(--role-primary)] mt-0.5">
+                      {takerResult.score} <span className="text-sm font-semibold text-slate-400">/ {takerResult.totalMarks}</span>
                     </p>
-                    <span className="text-[10px] text-[#8D6E63] font-medium block mt-0.5">Total Marks Awarded</span>
+                    <span className="text-[10px] text-slate-400 font-medium block mt-0.5">Total Marks Awarded</span>
                   </div>
 
                   <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
@@ -1217,14 +1217,14 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
 
                 {/* Detailed Answer Key & Question Review Section */}
                 <div className="space-y-4 pt-2">
-                  <div className="flex items-center justify-between border-b border-[#EFEBE9] pb-2">
+                  <div className="flex items-center justify-between border-b border-slate-100 pb-2">
                     <div className="flex items-center gap-2">
                       <CheckCircle className="w-4 h-4 text-emerald-700" />
-                      <h4 className="text-xs font-bold text-[#2D1E18] uppercase tracking-wider">
+                      <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
                         Question Review & Answer Key
                       </h4>
                     </div>
-                    <span className="text-[11px] text-[#6D4C41]">
+                    <span className="text-[11px] text-slate-500">
                       Review what you selected vs. correct options
                     </span>
                   </div>
@@ -1247,7 +1247,7 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
                               ? 'bg-emerald-50/30 border-emerald-200'
                               : studentSelectedIds.length > 0
                               ? 'bg-rose-50/20 border-rose-200'
-                              : 'bg-[#F7F2EF] border-[#D7CCC8]'
+                              : 'bg-slate-50 border-slate-200'
                           }`}
                         >
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -1258,16 +1258,16 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
                                     ? 'bg-emerald-700 text-white'
                                     : studentSelectedIds.length > 0
                                     ? 'bg-rose-700 text-white'
-                                    : 'bg-[#8D6E63] text-white'
+                                    : 'bg-slate-400 text-white'
                                 }`}
                               >
                                 {qIdx + 1}
                               </span>
                               <div>
-                                <p className="text-xs font-bold text-[#2D1E18] leading-relaxed">
+                                <p className="text-xs font-bold text-slate-900 leading-relaxed">
                                   {q.questionText}
                                 </p>
-                                <span className="text-[10px] text-[#8D6E63]">
+                                <span className="text-[10px] text-slate-400">
                                   Weightage: {Number(q.marks || 1)} Mark{Number(q.marks || 1) > 1 ? 's' : ''}
                                 </span>
                               </div>
@@ -1297,7 +1297,7 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
                               const isStudentPick = studentSelectedIds.includes(opt.id);
                               const isCorrectAnswer = opt.isCorrect === true || q.correctOptionIds?.includes(opt.id);
 
-                              let borderBg = 'bg-white border-[#EFEBE9] text-[#4E342E]';
+                              let borderBg = 'bg-white border-slate-100 text-[var(--role-primary)]';
                               let badge = null;
 
                               if (isCorrectAnswer && isStudentPick) {
@@ -1335,7 +1335,7 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
                                           ? 'bg-emerald-700 text-white'
                                           : isStudentPick
                                           ? 'bg-rose-700 text-white'
-                                          : 'bg-[#EFEBE9] text-[#6D4C41]'
+                                          : 'bg-slate-100 text-slate-500'
                                       }`}
                                     >
                                       {optLetter}
@@ -1365,14 +1365,14 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
                 </div>
 
                 {/* Footer Action */}
-                <div className="pt-4 border-t border-[#EFEBE9] flex items-center justify-between">
-                  <span className="text-[11px] text-[#6D4C41]">Evaluation complete • Results saved to your academic record</span>
+                <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
+                  <span className="text-[11px] text-slate-500">Evaluation complete • Results saved to your academic record</span>
                   <button
                     onClick={() => {
                       setActiveQuizForTaker(null);
                       setTakerResult(null);
                     }}
-                    className="px-6 py-2.5 rounded-xl bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold shadow-md transition"
+                    className="px-6 py-2.5 rounded-xl bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white text-xs font-semibold shadow-md transition"
                   >
                     Close Review
                   </button>
@@ -1382,7 +1382,7 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
               <div className="flex-1 overflow-y-auto space-y-5">
                 {activeQuizForTaker.questions[currentQuestionIndex] && (
                   <div className="space-y-4">
-                    <p className="text-sm font-semibold text-[#2D1E18]">
+                    <p className="text-sm font-semibold text-slate-900">
                       {activeQuizForTaker.questions[currentQuestionIndex].questionText}
                     </p>
 
@@ -1403,16 +1403,16 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
                             }
                             className={`p-3.5 rounded-2xl border text-xs cursor-pointer flex items-center justify-between gap-3 transition-all ${
                               isSelected
-                                ? 'bg-[#4E342E] text-white border-[#4E342E] shadow-sm'
-                                : 'bg-[#F7F2EF] text-[#2D1E18] border-[#D7CCC8] hover:bg-[#EFEBE9]'
+                                ? 'bg-[var(--role-primary)] text-white border-[var(--role-primary)] shadow-sm'
+                                : 'bg-slate-50 text-slate-900 border-slate-200 hover:bg-slate-100'
                             }`}
                           >
                             <div className="flex items-center gap-3">
                               <span
                                 className={`w-6 h-6 rounded-lg text-[11px] font-bold flex items-center justify-center shrink-0 transition-colors ${
                                   isSelected
-                                    ? 'bg-white text-[#4E342E]'
-                                    : 'bg-[#EFEBE9] text-[#6D4C41] border border-[#D7CCC8]'
+                                    ? 'bg-white text-[var(--role-primary)]'
+                                    : 'bg-slate-100 text-slate-500 border border-slate-200'
                                 }`}
                               >
                                 {optLetter}
@@ -1422,8 +1422,8 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
                             <span
                               className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
                                 isSelected
-                                  ? 'border-white bg-white text-[#4E342E]'
-                                  : 'border-[#8D6E63] bg-white'
+                                  ? 'border-white bg-white text-[var(--role-primary)]'
+                                  : 'border-slate-400 bg-white'
                               }`}
                             >
                               {isSelected ? (
@@ -1443,12 +1443,12 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
 
             {/* Navigation buttons */}
             {!takerResult && (
-              <div className="pt-3 flex items-center justify-between border-t border-[#EFEBE9]">
+              <div className="pt-3 flex items-center justify-between border-t border-slate-100">
                 <button
                   type="button"
                   disabled={currentQuestionIndex === 0}
                   onClick={() => setCurrentQuestionIndex((prev) => Math.max(0, prev - 1))}
-                  className="px-3 py-1.5 rounded-xl border border-[#D7CCC8] text-xs font-semibold text-[#6D4C41] disabled:opacity-40 flex items-center gap-1"
+                  className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-500 disabled:opacity-40 flex items-center gap-1"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" /> Prev
                 </button>
@@ -1457,7 +1457,7 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
                   <button
                     type="button"
                     onClick={() => setCurrentQuestionIndex((prev) => prev + 1)}
-                    className="px-4 py-1.5 rounded-xl bg-[#4E342E] text-white text-xs font-semibold flex items-center gap-1"
+                    className="px-4 py-1.5 rounded-xl bg-[var(--role-primary)] text-white text-xs font-semibold flex items-center gap-1"
                   >
                     Next <ChevronRight className="w-3.5 h-3.5" />
                   </button>
@@ -1481,28 +1481,28 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
       {/* Staff Quiz Submissions / Analytics Modal */}
       {analyticsQuiz && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white border border-[#D7CCC8] rounded-3xl p-6 sm:p-8 max-w-3xl w-full max-h-[85vh] flex flex-col space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#EFEBE9] pb-3">
+          <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 max-w-3xl w-full max-h-[85vh] flex flex-col space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <h2 className="text-xl font-bold text-[#2D1E18]">{analyticsQuiz.title} — Results</h2>
-                <p className="text-xs text-[#6D4C41] mt-0.5">
+                <h2 className="text-xl font-bold text-slate-900">{analyticsQuiz.title} — Results</h2>
+                <p className="text-xs text-slate-500 mt-0.5">
                   Batch: {analyticsQuiz.batch?.name} • Total Marks: {analyticsQuiz.totalMarks}
                 </p>
               </div>
-              <button onClick={() => setAnalyticsQuiz(null)} className="text-[#8D6E63] hover:text-[#2D1E18]">
+              <button onClick={() => setAnalyticsQuiz(null)} className="text-slate-400 hover:text-slate-900">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {loadingAnalytics || !analyticsData ? (
-              <div className="py-12 text-center text-xs text-[#8D6E63]">Loading submissions...</div>
+              <div className="py-12 text-center text-xs text-slate-400">Loading submissions...</div>
             ) : (
               <div className="flex-1 overflow-y-auto space-y-4 pr-1">
                 {/* Stats */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <div className="p-3 rounded-2xl bg-[#F7F2EF] border border-[#D7CCC8]">
-                    <span className="text-[11px] text-[#6D4C41] font-semibold">Total Students</span>
-                    <p className="text-xl font-bold text-[#2D1E18] mt-1">{analyticsData.analytics?.totalEligible}</p>
+                  <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                    <span className="text-[11px] text-slate-500 font-semibold">Total Students</span>
+                    <p className="text-xl font-bold text-slate-900 mt-1">{analyticsData.analytics?.totalEligible}</p>
                   </div>
                   <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
                     <span className="text-[11px] text-emerald-800 font-semibold">Completed</span>
@@ -1519,9 +1519,9 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
                 </div>
 
                 {/* Table */}
-                <div className="border border-[#D7CCC8] rounded-2xl overflow-hidden">
+                <div className="border border-slate-200 rounded-2xl overflow-hidden">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-[#F7F2EF] border-b border-[#D7CCC8] text-[#4E342E] font-semibold">
+                    <thead className="bg-slate-50 border-b border-slate-200 text-[var(--role-primary)] font-semibold">
                       <tr>
                         <th className="p-3">Student</th>
                         <th className="p-3">Admission No</th>
@@ -1531,13 +1531,13 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
                         <th className="p-3">Submitted At</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#EFEBE9]">
+                    <tbody className="divide-y divide-slate-100">
                       {analyticsData.roster?.map((item: any) => (
-                        <tr key={item.student.id} className="hover:bg-[#FAF7F5]">
-                          <td className="p-3 font-medium text-[#2D1E18]">
+                        <tr key={item.student.id} className="hover:bg-slate-50">
+                          <td className="p-3 font-medium text-slate-900">
                             {item.student.firstName} {item.student.lastName}
                           </td>
-                          <td className="p-3 text-[#6D4C41] font-mono">{item.student.admissionNumber}</td>
+                          <td className="p-3 text-slate-500 font-mono">{item.student.admissionNumber}</td>
                           <td className="p-3">
                             <span
                               className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
@@ -1551,11 +1551,11 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
                               {item.status}
                             </span>
                           </td>
-                          <td className="p-3 font-bold text-[#4E342E]">
+                          <td className="p-3 font-bold text-[var(--role-primary)]">
                             {item.score !== null ? `${item.score} / ${item.totalMarks}` : '—'}
                           </td>
-                          <td className="p-3 text-[#6D4C41]">{item.percentage !== null ? `${item.percentage}%` : '—'}</td>
-                          <td className="p-3 text-[#8D6E63]">
+                          <td className="p-3 text-slate-500">{item.percentage !== null ? `${item.percentage}%` : '—'}</td>
+                          <td className="p-3 text-slate-400">
                             {item.submittedAt ? new Date(item.submittedAt).toLocaleString() : '—'}
                           </td>
                         </tr>
@@ -1566,10 +1566,10 @@ export const QuizManager: React.FC<QuizManagerProps> = ({
               </div>
             )}
 
-            <div className="pt-2 flex justify-end border-t border-[#EFEBE9]">
+            <div className="pt-2 flex justify-end border-t border-slate-100">
               <button
                 onClick={() => setAnalyticsQuiz(null)}
-                className="px-5 py-2 rounded-xl bg-[#4E342E] text-white text-xs font-semibold"
+                className="px-5 py-2 rounded-xl bg-[var(--role-primary)] text-white text-xs font-semibold"
               >
                 Close
               </button>

@@ -293,8 +293,8 @@ export const SchedulePicker: React.FC<SchedulePickerProps> = ({
       {/* Label and Mode Switch */}
       <div className="flex items-center justify-between">
         <div>
-          <label className="block font-bold text-[#4E342E] text-xs">{label}</label>
-          {helperText && <p className="text-[11px] text-[#8D6E63]">{helperText}</p>}
+          <label className="block font-bold text-[var(--role-primary)] text-xs">{label}</label>
+          {helperText && <p className="text-[11px] text-slate-400">{helperText}</p>}
         </div>
         <button
           type="button"
@@ -311,7 +311,7 @@ export const SchedulePicker: React.FC<SchedulePickerProps> = ({
               updateSchedule(parsed.days, parsed.start, parsed.end);
             }
           }}
-          className="text-[11px] font-bold text-[#8D6E63] hover:text-[#4E342E] transition flex items-center gap-1"
+          className="text-[11px] font-bold text-slate-400 hover:text-[var(--role-primary)] transition flex items-center gap-1"
         >
           <Edit3 className="w-3 h-3" />
           <span>{isManualMode ? 'Clock Builder' : 'Custom Text'}</span>
@@ -329,15 +329,15 @@ export const SchedulePicker: React.FC<SchedulePickerProps> = ({
               lastSentRef.current = e.target.value;
               onChange(e.target.value);
             }}
-            className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:ring-2 focus:ring-[#8D6E63] focus:outline-none"
+            className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:ring-2 focus:ring-slate-400 focus:outline-none"
           />
         </div>
       ) : (
-        <div className="p-3.5 bg-[#FAF8F5] border border-[#D7CCC8] rounded-2xl space-y-3 text-xs">
+        <div className="p-3.5 bg-[#FAF8F5] border border-slate-200 rounded-2xl space-y-3 text-xs">
           {/* Active Schedule Summary Badge */}
-          <div className="flex items-center justify-between px-3 py-1.5 bg-white border border-[#EFEBE9] rounded-xl shadow-2xs">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#2D1E18]">
-              <Clock className="w-3.5 h-3.5 text-[#6D4C41]" />
+          <div className="flex items-center justify-between px-3 py-1.5 bg-white border border-slate-100 rounded-xl shadow-2xs">
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-900">
+              <Clock className="w-3.5 h-3.5 text-slate-500" />
               <span>
                 {selectedDays.length > 0
                   ? formatScheduleString(selectedDays, startTime, endTime)
@@ -345,7 +345,7 @@ export const SchedulePicker: React.FC<SchedulePickerProps> = ({
               </span>
             </div>
             {selectedDays.length > 0 && (
-              <span className="text-[10px] font-bold text-[#6D4C41] bg-[#F7F2EF] px-2 py-0.5 rounded-md border border-[#D7CCC8]">
+              <span className="text-[10px] font-bold text-slate-500 bg-slate-50 px-2 py-0.5 rounded-md border border-slate-200">
                 {durationLabel}
               </span>
             )}
@@ -354,14 +354,14 @@ export const SchedulePicker: React.FC<SchedulePickerProps> = ({
           {/* 1. Day Selection */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-[#4E342E]">Select Class Days:</span>
+              <span className="text-[11px] font-bold text-[var(--role-primary)]">Select Class Days:</span>
               <div className="flex items-center gap-1">
                 {QUICK_DAY_PRESETS.map((p) => (
                   <button
                     key={p.label}
                     type="button"
                     onClick={() => handleApplyPreset(p.days)}
-                    className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-white border border-[#D7CCC8] text-[#6D4C41] hover:bg-[#4E342E] hover:text-white transition"
+                    className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-500 hover:bg-[var(--role-primary)] hover:text-white transition"
                   >
                     {p.label}
                   </button>
@@ -379,8 +379,8 @@ export const SchedulePicker: React.FC<SchedulePickerProps> = ({
                     onClick={() => handleToggleDay(d.short)}
                     className={`py-1.5 rounded-xl text-xs font-bold transition flex items-center justify-center ${
                       isSelected
-                        ? 'bg-[#4E342E] text-white shadow-sm'
-                        : 'bg-white border border-[#D7CCC8] text-[#6D4C41] hover:bg-[#F7F2EF]'
+                        ? 'bg-[var(--role-primary)] text-white shadow-sm'
+                        : 'bg-white border border-slate-200 text-slate-500 hover:bg-slate-50'
                     }`}
                   >
                     {d.short}
@@ -391,7 +391,7 @@ export const SchedulePicker: React.FC<SchedulePickerProps> = ({
           </div>
 
           {/* 2. Interactive Time Selection with Small Clock Dial */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-3 pt-2 border-t border-[#EFEBE9] items-center">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-3 pt-2 border-t border-slate-100 items-center">
             {/* Left Column (7 cols): Start Time / End Time selector cards & presets */}
             <div className="md:col-span-7 space-y-2.5">
               {/* Target Cards: Start vs End Time */}
@@ -405,19 +405,19 @@ export const SchedulePicker: React.FC<SchedulePickerProps> = ({
                   }}
                   className={`p-2.5 rounded-xl border text-left transition flex flex-col justify-between ${
                     activeTarget === 'start'
-                      ? 'bg-white border-[#4E342E] shadow-sm ring-2 ring-[#4E342E]/10'
-                      : 'bg-[#FAF8F5] border-[#EFEBE9] hover:bg-white'
+                      ? 'bg-white border-[var(--role-primary)] shadow-sm ring-2 ring-indigo-600/10'
+                      : 'bg-[#FAF8F5] border-slate-100 hover:bg-white'
                   }`}
                 >
-                  <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-[#8D6E63] mb-1">
+                  <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
                     <span>Start Time</span>
-                    {activeTarget === 'start' && <span className="w-1.5 h-1.5 rounded-full bg-[#4E342E]" />}
+                    {activeTarget === 'start' && <span className="w-1.5 h-1.5 rounded-full bg-[var(--role-primary)]" />}
                   </div>
                   <div className="flex items-baseline gap-1">
-                    <span className="text-base font-black text-[#2D1E18]">
+                    <span className="text-base font-black text-slate-900">
                       {startTime.hour}:{startTime.minute.toString().padStart(2, '0')}
                     </span>
-                    <span className="text-xs font-extrabold text-[#6D4C41]">{startTime.period}</span>
+                    <span className="text-xs font-extrabold text-slate-500">{startTime.period}</span>
                   </div>
                 </button>
 
@@ -430,19 +430,19 @@ export const SchedulePicker: React.FC<SchedulePickerProps> = ({
                   }}
                   className={`p-2.5 rounded-xl border text-left transition flex flex-col justify-between ${
                     activeTarget === 'end'
-                      ? 'bg-white border-[#4E342E] shadow-sm ring-2 ring-[#4E342E]/10'
-                      : 'bg-[#FAF8F5] border-[#EFEBE9] hover:bg-white'
+                      ? 'bg-white border-[var(--role-primary)] shadow-sm ring-2 ring-indigo-600/10'
+                      : 'bg-[#FAF8F5] border-slate-100 hover:bg-white'
                   }`}
                 >
-                  <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-[#8D6E63] mb-1">
+                  <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
                     <span>End Time</span>
-                    {activeTarget === 'end' && <span className="w-1.5 h-1.5 rounded-full bg-[#4E342E]" />}
+                    {activeTarget === 'end' && <span className="w-1.5 h-1.5 rounded-full bg-[var(--role-primary)]" />}
                   </div>
                   <div className="flex items-baseline gap-1">
-                    <span className="text-base font-black text-[#2D1E18]">
+                    <span className="text-base font-black text-slate-900">
                       {endTime.hour}:{endTime.minute.toString().padStart(2, '0')}
                     </span>
-                    <span className="text-xs font-extrabold text-[#6D4C41]">{endTime.period}</span>
+                    <span className="text-xs font-extrabold text-slate-500">{endTime.period}</span>
                   </div>
                 </button>
               </div>
@@ -450,7 +450,7 @@ export const SchedulePicker: React.FC<SchedulePickerProps> = ({
               {/* Quick Duration & Preset Slots */}
               <div className="space-y-1.5 pt-1">
                 <div className="flex items-center justify-between text-[10px]">
-                  <span className="font-bold text-[#8D6E63]">Quick Duration:</span>
+                  <span className="font-bold text-slate-400">Quick Duration:</span>
                   <div className="flex items-center gap-1">
                     {[
                       { label: '+45m', mins: 45 },
@@ -462,7 +462,7 @@ export const SchedulePicker: React.FC<SchedulePickerProps> = ({
                         key={d.label}
                         type="button"
                         onClick={() => handleApplyDuration(d.mins)}
-                        className="px-2 py-0.5 rounded-md bg-white border border-[#D7CCC8] text-[#6D4C41] hover:bg-[#4E342E] hover:text-white transition font-medium"
+                        className="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-500 hover:bg-[var(--role-primary)] hover:text-white transition font-medium"
                       >
                         {d.label}
                       </button>
@@ -471,19 +471,19 @@ export const SchedulePicker: React.FC<SchedulePickerProps> = ({
                 </div>
 
                 <div className="flex items-center justify-between text-[10px]">
-                  <span className="font-bold text-[#8D6E63]">Popular Slots:</span>
+                  <span className="font-bold text-slate-400">Popular Slots:</span>
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
                       onClick={() => handleApplyTimeSlot(COMMON_TIME_SLOTS[0])}
-                      className="px-2 py-0.5 rounded-md bg-white border border-[#D7CCC8] text-[#6D4C41] hover:bg-[#4E342E] hover:text-white transition font-medium"
+                      className="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-500 hover:bg-[var(--role-primary)] hover:text-white transition font-medium"
                     >
                       4:00 - 5:30 PM
                     </button>
                     <button
                       type="button"
                       onClick={() => handleApplyTimeSlot(COMMON_TIME_SLOTS[1])}
-                      className="px-2 py-0.5 rounded-md bg-white border border-[#D7CCC8] text-[#6D4C41] hover:bg-[#4E342E] hover:text-white transition font-medium"
+                      className="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-500 hover:bg-[var(--role-primary)] hover:text-white transition font-medium"
                     >
                       5:30 - 7:00 PM
                     </button>
@@ -493,16 +493,16 @@ export const SchedulePicker: React.FC<SchedulePickerProps> = ({
             </div>
 
             {/* Right Column (5 cols): Small Circular Clock Dial */}
-            <div className="md:col-span-5 flex flex-col items-center justify-center p-2.5 bg-white border border-[#EFEBE9] rounded-2xl shadow-2xs">
+            <div className="md:col-span-5 flex flex-col items-center justify-center p-2.5 bg-white border border-slate-100 rounded-2xl shadow-2xs">
               {/* Digital Header + Mode & AM/PM Pills */}
               <div className="w-full flex items-center justify-between mb-1.5 px-1">
                 {/* Mode Selector (Hours vs Minutes) */}
-                <div className="flex items-center bg-[#FAF8F5] border border-[#D7CCC8] rounded-lg p-0.5 text-[10px]">
+                <div className="flex items-center bg-[#FAF8F5] border border-slate-200 rounded-lg p-0.5 text-[10px]">
                   <button
                     type="button"
                     onClick={() => setClockMode('hour')}
                     className={`px-2 py-0.5 rounded-md font-bold transition ${
-                      clockMode === 'hour' ? 'bg-[#4E342E] text-white shadow-xs' : 'text-[#6D4C41]'
+                      clockMode === 'hour' ? 'bg-[var(--role-primary)] text-white shadow-xs' : 'text-slate-500'
                     }`}
                   >
                     Hr
@@ -511,7 +511,7 @@ export const SchedulePicker: React.FC<SchedulePickerProps> = ({
                     type="button"
                     onClick={() => setClockMode('minute')}
                     className={`px-2 py-0.5 rounded-md font-bold transition ${
-                      clockMode === 'minute' ? 'bg-[#4E342E] text-white shadow-xs' : 'text-[#6D4C41]'
+                      clockMode === 'minute' ? 'bg-[var(--role-primary)] text-white shadow-xs' : 'text-slate-500'
                     }`}
                   >
                     Min
@@ -519,14 +519,14 @@ export const SchedulePicker: React.FC<SchedulePickerProps> = ({
                 </div>
 
                 {/* AM / PM Toggle */}
-                <div className="flex items-center bg-[#FAF8F5] border border-[#D7CCC8] rounded-lg p-0.5 text-[10px]">
+                <div className="flex items-center bg-[#FAF8F5] border border-slate-200 rounded-lg p-0.5 text-[10px]">
                   {(['AM', 'PM'] as const).map((p) => (
                     <button
                       key={p}
                       type="button"
                       onClick={() => setActiveTime((prev) => ({ ...prev, period: p }))}
                       className={`px-2 py-0.5 rounded-md font-bold transition ${
-                        activeTime.period === p ? 'bg-[#4E342E] text-white shadow-xs' : 'text-[#6D4C41]'
+                        activeTime.period === p ? 'bg-[var(--role-primary)] text-white shadow-xs' : 'text-slate-500'
                       }`}
                     >
                       {p}
@@ -549,7 +549,7 @@ export const SchedulePicker: React.FC<SchedulePickerProps> = ({
                     cy={cy}
                     r={radius + 15}
                     fill="#FAF8F5"
-                    stroke="#D7CCC8"
+                    stroke="#E2E8F0"
                     strokeWidth="1.5"
                   />
                   {/* Inner subtle circle */}
@@ -558,7 +558,7 @@ export const SchedulePicker: React.FC<SchedulePickerProps> = ({
                     cy={cy}
                     r={radius + 12}
                     fill="none"
-                    stroke="#EFEBE9"
+                    stroke="#F1F5F9"
                     strokeWidth="1"
                   />
 
@@ -568,14 +568,14 @@ export const SchedulePicker: React.FC<SchedulePickerProps> = ({
                     y1={cy}
                     x2={handX}
                     y2={handY}
-                    stroke="#4E342E"
+                    stroke="#4F46E5"
                     strokeWidth="2.5"
                     strokeLinecap="round"
                   />
                   {/* Clock Center Pin */}
-                  <circle cx={cx} cy={cy} r="3.5" fill="#4E342E" />
+                  <circle cx={cx} cy={cy} r="3.5" fill="#4F46E5" />
                   {/* Clock Pointer Tip */}
-                  <circle cx={handX} cy={handY} r="9" fill="#4E342E" />
+                  <circle cx={handX} cy={handY} r="9" fill="#4F46E5" />
 
                   {/* Clock Dial Numbers */}
                   {clockMode === 'hour'
@@ -596,14 +596,14 @@ export const SchedulePicker: React.FC<SchedulePickerProps> = ({
                               cy={ny}
                               r="10"
                               fill="transparent"
-                              className="group-hover:fill-[#D7CCC8]/30 transition"
+                              className="group-hover:fill-slate-200/30 transition"
                             />
                             <text
                               x={nx}
                               y={ny + 3.5}
                               textAnchor="middle"
                               className={`text-[10px] font-bold select-none ${
-                                isSelected ? 'fill-white font-extrabold' : 'fill-[#4E342E]'
+                                isSelected ? 'fill-white font-extrabold' : 'fill-indigo-600'
                               }`}
                             >
                               {h}
@@ -628,14 +628,14 @@ export const SchedulePicker: React.FC<SchedulePickerProps> = ({
                               cy={ny}
                               r="10"
                               fill="transparent"
-                              className="group-hover:fill-[#D7CCC8]/30 transition"
+                              className="group-hover:fill-slate-200/30 transition"
                             />
                             <text
                               x={nx}
                               y={ny + 3.5}
                               textAnchor="middle"
                               className={`text-[9px] font-bold select-none ${
-                                isSelected ? 'fill-white font-extrabold' : 'fill-[#4E342E]'
+                                isSelected ? 'fill-white font-extrabold' : 'fill-indigo-600'
                               }`}
                             >
                               {m.toString().padStart(2, '0')}
@@ -647,7 +647,7 @@ export const SchedulePicker: React.FC<SchedulePickerProps> = ({
               </div>
 
               {/* Mode indicator label below clock */}
-              <span className="text-[9px] text-[#8D6E63] font-semibold mt-1">
+              <span className="text-[9px] text-slate-400 font-semibold mt-1">
                 {activeTarget === 'start' ? 'Editing Start Time' : 'Editing End Time'} ({clockMode === 'hour' ? 'Tap hour' : 'Tap minute'})
               </span>
             </div>

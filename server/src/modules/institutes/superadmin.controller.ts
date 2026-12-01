@@ -1,5 +1,3 @@
-import fs from 'fs';
-import path from 'path';
 import crypto from 'crypto';
 import { Response } from 'express';
 import { prisma } from '../../prisma.js';
@@ -11,58 +9,13 @@ import {
   saveAiSettings,
   testGeminiConnection,
 } from '../ai/gemini.service.js';
-
-interface InstituteSubscription {
-  instituteId: string;
-  plan: 'BASIC' | 'PRO' | 'ENTERPRISE';
-  maxStudents: number;
-  maxStaff: number;
-  maxBranches: number;
-  billingStatus: 'ACTIVE' | 'TRIAL' | 'PAST_DUE';
-  renewalDate: string;
-}
-
-interface InstituteAiToggle {
-  instituteId: string;
-  evaluateAi: boolean;
-  questionPaperAi: boolean;
-  edugenAi: boolean;
-}
-
-interface PlatformBroadcast {
-  id: string;
-  title: string;
-  message: string;
-  severity: 'INFO' | 'WARNING' | 'CRITICAL';
-  targetPlan: 'ALL' | 'BASIC' | 'PRO' | 'ENTERPRISE';
-  createdAt: string;
-}
-
-interface GovernanceStore {
-  subscriptions: Record<string, InstituteSubscription>;
-  aiToggles: Record<string, InstituteAiToggle>;
-  broadcasts: PlatformBroadcast[];
-}
-
-const DATA_DIR = path.resolve(process.cwd(), 'data');
-const GOV_FILE = path.join(DATA_DIR, 'platform-governance.json');
-
-function loadGovernanceStore(): GovernanceStore {
-  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-  try {
-    if (fs.existsSync(GOV_FILE)) {
-      return JSON.parse(fs.readFileSync(GOV_FILE, 'utf-8')) as GovernanceStore;
-    }
-  } catch {
-    // ignore corrupt file
-  }
-  return { subscriptions: {}, aiToggles: {}, broadcasts: [] };
-}
-
-function saveGovernanceStore(store: GovernanceStore) {
-  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-  fs.writeFileSync(GOV_FILE, JSON.stringify(store, null, 2), 'utf-8');
-}
+import {
+  PlatformBroadcast,
+  loadGovernanceStore,
+  saveGovernanceStore,
+  setInstituteSubscription,
+  setInstituteAiToggles,
+} from './governance.service.js';
 
 export async function getPlatformGovernance(_req: AuthenticatedRequest, res: Response) {
   try {
@@ -167,21 +120,14 @@ export async function updateInstituteSubscription(req: AuthenticatedRequest, res
   try {
     const { instituteId } = req.params;
     const b = req.body || {};
-    const store = loadGovernanceStore();
-
-    const next: InstituteSubscription = {
-      instituteId,
-      plan: ['BASIC', 'PRO', 'ENTERPRISE'].includes(b.plan) ? b.plan : 'PRO',
-      maxStudents: Math.max(10, Number(b.maxStudents) || 500),
-      maxStaff: Math.max(2, Number(b.maxStaff) || 50),
-      maxBranches: Math.max(1, Number(b.maxBranches) || 5),
-      billingStatus: ['ACTIVE', 'TRIAL', 'PAST_DUE'].includes(b.billingStatus) ? b.billingStatus : 'ACTIVE',
-      renewalDate: b.renewalDate || new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0],
-    };
-
-    const old = store.subscriptions[instituteId] || null;
-    store.subscriptions[instituteId] = next;
-    saveGovernanceStore(store);
+    const { previous: old, next } = setInstituteSubscription(instituteId, {
+      plan: b.plan,
+      maxStudents: b.maxStudents,
+      maxStaff: b.maxStaff,
+      maxBranches: b.maxBranches,
+      billingStatus: b.billingStatus,
+      renewalDate: b.renewalDate,
+    });
 
     await prisma.auditLog.create({
       data: {
@@ -205,18 +151,11 @@ export async function updateInstituteAiToggles(req: AuthenticatedRequest, res: R
   try {
     const { instituteId } = req.params;
     const b = req.body || {};
-    const store = loadGovernanceStore();
-
-    const next: InstituteAiToggle = {
-      instituteId,
-      evaluateAi: b.evaluateAi !== undefined ? Boolean(b.evaluateAi) : true,
-      questionPaperAi: b.questionPaperAi !== undefined ? Boolean(b.questionPaperAi) : true,
-      edugenAi: b.edugenAi !== undefined ? Boolean(b.edugenAi) : true,
-    };
-
-    const old = store.aiToggles[instituteId] || null;
-    store.aiToggles[instituteId] = next;
-    saveGovernanceStore(store);
+    const { previous: old, next } = setInstituteAiToggles(instituteId, {
+      evaluateAi: b.evaluateAi,
+      questionPaperAi: b.questionPaperAi,
+      edugenAi: b.edugenAi,
+    });
 
     await prisma.auditLog.create({
       data: {

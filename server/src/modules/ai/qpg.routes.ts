@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import multer from 'multer';
 import { authenticateToken, requireInstituteContext, requireRole } from '../../middleware/auth.js';
+import { requireAiModule } from '../institutes/governance.service.js';
 import {
   listBoards,
   getAiSettings,
@@ -40,6 +41,7 @@ router.get('/papers/:id/pdf/questions', downloadQuestionPaperPdf);
 router.use(authenticateToken);
 router.use(requireInstituteContext);
 router.use(requireRole('STAFF', 'ACADEMIC_ADMIN', 'SUPER_ADMIN'));
+router.use(requireAiModule('questionPaperAi'));
 
 router.get('/boards', listBoards);
 router.get('/settings/ai', getAiSettings);

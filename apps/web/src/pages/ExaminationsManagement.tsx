@@ -346,7 +346,7 @@ export const ExaminationsManagement: React.FC = () => {
         {isStaffOrAdmin && (
           <button
             onClick={() => setShowCreateModal(true)}
-            className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold text-sm shadow-sm transition-all self-start sm:self-auto"
+            className="flex items-center gap-2 px-4 py-2.5 bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white rounded-xl font-semibold text-sm shadow-sm transition-all self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" /> Schedule Exam
           </button>
@@ -364,7 +364,7 @@ export const ExaminationsManagement: React.FC = () => {
                 onClick={() => setSelectedStatus(st)}
                 className={`px-3 py-1.5 rounded-lg font-bold transition-colors ${
                   selectedStatus === st
-                    ? 'bg-blue-600 text-white shadow-xs'
+                    ? 'bg-[var(--role-primary)] text-white shadow-xs'
                     : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
@@ -459,7 +459,7 @@ export const ExaminationsManagement: React.FC = () => {
                   {/* Header: Exam Type & Status Badges (Left), Quick Action Icons (Right) */}
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-blue-600 border border-slate-200/60 whitespace-nowrap">
+                      <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-[var(--role-primary)] border border-slate-200/60 whitespace-nowrap">
                         {ex.examType?.replace('_', ' ') || 'EXAM'}
                       </span>
 
@@ -483,7 +483,7 @@ export const ExaminationsManagement: React.FC = () => {
                       <div className="flex items-center gap-1 shrink-0">
                         <button
                           onClick={() => openClassAnalytics(ex)}
-                          className="p-1.5 rounded-lg border border-slate-100 bg-[#FAF7F5] hover:bg-slate-50 text-slate-500 hover:text-slate-900 transition-all active:scale-95"
+                          className="p-1.5 rounded-lg border border-slate-100 bg-slate-50 hover:bg-slate-50 text-slate-500 hover:text-slate-900 transition-all active:scale-95"
                           title="View Class Analytics & Performance Breakdown"
                         >
                           <TrendingUp className="w-3.5 h-3.5" />
@@ -503,19 +503,19 @@ export const ExaminationsManagement: React.FC = () => {
                   {/* Title & Batch/Subject Chips */}
                   <div>
                     <h3
-                      className="font-bold text-slate-900 text-base leading-snug line-clamp-1 group-hover:text-blue-600 transition-colors"
+                      className="font-bold text-slate-900 text-base leading-snug line-clamp-1 group-hover:text-[var(--role-primary)] transition-colors"
                       title={ex.title}
                     >
                       {ex.title}
                     </h3>
 
                     <div className="flex flex-wrap items-center gap-1.5 pt-2">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200/70 text-[11px] font-medium text-blue-600">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200/70 text-[11px] font-medium text-[var(--role-primary)]">
                         <BookOpen className="w-3 h-3 text-slate-400" />
                         <span>{ex.subject?.name || 'Subject'}</span>
                       </span>
 
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200/70 text-[11px] font-medium text-blue-600">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200/70 text-[11px] font-medium text-[var(--role-primary)]">
                         <Users className="w-3 h-3 text-slate-400" />
                         <span>{ex.batch?.name || 'Class Batch'}</span>
                       </span>
@@ -530,11 +530,11 @@ export const ExaminationsManagement: React.FC = () => {
 
                   {/* Marks Info Cards */}
                   <div className="grid grid-cols-2 gap-2 text-xs pt-0.5">
-                    <div className="p-2.5 rounded-xl bg-[#FAF7F5] border border-slate-100 flex items-center justify-between">
+                    <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
                       <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Max Marks</span>
                       <strong className="text-slate-900 font-mono text-sm">{ex.totalMarks}</strong>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-[#FAF7F5] border border-slate-100 flex items-center justify-between">
+                    <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
                       <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Pass Marks</span>
                       <strong className="text-emerald-700 font-mono text-sm">{ex.passingMarks}</strong>
                     </div>
@@ -567,7 +567,7 @@ export const ExaminationsManagement: React.FC = () => {
                           subject: ex.subject,
                           batch: ex.batch,
                         })}
-                        className="inline-flex items-center gap-1.5 text-xs text-blue-600 hover:text-slate-900 hover:underline font-semibold pt-0.5"
+                        className="inline-flex items-center gap-1.5 text-xs text-[var(--role-primary)] hover:text-slate-900 hover:underline font-semibold pt-0.5"
                       >
                         <Eye className="w-3.5 h-3.5 text-slate-400" />
                         <span>View Question Paper / Syllabus</span>
@@ -591,7 +591,7 @@ export const ExaminationsManagement: React.FC = () => {
                             </span>
                           </div>
                           {studentMark.remarks && (
-                            <p className="text-[11px] text-blue-600 italic">"{studentMark.remarks}"</p>
+                            <p className="text-[11px] text-[var(--role-primary)] italic">"{studentMark.remarks}"</p>
                           )}
                         </div>
                       ) : (
@@ -606,12 +606,12 @@ export const ExaminationsManagement: React.FC = () => {
 
                 {/* Staff / Admin Actions Footer */}
                 {isStaffOrAdmin && (
-                  <div className="px-5 py-3.5 bg-[#FAF7F5]/80 border-t border-slate-100 space-y-2">
+                  <div className="px-5 py-3.5 bg-slate-50/80 border-t border-slate-100 space-y-2">
                     {/* Action Row 1: Enter/Review Marks + Publish/Resend Schedule */}
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => openMarksEntry(ex)}
-                        className={`py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center gap-1.5 font-semibold text-xs shadow-sm transition-all active:scale-95 whitespace-nowrap ${
+                        className={`py-2 px-3 rounded-xl bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white flex items-center justify-center gap-1.5 font-semibold text-xs shadow-sm transition-all active:scale-95 whitespace-nowrap ${
                           isResultsPub ? 'w-full' : 'flex-1'
                         }`}
                         title="Enter and grade student examination marks"
@@ -623,7 +623,7 @@ export const ExaminationsManagement: React.FC = () => {
                       {!isResultsPub && (
                         <button
                           onClick={() => handlePublishSchedule(ex)}
-                          className="flex-1 py-2 px-3 rounded-xl bg-white hover:bg-slate-50 text-blue-600 border border-slate-200 flex items-center justify-center gap-1.5 font-semibold text-xs transition-all active:scale-95 whitespace-nowrap shadow-sm hover:border-slate-300"
+                          className="flex-1 py-2 px-3 rounded-xl bg-white hover:bg-slate-50 text-[var(--role-primary)] border border-slate-200 flex items-center justify-center gap-1.5 font-semibold text-xs transition-all active:scale-95 whitespace-nowrap shadow-sm hover:border-slate-300"
                           title={isSchedPub ? 'Resend schedule notification to students & parents' : 'Publish schedule to students & parents'}
                         >
                           <Send className="w-3.5 h-3.5 text-slate-500" />
@@ -639,7 +639,7 @@ export const ExaminationsManagement: React.FC = () => {
                       className={`w-full py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 font-semibold text-xs transition-all active:scale-95 shadow-sm disabled:opacity-50 whitespace-nowrap ${
                         isResultsPub
                           ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300'
-                          : 'bg-slate-500 hover:bg-blue-600 text-white'
+                          : 'bg-slate-500 hover:bg-[var(--role-primary)] text-white'
                       }`}
                       title={isResultsPub ? 'Republish verified results with any mark updates' : 'Publish official results to students & parents'}
                     >
@@ -671,7 +671,7 @@ export const ExaminationsManagement: React.FC = () => {
             <form onSubmit={handleCreateExam} className="flex-1 overflow-y-auto space-y-4 pr-1 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-blue-600 font-semibold mb-1">Batch *</label>
+                  <label className="block text-[var(--role-primary)] font-semibold mb-1">Batch *</label>
                   <select
                     required
                     value={batchId}
@@ -688,7 +688,7 @@ export const ExaminationsManagement: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-blue-600 font-semibold mb-1">Subject *</label>
+                  <label className="block text-[var(--role-primary)] font-semibold mb-1">Subject *</label>
                   <select
                     required
                     value={subjectId}
@@ -706,7 +706,7 @@ export const ExaminationsManagement: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-blue-600 font-semibold mb-1">Examination Title *</label>
+                <label className="block text-[var(--role-primary)] font-semibold mb-1">Examination Title *</label>
                 <input
                   required
                   type="text"
@@ -719,7 +719,7 @@ export const ExaminationsManagement: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-blue-600 font-semibold mb-1">Exam Type</label>
+                  <label className="block text-[var(--role-primary)] font-semibold mb-1">Exam Type</label>
                   <select
                     value={examType}
                     onChange={(e) => setExamType(e.target.value)}
@@ -733,7 +733,7 @@ export const ExaminationsManagement: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-blue-600 font-semibold mb-1">Max Marks *</label>
+                  <label className="block text-[var(--role-primary)] font-semibold mb-1">Max Marks *</label>
                   <input
                     required
                     type="number"
@@ -745,7 +745,7 @@ export const ExaminationsManagement: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-blue-600 font-semibold mb-1">Passing Marks *</label>
+                  <label className="block text-[var(--role-primary)] font-semibold mb-1">Passing Marks *</label>
                   <input
                     required
                     type="number"
@@ -759,7 +759,7 @@ export const ExaminationsManagement: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-blue-600 font-semibold mb-1">Exam Date *</label>
+                  <label className="block text-[var(--role-primary)] font-semibold mb-1">Exam Date *</label>
                   <input
                     required
                     type="date"
@@ -770,7 +770,7 @@ export const ExaminationsManagement: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-blue-600 font-semibold mb-1">Start Time</label>
+                  <label className="block text-[var(--role-primary)] font-semibold mb-1">Start Time</label>
                   <input
                     type="text"
                     placeholder="e.g. 10:00 AM"
@@ -781,7 +781,7 @@ export const ExaminationsManagement: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-blue-600 font-semibold mb-1">End Time</label>
+                  <label className="block text-[var(--role-primary)] font-semibold mb-1">End Time</label>
                   <input
                     type="text"
                     placeholder="e.g. 12:00 PM"
@@ -793,7 +793,7 @@ export const ExaminationsManagement: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-blue-600 font-semibold mb-1">Instructions / Syllabus</label>
+                <label className="block text-[var(--role-primary)] font-semibold mb-1">Instructions / Syllabus</label>
                 <textarea
                   rows={2}
                   placeholder="Specific rules, calculator allowed, syllabus topics..."
@@ -804,11 +804,11 @@ export const ExaminationsManagement: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-blue-600 font-semibold mb-1">Attachment (Optional Question Paper / Syllabus PDF)</label>
+                <label className="block text-[var(--role-primary)] font-semibold mb-1">Attachment (Optional Question Paper / Syllabus PDF)</label>
                 <input
                   type="file"
                   onChange={(e) => setExamFile(e.target.files?.[0] || null)}
-                  className="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700"
+                  className="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[var(--role-primary)] file:text-white hover:file:bg-[var(--role-hover)]"
                 />
               </div>
 
@@ -836,7 +836,7 @@ export const ExaminationsManagement: React.FC = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold shadow-xs disabled:opacity-50"
+                  className="px-5 py-2 bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white rounded-xl font-semibold shadow-xs disabled:opacity-50"
                 >
                   {submitting ? 'Saving...' : 'Schedule Exam'}
                 </button>
@@ -903,7 +903,7 @@ export const ExaminationsManagement: React.FC = () => {
                     onClick={() => setMarksFilter(tab)}
                     className={`px-3 py-1.5 rounded-xl font-bold transition-colors ${
                       marksFilter === tab
-                        ? 'bg-blue-600 text-white shadow-xs'
+                        ? 'bg-[var(--role-primary)] text-white shadow-xs'
                         : 'bg-slate-50 text-slate-500 border border-slate-200'
                     }`}
                   >
@@ -1077,7 +1077,7 @@ export const ExaminationsManagement: React.FC = () => {
                   type="button"
                   onClick={() => handleSaveMarks(true)}
                   disabled={savingMarks}
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold shadow-xs disabled:opacity-50"
+                  className="px-4 py-2 bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white rounded-xl text-xs font-semibold shadow-xs disabled:opacity-50"
                 >
                   {savingMarks ? 'Saving Draft...' : 'Save Draft Marks'}
                 </button>
@@ -1129,7 +1129,7 @@ export const ExaminationsManagement: React.FC = () => {
             <div className="flex justify-end pt-2">
               <button
                 onClick={() => setSelectedAnalyticsExam(null)}
-                className="px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-semibold"
+                className="px-4 py-2 bg-[var(--role-primary)] text-white rounded-xl text-xs font-semibold"
               >
                 Close
               </button>

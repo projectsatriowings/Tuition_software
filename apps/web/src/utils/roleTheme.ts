@@ -25,6 +25,10 @@ export interface RoleThemeConfig {
   sidebarBg: string;
   sidebarBorder: string;
   sidebarTextMuted: string;
+  hexPrimary: string;
+  hexHover: string;
+  hexSoft: string;
+  hexText: string;
   // Highlights shown on Login for this role
   highlights: { title: string; desc: string }[];
 }
@@ -52,6 +56,10 @@ export const ROLE_THEMES: Record<UserRole, RoleThemeConfig> = {
     sidebarBg: 'bg-slate-950',
     sidebarBorder: 'border-slate-800',
     sidebarTextMuted: 'text-slate-400',
+    hexPrimary: '#4F46E5',
+    hexHover: '#4338CA',
+    hexSoft: '#EEF2FF',
+    hexText: '#4338CA',
     highlights: [
       { title: 'Multi-Tenant Isolation', desc: 'Switch seamlessly between institutes with strict cryptographic tenant boundaries.' },
       { title: 'Consolidated Payroll & Fees', desc: 'Audit cross-branch fee collections, refunds, and monthly staff payroll approvals.' },
@@ -80,6 +88,10 @@ export const ROLE_THEMES: Record<UserRole, RoleThemeConfig> = {
     sidebarBg: 'bg-slate-900',
     sidebarBorder: 'border-slate-800',
     sidebarTextMuted: 'text-slate-400',
+    hexPrimary: '#2563EB',
+    hexHover: '#1D4ED8',
+    hexSoft: '#EFF6FF',
+    hexText: '#1D4ED8',
     highlights: [
       { title: 'Admissions & Batch Lifecycle', desc: 'Onboard students, assign separate parent credentials, and schedule live batches.' },
       { title: 'Fee Structures & Payroll', desc: 'Automate monthly fee billing, receipts, discounts, and staff salary disbursements.' },
@@ -108,6 +120,10 @@ export const ROLE_THEMES: Record<UserRole, RoleThemeConfig> = {
     sidebarBg: 'bg-teal-950',
     sidebarBorder: 'border-teal-900',
     sidebarTextMuted: 'text-teal-300/80',
+    hexPrimary: '#0D9488',
+    hexHover: '#0F766E',
+    hexSoft: '#F0FDFA',
+    hexText: '#0F766E',
     highlights: [
       { title: 'Voice & Mobile Attendance', desc: 'Hands-free voice match, check-in/out duration tracking, and GPS staff attendance.' },
       { title: 'Evaluate AI (MarkWise)', desc: 'Digital red-pen grading with AI rubric scoring, voice remarks, and instant reports.' },
@@ -136,6 +152,10 @@ export const ROLE_THEMES: Record<UserRole, RoleThemeConfig> = {
     sidebarBg: 'bg-stone-900',
     sidebarBorder: 'border-stone-800',
     sidebarTextMuted: 'text-amber-200/80',
+    hexPrimary: '#D97706',
+    hexHover: '#B45309',
+    hexSoft: '#FFFBEB',
+    hexText: '#B45309',
     highlights: [
       { title: 'Real-Time Attendance Alerts', desc: 'Instant check-in, check-out, and class-duration visibility for complete peace of mind.' },
       { title: 'Transparent Fee Ledger', desc: 'View fee schedules, download payment receipts, and pay dues securely.' },
@@ -164,6 +184,10 @@ export const ROLE_THEMES: Record<UserRole, RoleThemeConfig> = {
     sidebarBg: 'bg-violet-950',
     sidebarBorder: 'border-violet-900',
     sidebarTextMuted: 'text-violet-300/80',
+    hexPrimary: '#7C3AED',
+    hexHover: '#6D28D9',
+    hexSoft: '#F5F3FF',
+    hexText: '#6D28D9',
     highlights: [
       { title: 'Edugen AI Personal Tutor', desc: 'Ask doubts in English, Tamil, or Tanglish with step-by-step explanations.' },
       { title: '3D Flashcards & Smart Quizzes', desc: 'Build active recall with interactive decks, adaptive quizzes, and XP streaks.' },

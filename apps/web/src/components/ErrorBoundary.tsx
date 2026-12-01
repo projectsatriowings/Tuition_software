@@ -65,15 +65,15 @@ export class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       if (this.state.isChunkError) {
         return (
-          <div className="min-h-screen bg-[#F7F2EF] flex items-center justify-center p-6 text-[#2D1E18]">
-            <div className="max-w-lg w-full bg-white rounded-3xl p-8 border border-[#D7CCC8] shadow-xl text-center space-y-6">
+          <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6 text-slate-900">
+            <div className="max-w-lg w-full bg-white rounded-3xl p-8 border border-slate-200 shadow-xl text-center space-y-6">
               <div className="w-16 h-16 rounded-2xl bg-amber-100 border border-amber-300 text-amber-800 flex items-center justify-center mx-auto shadow-sm">
                 <Sparkles className="w-8 h-8 text-amber-700" />
               </div>
 
               <div className="space-y-2">
-                <h2 className="text-xl font-bold text-[#2D1E18]">New Update Available</h2>
-                <p className="text-xs text-[#6D4C41] leading-relaxed">
+                <h2 className="text-xl font-bold text-slate-900">New Update Available</h2>
+                <p className="text-xs text-slate-500 leading-relaxed">
                   A new version of TuitionOS has been deployed. Please reload the page to load the latest components.
                 </p>
               </div>
@@ -82,7 +82,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 <button
                   type="button"
                   onClick={this.handleReload}
-                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <RefreshCw className="w-4 h-4" />
                   <span>Update & Reload Application</span>
@@ -91,7 +91,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 <button
                   type="button"
                   onClick={this.handleClearAndLogin}
-                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-[#D7CCC8] text-[#6D4C41] hover:bg-[#FAF8F5] text-xs font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-200 text-slate-500 hover:bg-[#FAF8F5] text-xs font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <LogOut className="w-4 h-4" />
                   <span>Reset & Login</span>
@@ -103,15 +103,15 @@ export class ErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className="min-h-screen bg-[#F7F2EF] flex items-center justify-center p-6 text-[#2D1E18]">
-          <div className="max-w-lg w-full bg-white rounded-3xl p-8 border border-[#D7CCC8] shadow-xl text-center space-y-6">
+        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6 text-slate-900">
+          <div className="max-w-lg w-full bg-white rounded-3xl p-8 border border-slate-200 shadow-xl text-center space-y-6">
             <div className="w-16 h-16 rounded-2xl bg-amber-100 border border-amber-300 text-amber-800 flex items-center justify-center mx-auto shadow-sm">
               <AlertTriangle className="w-8 h-8 text-amber-700" />
             </div>
 
             <div className="space-y-2">
-              <h2 className="text-xl font-bold text-[#2D1E18]">Something unexpected happened</h2>
-              <p className="text-xs text-[#6D4C41] leading-relaxed">
+              <h2 className="text-xl font-bold text-slate-900">Something unexpected happened</h2>
+              <p className="text-xs text-slate-500 leading-relaxed">
                 TuitionOS caught an unexpected render issue. You can reload the application or return to the login screen.
               </p>
             </div>
@@ -127,7 +127,7 @@ export class ErrorBoundary extends Component<Props, State> {
               <button
                 type="button"
                 onClick={this.handleReload}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <RefreshCw className="w-4 h-4" />
                 <span>Reload Application</span>
@@ -136,7 +136,7 @@ export class ErrorBoundary extends Component<Props, State> {
               <button
                 type="button"
                 onClick={this.handleClearAndLogin}
-                className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-[#D7CCC8] text-[#6D4C41] hover:bg-[#FAF8F5] text-xs font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-200 text-slate-500 hover:bg-[#FAF8F5] text-xs font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
                 <span>Reset & Login</span>

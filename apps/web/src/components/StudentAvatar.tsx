@@ -19,7 +19,7 @@ const SIZE_MAP: Record<string, { container: string; text: string }> = {
 };
 
 const PASTEL_BG_COLORS = [
-  'bg-[#EFEBE9] text-[#5D4037]', // Warm cocoa / mocha
+  'bg-slate-100 text-slate-700', // Warm cocoa / mocha
   'bg-[#E0F2FE] text-[#0369A1]', // Soft sky
   'bg-[#FEF3C7] text-[#B45309]', // Soft amber
   'bg-[#EDE9FE] text-[#6D28D9]', // Soft violet
@@ -104,7 +104,7 @@ export const StudentAvatar: React.FC<StudentAvatarProps> = ({
   if (!computedSrc || hasError) {
     return (
       <div
-        className={`${sizeClass.container} rounded-full flex items-center justify-center font-bold select-none shrink-0 border border-[#D7CCC8]/60 ${colorClass} ${className}`}
+        className={`${sizeClass.container} rounded-full flex items-center justify-center font-bold select-none shrink-0 border border-slate-200/60 ${colorClass} ${className}`}
         title={name || 'Student'}
       >
         <span className={sizeClass.text}>{initials}</span>
@@ -113,7 +113,7 @@ export const StudentAvatar: React.FC<StudentAvatarProps> = ({
   }
 
   return (
-    <div className={`relative ${sizeClass.container} shrink-0 rounded-full overflow-hidden border border-[#D7CCC8] ${className}`}>
+    <div className={`relative ${sizeClass.container} shrink-0 rounded-full overflow-hidden border border-slate-200 ${className}`}>
       <img
         key={computedSrc}
         src={computedSrc}

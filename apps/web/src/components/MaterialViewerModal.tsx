@@ -197,21 +197,21 @@ export const MaterialViewerModal: React.FC<MaterialViewerModalProps> = ({ materi
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-sm animate-fade-in">
       <div
         ref={containerRef}
-        className={`bg-[#F7F2EF] rounded-2xl border border-[#D7CCC8] shadow-2xl flex flex-col overflow-hidden transition-all duration-200 ${
+        className={`bg-slate-50 rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden transition-all duration-200 ${
           isFullscreen ? 'w-full h-full rounded-none' : 'w-[96vw] max-w-[1400px] h-[93vh]'
         }`}
       >
         {/* Modal Header */}
-        <div className="px-5 py-3.5 bg-white border-b border-[#D7CCC8] flex items-center justify-between gap-4 shrink-0">
+        <div className="px-5 py-3.5 bg-white border-b border-slate-200 flex items-center justify-between gap-4 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-[#4E342E]/10 flex items-center justify-center text-[#4E342E] shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[var(--role-primary)]/10 flex items-center justify-center text-[var(--role-primary)] shrink-0">
               {isAudio ? <Headphones className="w-5 h-5" /> : isImage ? <Eye className="w-5 h-5" /> : <FileText className="w-5 h-5" />}
             </div>
             <div className="min-w-0">
-              <h2 className="text-base font-bold text-[#2D1E18] truncate leading-tight">
+              <h2 className="text-base font-bold text-slate-900 truncate leading-tight">
                 {material.title}
               </h2>
-              <div className="flex items-center gap-2 text-xs text-[#6D4C41] mt-0.5">
+              <div className="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
                 <span>{material.subject?.name || 'Batch-wide'}</span>
                 <span>&bull;</span>
                 <span>{material.batch?.name}</span>
@@ -228,27 +228,27 @@ export const MaterialViewerModal: React.FC<MaterialViewerModalProps> = ({ materi
           {/* Action Toolbar */}
           <div className="flex items-center gap-1.5 shrink-0">
             {isImage && (
-              <div className="flex items-center bg-[#F7F2EF] rounded-xl border border-[#D7CCC8] p-0.5 mr-2">
+              <div className="flex items-center bg-slate-50 rounded-xl border border-slate-200 p-0.5 mr-2">
                 <button
                   onClick={() => setZoomLevel((z) => Math.max(0.5, z - 0.25))}
-                  className="p-1.5 text-[#6D4C41] hover:text-[#2D1E18] hover:bg-white rounded-lg transition-colors"
+                  className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-white rounded-lg transition-colors"
                   title="Zoom Out"
                 >
                   <ZoomOut className="w-4 h-4" />
                 </button>
-                <span className="text-[11px] font-mono font-semibold px-1 text-[#6D4C41]">
+                <span className="text-[11px] font-mono font-semibold px-1 text-slate-500">
                   {Math.round(zoomLevel * 100)}%
                 </span>
                 <button
                   onClick={() => setZoomLevel((z) => Math.min(3, z + 0.25))}
-                  className="p-1.5 text-[#6D4C41] hover:text-[#2D1E18] hover:bg-white rounded-lg transition-colors"
+                  className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-white rounded-lg transition-colors"
                   title="Zoom In"
                 >
                   <ZoomIn className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => setZoomLevel(1)}
-                  className="p-1.5 text-[#6D4C41] hover:text-[#2D1E18] hover:bg-white rounded-lg transition-colors"
+                  className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-white rounded-lg transition-colors"
                   title="Reset Zoom"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
@@ -262,7 +262,7 @@ export const MaterialViewerModal: React.FC<MaterialViewerModalProps> = ({ materi
                   href={downloadUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-2 rounded-xl hover:bg-[#D7CCC8]/30 text-[#6D4C41] hover:text-[#2D1E18] transition-colors"
+                  className="p-2 rounded-xl hover:bg-slate-200/30 text-slate-500 hover:text-slate-900 transition-colors"
                   title="Open in new browser tab"
                 >
                   <ExternalLink className="w-4 h-4" />
@@ -271,7 +271,7 @@ export const MaterialViewerModal: React.FC<MaterialViewerModalProps> = ({ materi
                 <a
                   href={downloadUrl}
                   download={material.fileName || 'material'}
-                  className="p-2 rounded-xl bg-[#4E342E]/10 hover:bg-[#4E342E] text-[#4E342E] hover:text-white transition-colors"
+                  className="p-2 rounded-xl bg-[var(--role-primary)]/10 hover:bg-[var(--role-primary)] text-[var(--role-primary)] hover:text-white transition-colors"
                   title="Download file"
                 >
                   <Download className="w-4 h-4" />
@@ -281,7 +281,7 @@ export const MaterialViewerModal: React.FC<MaterialViewerModalProps> = ({ materi
 
             <button
               onClick={() => setIsFullscreen(!isFullscreen)}
-              className="p-2 rounded-xl hover:bg-[#D7CCC8]/30 text-[#6D4C41] hover:text-[#2D1E18] transition-colors"
+              className="p-2 rounded-xl hover:bg-slate-200/30 text-slate-500 hover:text-slate-900 transition-colors"
               title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
             >
               {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
@@ -289,7 +289,7 @@ export const MaterialViewerModal: React.FC<MaterialViewerModalProps> = ({ materi
 
             <button
               onClick={onClose}
-              className="p-2 rounded-xl hover:bg-rose-50 text-[#6D4C41] hover:text-rose-700 transition-colors ml-1"
+              className="p-2 rounded-xl hover:bg-rose-50 text-slate-500 hover:text-rose-700 transition-colors ml-1"
               title="Close Viewer"
             >
               <X className="w-5 h-5" />
@@ -334,14 +334,14 @@ export const MaterialViewerModal: React.FC<MaterialViewerModalProps> = ({ materi
 
           {/* Audio Player */}
           {isAudio && material.fileUrl && (
-            <div className="max-w-lg w-full bg-white p-6 sm:p-8 rounded-2xl border border-[#D7CCC8] shadow-lg space-y-6 text-center">
-              <div className="w-20 h-20 mx-auto rounded-full bg-[#4E342E]/10 flex items-center justify-center text-[#4E342E]">
+            <div className="max-w-lg w-full bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-lg space-y-6 text-center">
+              <div className="w-20 h-20 mx-auto rounded-full bg-[var(--role-primary)]/10 flex items-center justify-center text-[var(--role-primary)]">
                 <Headphones className="w-10 h-10 animate-pulse" />
               </div>
 
               <div>
-                <h3 className="text-lg font-bold text-[#2D1E18]">{material.title}</h3>
-                <p className="text-xs text-[#6D4C41] mt-1">{material.description || 'Audio recording / study lecture'}</p>
+                <h3 className="text-lg font-bold text-slate-900">{material.title}</h3>
+                <p className="text-xs text-slate-500 mt-1">{material.description || 'Audio recording / study lecture'}</p>
               </div>
 
               <audio
@@ -410,7 +410,7 @@ export const MaterialViewerModal: React.FC<MaterialViewerModalProps> = ({ materi
                           setCurrentTime(newTime);
                         }
                       }}
-                      className="group relative h-12 flex flex-col justify-center cursor-pointer p-1 rounded-xl hover:bg-[#F7F2EF] transition-colors"
+                      className="group relative h-12 flex flex-col justify-center cursor-pointer p-1 rounded-xl hover:bg-slate-50 transition-colors"
                     >
                       {/* Waveform Bars */}
                       <div className="w-full h-8 flex items-center justify-between gap-[3px] pointer-events-none px-1">
@@ -431,8 +431,8 @@ export const MaterialViewerModal: React.FC<MaterialViewerModalProps> = ({ materi
                                 }}
                                 className={`w-full max-w-[4px] rounded-full transition-all duration-150 ${
                                   isPassed
-                                    ? 'bg-[#4E342E]'
-                                    : 'bg-[#D7CCC8]/60 group-hover:bg-[#BCAAA4]'
+                                    ? 'bg-[var(--role-primary)]'
+                                    : 'bg-slate-200/60 group-hover:bg-slate-300'
                                 }`}
                               />
                             </div>
@@ -441,17 +441,17 @@ export const MaterialViewerModal: React.FC<MaterialViewerModalProps> = ({ materi
                       </div>
 
                       {/* Audio Line Track */}
-                      <div className="relative w-full h-1.5 rounded-full bg-[#EFEBE9] mt-1 pointer-events-none">
+                      <div className="relative w-full h-1.5 rounded-full bg-slate-100 mt-1 pointer-events-none">
                         <div
                           style={{ width: `${progressPercent}%` }}
-                          className="absolute left-0 top-0 bottom-0 rounded-full bg-[#4E342E]"
+                          className="absolute left-0 top-0 bottom-0 rounded-full bg-[var(--role-primary)]"
                         >
-                          <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-3.5 h-3.5 rounded-full bg-white border-2 border-[#4E342E] shadow-sm" />
+                          <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-3.5 h-3.5 rounded-full bg-white border-2 border-[var(--role-primary)] shadow-sm" />
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex justify-between text-xs font-mono text-[#8D6E63] px-1">
+                    <div className="flex justify-between text-xs font-mono text-slate-400 px-1">
                       <span>{formatSeconds(currentTime)}</span>
                       <span>{formatSeconds(duration && isFinite(duration) && duration > 0 ? duration : (safeDuration > 1 ? safeDuration : 0))}</span>
                     </div>
@@ -463,7 +463,7 @@ export const MaterialViewerModal: React.FC<MaterialViewerModalProps> = ({ materi
               <div className="flex items-center justify-center gap-4">
                 <button
                   onClick={cyclePlaybackRate}
-                  className="px-2.5 py-1 text-xs font-bold font-mono rounded-lg border border-[#D7CCC8] text-[#4E342E] hover:bg-[#F7F2EF]"
+                  className="px-2.5 py-1 text-xs font-bold font-mono rounded-lg border border-slate-200 text-[var(--role-primary)] hover:bg-slate-50"
                   title="Playback Speed"
                 >
                   {playbackRate}x
@@ -471,7 +471,7 @@ export const MaterialViewerModal: React.FC<MaterialViewerModalProps> = ({ materi
 
                 <button
                   onClick={togglePlay}
-                  className="w-14 h-14 rounded-full bg-[#4E342E] hover:bg-[#3E2723] text-white flex items-center justify-center shadow-lg transition-transform active:scale-95"
+                  className="w-14 h-14 rounded-full bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white flex items-center justify-center shadow-lg transition-transform active:scale-95"
                 >
                   {isPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 ml-0.5" />}
                 </button>
@@ -483,7 +483,7 @@ export const MaterialViewerModal: React.FC<MaterialViewerModalProps> = ({ materi
                       setIsMuted(!isMuted);
                     }
                   }}
-                  className="p-2 rounded-xl text-[#6D4C41] hover:bg-[#F7F2EF]"
+                  className="p-2 rounded-xl text-slate-500 hover:bg-slate-50"
                   title={isMuted ? 'Unmute' : 'Mute'}
                 >
                   {isMuted ? <VolumeX className="w-5 h-5 text-rose-600" /> : <Volume2 className="w-5 h-5" />}
@@ -501,14 +501,14 @@ export const MaterialViewerModal: React.FC<MaterialViewerModalProps> = ({ materi
 
           {/* Text Study Notes Viewer */}
           {isText && (
-            <div className="max-w-3xl w-full h-full bg-white p-6 sm:p-8 rounded-2xl border border-[#D7CCC8] shadow-sm overflow-auto">
+            <div className="max-w-3xl w-full h-full bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm overflow-auto">
               {material.description && (
-                <div className="mb-4 pb-3 border-b border-[#D7CCC8]">
-                  <h4 className="text-xs uppercase font-bold text-[#8D6E63] tracking-wider mb-1">Study Instructions</h4>
-                  <p className="text-xs text-[#4E342E] italic">{material.description}</p>
+                <div className="mb-4 pb-3 border-b border-slate-200">
+                  <h4 className="text-xs uppercase font-bold text-slate-400 tracking-wider mb-1">Study Instructions</h4>
+                  <p className="text-xs text-[var(--role-primary)] italic">{material.description}</p>
                 </div>
               )}
-              <div className="prose prose-stone text-sm text-[#2D1E18] whitespace-pre-wrap leading-relaxed font-sans">
+              <div className="prose prose-stone text-sm text-slate-900 whitespace-pre-wrap leading-relaxed font-sans">
                 {material.content || 'No text content available for this study note.'}
               </div>
             </div>
@@ -516,23 +516,23 @@ export const MaterialViewerModal: React.FC<MaterialViewerModalProps> = ({ materi
 
           {/* Unsupported File Type Fallback */}
           {!isPdf && !isImage && !isAudio && !isText && (
-            <div className="max-w-md w-full bg-white p-8 rounded-2xl border border-[#D7CCC8] text-center space-y-4 shadow-sm">
-              <div className="w-16 h-16 mx-auto rounded-2xl bg-[#4E342E]/10 flex items-center justify-center text-[#4E342E]">
+            <div className="max-w-md w-full bg-white p-8 rounded-2xl border border-slate-200 text-center space-y-4 shadow-sm">
+              <div className="w-16 h-16 mx-auto rounded-2xl bg-[var(--role-primary)]/10 flex items-center justify-center text-[var(--role-primary)]">
                 <FileText className="w-8 h-8" />
               </div>
               <div>
-                <h3 className="font-bold text-base text-[#2D1E18]">{material.title}</h3>
-                <p className="text-xs text-[#6D4C41] mt-1">
+                <h3 className="font-bold text-base text-slate-900">{material.title}</h3>
+                <p className="text-xs text-slate-500 mt-1">
                   {material.fileName || 'Educational Attachment'} ({formatFileSize(material.fileSize)})
                 </p>
-                <p className="text-xs text-[#8D6E63] mt-2">
+                <p className="text-xs text-slate-400 mt-2">
                   In-page preview is not supported for this file format ({material.mimeType || 'binary'}). You can download and open it in your system viewer.
                 </p>
               </div>
               <a
                 href={downloadUrl}
                 download={material.fileName || 'material'}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#4E342E] hover:bg-[#3E2723] text-white font-semibold text-xs shadow-sm"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white font-semibold text-xs shadow-sm"
               >
                 <Download className="w-4 h-4" /> Download / Open Attachment
               </a>
@@ -544,13 +544,13 @@ export const MaterialViewerModal: React.FC<MaterialViewerModalProps> = ({ materi
             <div className="absolute inset-4 rounded-xl bg-white/95 backdrop-blur-sm flex flex-col items-center justify-center text-center p-6 space-y-3 z-10">
               <AlertCircle className="w-10 h-10 text-rose-600" />
               <div>
-                <h4 className="font-bold text-sm text-[#2D1E18]">Unable to Preview File</h4>
-                <p className="text-xs text-[#6D4C41] mt-1">The attachment could not be rendered inside the modal.</p>
+                <h4 className="font-bold text-sm text-slate-900">Unable to Preview File</h4>
+                <p className="text-xs text-slate-500 mt-1">The attachment could not be rendered inside the modal.</p>
               </div>
               <a
                 href={downloadUrl}
                 download={material.fileName || 'material'}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#4E342E] text-white rounded-xl text-xs font-semibold"
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[var(--role-primary)] text-white rounded-xl text-xs font-semibold"
               >
                 <Download className="w-4 h-4" /> Download File Instead
               </a>

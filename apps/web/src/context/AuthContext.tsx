@@ -19,14 +19,21 @@ export function getDefaultRouteForRole(role?: string): string {
   }
 }
 
+export interface InstituteSummary {
+  id: string;
+  name: string;
+  code: string;
+  aiModules?: { evaluateAi: boolean; questionPaperAi: boolean; edugenAi: boolean };
+}
+
 export interface AuthContextType {
   user: User | null;
   token: string | null;
-  activeInstitute: { id: string; name: string; code: string } | null;
+  activeInstitute: InstituteSummary | null;
   loading: boolean;
-  login: (token: string, user: User, institute?: { id: string; name: string; code: string } | null) => void;
+  login: (token: string, user: User, institute?: InstituteSummary | null) => void;
   logout: () => void;
-  setActiveInstitute: (institute: { id: string; name: string; code: string } | null) => void;
+  setActiveInstitute: (institute: InstituteSummary | null) => void;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);

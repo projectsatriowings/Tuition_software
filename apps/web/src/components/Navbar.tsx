@@ -98,11 +98,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileMenu, isMobileMenu
           {/* Branch Selector: Single branch mode displays clean badge; Multi-branch displays selector */}
           {branches.length > 1 ? (
             <div className="relative inline-flex items-center ml-1">
-              <Building2 className="w-3.5 h-3.5 text-[#6D4C41] absolute left-2.5 pointer-events-none" />
+              <Building2 className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 pointer-events-none" />
               <select
                 value={selectedBranchId}
                 onChange={handleBranchChange}
-                className="pl-8 pr-7 py-1 text-xs font-bold text-[#4E342E] bg-[#F7F2EF] hover:bg-[#EFEBE9] border border-[#D7CCC8] rounded-md focus:outline-none focus:ring-1 focus:ring-[#6D4C41] cursor-pointer appearance-none transition"
+                className="pl-8 pr-7 py-1 text-xs font-bold text-indigo-600 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md focus:outline-none focus:ring-1 focus:ring-slate-500 cursor-pointer appearance-none transition"
                 title="Filter views by physical branch"
               >
                 <option value="all">🏢 All Branches (Consolidated)</option>
@@ -112,14 +112,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileMenu, isMobileMenu
                   </option>
                 ))}
               </select>
-              <ChevronDown className="w-3.5 h-3.5 text-[#8D6E63] absolute right-2 pointer-events-none" />
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 pointer-events-none" />
             </div>
           ) : defaultBranch ? (
             <span
-              className="hidden md:inline-flex items-center gap-1 text-[11px] font-semibold text-[#6D4C41] bg-[#F7F2EF] px-2 py-0.5 rounded border border-[#D7CCC8]/60 ml-1"
+              className="hidden md:inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 bg-slate-50 px-2 py-0.5 rounded border border-slate-200/60 ml-1"
               title="Default physical campus"
             >
-              <Building2 className="w-3 h-3 text-[#8D6E63]" /> {defaultBranch.name}
+              <Building2 className="w-3 h-3 text-slate-400" /> {defaultBranch.name}
             </span>
           ) : null}
         </div>
@@ -130,17 +130,17 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileMenu, isMobileMenu
 
         <NotificationBell />
 
-        <div className="hidden md:flex items-center gap-2 text-xs text-[#5D4037]">
-          <UserIcon className="w-3.5 h-3.5 text-[#8D6E63]" />
-          <span className="font-semibold text-[#2D1E18]">{user?.fullName}</span>
+        <div className="hidden md:flex items-center gap-2 text-xs text-slate-700">
+          <UserIcon className="w-3.5 h-3.5 text-slate-400" />
+          <span className="font-semibold text-slate-900">{user?.fullName}</span>
         </div>
 
         <button
           onClick={logout}
-          className="flex items-center gap-1.5 text-xs font-semibold text-[#6D4C41] hover:text-[#B91C1C] px-2.5 sm:px-3 py-1.5 rounded-lg hover:bg-[#F7F2EF] border border-[#D7CCC8]/60 transition-colors"
+          className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-rose-600 px-2.5 sm:px-3 py-1.5 rounded-lg hover:bg-rose-50 border border-slate-200 transition-colors cursor-pointer"
           title="Sign out"
         >
-          <LogOut className="w-4 h-4 text-[#B91C1C]" />
+          <LogOut className="w-4 h-4" />
           <span className="hidden sm:inline">Logout</span>
         </button>
       </div>

@@ -129,7 +129,7 @@ export const LiveAudioVisualizer: React.FC<LiveAudioVisualizerProps> = ({
       </div>
 
       <div className="flex items-center justify-between pt-1">
-        <p className="text-[11px] text-[#8D6E63] flex items-center gap-1.5 font-medium">
+        <p className="text-[11px] text-slate-400 flex items-center gap-1.5 font-medium">
           <Mic className="w-3.5 h-3.5 text-rose-600 animate-bounce" />
           Speaking... Voice line actively monitoring audio levels
         </p>
@@ -138,7 +138,7 @@ export const LiveAudioVisualizer: React.FC<LiveAudioVisualizerProps> = ({
         <button
           type="button"
           onClick={onStop}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-[#4E342E] hover:bg-[#3E2723] text-white rounded-xl font-semibold text-xs shadow-md transition-all active:scale-95 hover:shadow-lg"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-semibold text-xs shadow-md transition-all active:scale-95 hover:shadow-lg"
         >
           <Square className="w-3.5 h-3.5 fill-current text-rose-400" />
           Stop Recording

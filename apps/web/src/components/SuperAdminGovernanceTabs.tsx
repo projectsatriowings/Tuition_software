@@ -127,19 +127,38 @@ export const SuperAdminGovernanceTabs: React.FC<Props> = ({ activeSection, onNot
                   </select>
                   <input
                     type="number"
+                    min={10}
                     defaultValue={sub.maxStudents}
                     id={`maxst-${sub.instituteId}`}
-                    className="w-24 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs"
+                    className="w-20 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs"
                     title="Max Students"
+                  />
+                  <input
+                    type="number"
+                    min={2}
+                    defaultValue={sub.maxStaff}
+                    id={`maxsf-${sub.instituteId}`}
+                    className="w-20 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs"
+                    title="Max Staff"
+                  />
+                  <input
+                    type="number"
+                    min={1}
+                    defaultValue={sub.maxBranches}
+                    id={`maxbr-${sub.instituteId}`}
+                    className="w-16 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs"
+                    title="Max Branches"
                   />
                   <button
                     onClick={async () => {
                       const plan = (document.getElementById(`plan-${sub.instituteId}`) as HTMLSelectElement).value;
                       const billingStatus = (document.getElementById(`bill-${sub.instituteId}`) as HTMLSelectElement).value;
                       const maxStudents = Number((document.getElementById(`maxst-${sub.instituteId}`) as HTMLInputElement).value);
+                      const maxStaff = Number((document.getElementById(`maxsf-${sub.instituteId}`) as HTMLInputElement).value);
+                      const maxBranches = Number((document.getElementById(`maxbr-${sub.instituteId}`) as HTMLInputElement).value);
                       await apiFetch(`/institutes/platform/subscriptions/${sub.instituteId}`, {
                         method: 'PUT',
-                        body: JSON.stringify({ ...sub, plan, billingStatus, maxStudents }),
+                        body: JSON.stringify({ ...sub, plan, billingStatus, maxStudents, maxStaff, maxBranches }),
                       });
                       onNotify('success', `Updated subscription for ${sub.instituteName}`);
                       loadGovernance();

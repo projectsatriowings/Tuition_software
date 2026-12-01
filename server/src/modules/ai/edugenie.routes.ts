@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { authenticateToken, requireInstituteContext, requireRole } from '../../middleware/auth.js';
+import { requireAiModule } from '../institutes/governance.service.js';
 import {
   edugenieHealth,
   qaPost,
@@ -29,6 +30,7 @@ const router = Router();
 router.use(authenticateToken);
 router.use(requireInstituteContext);
 router.use(requireRole('STUDENT', 'STAFF', 'ACADEMIC_ADMIN', 'SUPER_ADMIN'));
+router.use(requireAiModule('edugenAi'));
 
 router.get('/health', edugenieHealth);
 

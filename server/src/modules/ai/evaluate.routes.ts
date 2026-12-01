@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import multer from 'multer';
 import { authenticateToken, requireInstituteContext, requireRole } from '../../middleware/auth.js';
+import { requireAiModule } from '../institutes/governance.service.js';
 import {
   evaluateHealth,
   createExam,
@@ -35,6 +36,7 @@ router.get('/health', evaluateHealth);
 router.use(authenticateToken);
 router.use(requireInstituteContext);
 router.use(requireRole('STAFF', 'ACADEMIC_ADMIN', 'SUPER_ADMIN'));
+router.use(requireAiModule('evaluateAi'));
 
 router.post('/exams', createExam);
 router.get('/exams', listExams);

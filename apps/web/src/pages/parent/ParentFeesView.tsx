@@ -105,7 +105,7 @@ export const ParentFeesView: React.FC<ParentFeesViewProps> = ({
             name: `${student.firstName} ${student.lastName}`,
           },
           theme: {
-            color: '#4E342E',
+            color: '#D97706',
           },
         };
         const rzp = new (window as any).Razorpay(options);

@@ -19,7 +19,7 @@ const SIZE_MAP: Record<string, { container: string; text: string; sizePx: number
 };
 
 const PASTEL_BG_COLORS = [
-  'bg-[#EFEBE9] text-[#4E342E]', // Warm mocha / brand cocoa
+  'bg-slate-100 text-indigo-600', // Warm mocha / brand cocoa
   'bg-[#E0F2FE] text-[#0369A1]', // Soft sky
   'bg-[#FEF3C7] text-[#B45309]', // Soft amber
   'bg-[#EDE9FE] text-[#6D28D9]', // Soft violet
@@ -111,7 +111,7 @@ export const StaffAvatar: React.FC<StaffAvatarProps> = ({
         src={computedSrc}
         alt={alt || name || 'Staff photograph'}
         onError={() => setHasError(true)}
-        className={`${sizeClass.container} rounded-2xl object-cover border border-[#D7CCC8]/80 shadow-2xs shrink-0 select-none block ${className}`}
+        className={`${sizeClass.container} rounded-2xl object-cover border border-slate-200/80 shadow-2xs shrink-0 select-none block ${className}`}
         style={{ width: `${sizeClass.sizePx}px`, height: `${sizeClass.sizePx}px`, objectFit: 'cover' }}
         loading="lazy"
       />
@@ -120,7 +120,7 @@ export const StaffAvatar: React.FC<StaffAvatarProps> = ({
 
   return (
     <div
-      className={`${sizeClass.container} ${colorClass} rounded-2xl flex items-center justify-center font-bold tracking-tight shadow-2xs border border-[#D7CCC8]/80 shrink-0 select-none ${sizeClass.text} ${className}`}
+      className={`${sizeClass.container} ${colorClass} rounded-2xl flex items-center justify-center font-bold tracking-tight shadow-2xs border border-slate-200/80 shrink-0 select-none ${sizeClass.text} ${className}`}
       style={{ width: `${sizeClass.sizePx}px`, height: `${sizeClass.sizePx}px` }}
       aria-label={name || 'Staff avatar'}
       title={name || 'Staff Member'}

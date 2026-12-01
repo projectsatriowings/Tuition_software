@@ -190,7 +190,7 @@ export const ParentProfileView: React.FC<ParentProfileViewProps> = ({ student, p
                 size={190}
                 level="H"
                 includeMargin={true}
-                fgColor="#2D1E18"
+                fgColor="#1C1917"
               />
             ) : (
               <div className="w-48 h-48 flex items-center justify-center text-xs text-stone-400">

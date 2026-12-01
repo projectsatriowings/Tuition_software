@@ -343,7 +343,7 @@ export const HomeworkManagement: React.FC = () => {
         <button
           onClick={() => setActiveSection('HOMEWORK')}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${activeSection === 'HOMEWORK'
-              ? 'bg-teal-600 text-white shadow-sm'
+              ? 'bg-[var(--role-primary)] text-white shadow-sm'
               : 'bg-white text-slate-500 border border-slate-200 hover:bg-slate-50'
             }`}
         >
@@ -352,7 +352,7 @@ export const HomeworkManagement: React.FC = () => {
         <button
           onClick={() => setActiveSection('QUIZZES')}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${activeSection === 'QUIZZES'
-              ? 'bg-teal-600 text-white shadow-sm'
+              ? 'bg-[var(--role-primary)] text-white shadow-sm'
               : 'bg-white text-slate-500 border border-slate-200 hover:bg-slate-50'
             }`}
         >
@@ -383,7 +383,7 @@ export const HomeworkManagement: React.FC = () => {
             {isStaffOrAdmin && (
               <button
                 onClick={() => setShowCreateModal(true)}
-                className="flex items-center gap-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-semibold text-sm shadow-sm transition-all self-start sm:self-auto"
+                className="flex items-center gap-2 px-4 py-2.5 bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white rounded-xl font-semibold text-sm shadow-sm transition-all self-start sm:self-auto"
               >
                 <Plus className="w-4 h-4" /> Create Homework / Task
               </button>
@@ -479,7 +479,7 @@ export const HomeworkManagement: React.FC = () => {
                     <div className="space-y-3">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-200/40 text-teal-600 border border-slate-300">
+                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-200/40 text-[var(--role-primary)] border border-slate-300">
                             {hw.subject?.name ? hw.subject.name : 'Batch-wide'}
                           </span>
                           {hw.batch?.name && (
@@ -522,7 +522,7 @@ export const HomeworkManagement: React.FC = () => {
                             href={getMaterialDownloadUrl(hw.id, false)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-xs text-teal-600 hover:underline font-semibold"
+                            className="inline-flex items-center gap-1 text-xs text-[var(--role-primary)] hover:underline font-semibold"
                             title="Open/Preview Worksheet in new tab"
                           >
                             <ExternalLink className="w-3.5 h-3.5" /> View Worksheet
@@ -530,7 +530,7 @@ export const HomeworkManagement: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => downloadFileToDevice(getMaterialDownloadUrl(hw.id, true), hw.fileName || 'worksheet')}
-                            className="inline-flex items-center gap-1 text-xs text-teal-600 hover:text-slate-900 font-semibold bg-teal-600/10 px-2 py-0.5 rounded-lg border border-slate-200"
+                            className="inline-flex items-center gap-1 text-xs text-[var(--role-primary)] hover:text-slate-900 font-semibold bg-[var(--role-primary)]/10 px-2 py-0.5 rounded-lg border border-slate-200"
                             title="Download and save worksheet to device"
                           >
                             <Download className="w-3.5 h-3.5" /> Save
@@ -587,7 +587,7 @@ export const HomeworkManagement: React.FC = () => {
 
                               <button
                                 onClick={() => setSelectedHwForSubmit(hw)}
-                                className="flex-1 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-semibold shadow-sm flex items-center justify-center gap-1 transition-all"
+                                className="flex-1 py-2 bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white rounded-xl text-xs font-semibold shadow-sm flex items-center justify-center gap-1 transition-all"
                               >
                                 <Upload className="w-3.5 h-3.5" /> Submit Work
                               </button>
@@ -609,7 +609,7 @@ export const HomeworkManagement: React.FC = () => {
                               {hw.summary.submittedCount + hw.summary.completedCount}
                             </strong>
                           </div>
-                          <div className="p-1.5 rounded-lg bg-[#FAF7F5] border border-slate-200">
+                          <div className="p-1.5 rounded-lg bg-slate-50 border border-slate-200">
                             <span className="text-slate-400 block">Pending</span>
                             <strong className="text-slate-500 font-bold text-xs">{hw.summary.notStartedCount}</strong>
                           </div>
@@ -630,7 +630,7 @@ export const HomeworkManagement: React.FC = () => {
                         </span>
                         <button
                           onClick={() => openReviewDrawer(hw)}
-                          className="px-3 py-1.5 rounded-xl bg-teal-600/10 hover:bg-teal-600 text-teal-600 hover:text-white border border-slate-200 font-semibold text-xs flex items-center gap-1.5 transition-colors"
+                          className="px-3 py-1.5 rounded-xl bg-[var(--role-primary)]/10 hover:bg-[var(--role-primary)] text-[var(--role-primary)] hover:text-white border border-slate-200 font-semibold text-xs flex items-center gap-1.5 transition-colors"
                         >
                           <Eye className="w-3.5 h-3.5" /> View Progress & Grade
                         </button>
@@ -883,7 +883,7 @@ export const HomeworkManagement: React.FC = () => {
                                           mimeType: sub.mimeType,
                                           type: 'DOCUMENT',
                                         })}
-                                        className="inline-flex items-center gap-1.5 text-xs text-teal-600 hover:underline font-semibold"
+                                        className="inline-flex items-center gap-1.5 text-xs text-[var(--role-primary)] hover:underline font-semibold"
                                       >
                                         <Eye className="w-3.5 h-3.5" /> Preview Submission File
                                       </button>
@@ -927,7 +927,7 @@ export const HomeworkManagement: React.FC = () => {
                                         <button
                                           type="button"
                                           onClick={() => handleGradeSubmission(sub.id)}
-                                          className="px-3 py-1 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-semibold"
+                                          className="px-3 py-1 bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white rounded-lg text-xs font-semibold"
                                         >
                                           Save Grade
                                         </button>
@@ -946,7 +946,7 @@ export const HomeworkManagement: React.FC = () => {
                                           setGradeInput(sub.grade || '');
                                           setFeedbackInput(sub.feedback || '');
                                         }}
-                                        className="px-2.5 py-1 rounded-lg bg-teal-600/10 hover:bg-teal-600 text-teal-600 hover:text-white border border-slate-200 text-xs font-medium transition-colors shrink-0"
+                                        className="px-2.5 py-1 rounded-lg bg-[var(--role-primary)]/10 hover:bg-[var(--role-primary)] text-[var(--role-primary)] hover:text-white border border-slate-200 text-xs font-medium transition-colors shrink-0"
                                       >
                                         {sub.grade ? 'Edit Grade' : 'Assign Grade'}
                                       </button>
@@ -1011,7 +1011,7 @@ export const HomeworkManagement: React.FC = () => {
 
                 <form onSubmit={handleStudentSubmit} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-semibold text-teal-600 mb-1">
+                    <label className="block text-xs font-semibold text-[var(--role-primary)] mb-1">
                       Submission Notes / Explanations / Answers *
                     </label>
                     <textarea
@@ -1025,14 +1025,14 @@ export const HomeworkManagement: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-teal-600 mb-1">
+                    <label className="block text-xs font-semibold text-[var(--role-primary)] mb-1">
                       Attach Solution File (Optional)
                     </label>
                     <input
                       type="file"
                       accept="application/pdf,image/*"
                       onChange={(e) => setSubmissionFile(e.target.files?.[0] || null)}
-                      className="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-teal-600 file:text-white"
+                      className="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-[var(--role-primary)] file:text-white"
                     />
                     <p className="text-[11px] text-slate-400 mt-1">Accepts PDF and images up to 25MB.</p>
                   </div>
@@ -1048,7 +1048,7 @@ export const HomeworkManagement: React.FC = () => {
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-semibold shadow-sm flex items-center gap-1.5"
+                      className="px-4 py-2 bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white rounded-xl text-xs font-semibold shadow-sm flex items-center gap-1.5"
                     >
                       <Send className="w-3.5 h-3.5" />
                       {submitting ? 'Submitting...' : 'Confirm Submission'}
@@ -1074,7 +1074,7 @@ export const HomeworkManagement: React.FC = () => {
 
                 <form onSubmit={handleCreateHomework} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-semibold text-teal-600 mb-1">Assignment Title *</label>
+                    <label className="block text-xs font-semibold text-[var(--role-primary)] mb-1">Assignment Title *</label>
                     <input
                       type="text"
                       required
@@ -1087,7 +1087,7 @@ export const HomeworkManagement: React.FC = () => {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-semibold text-teal-600 mb-1">Batch *</label>
+                      <label className="block text-xs font-semibold text-[var(--role-primary)] mb-1">Batch *</label>
                       <select
                         required
                         value={batchId}
@@ -1107,7 +1107,7 @@ export const HomeworkManagement: React.FC = () => {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-teal-600 mb-1">Subject Allocation</label>
+                      <label className="block text-xs font-semibold text-[var(--role-primary)] mb-1">Subject Allocation</label>
                       <select
                         value={subjectId}
                         onChange={(e) => setSubjectId(e.target.value)}
@@ -1126,7 +1126,7 @@ export const HomeworkManagement: React.FC = () => {
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="sm:col-span-2">
-                      <label className="block text-xs font-semibold text-teal-600 mb-1">Due Date *</label>
+                      <label className="block text-xs font-semibold text-[var(--role-primary)] mb-1">Due Date *</label>
                       <input
                         type="date"
                         required
@@ -1137,7 +1137,7 @@ export const HomeworkManagement: React.FC = () => {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-teal-600 mb-1">Due Time</label>
+                      <label className="block text-xs font-semibold text-[var(--role-primary)] mb-1">Due Time</label>
                       <input
                         type="time"
                         value={dueTime}
@@ -1148,7 +1148,7 @@ export const HomeworkManagement: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-teal-600 mb-1">Publication Status *</label>
+                    <label className="block text-xs font-semibold text-[var(--role-primary)] mb-1">Publication Status *</label>
                     <select
                       value={isPublished ? 'PUBLISHED' : 'DRAFT'}
                       onChange={(e) => setIsPublished(e.target.value === 'PUBLISHED')}
@@ -1160,7 +1160,7 @@ export const HomeworkManagement: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-teal-600 mb-1">Instructions / Description</label>
+                    <label className="block text-xs font-semibold text-[var(--role-primary)] mb-1">Instructions / Description</label>
                     <textarea
                       rows={2}
                       placeholder="Instructions for exercises, questions, or completion guidelines..."
@@ -1171,14 +1171,14 @@ export const HomeworkManagement: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-teal-600 mb-1">
+                    <label className="block text-xs font-semibold text-[var(--role-primary)] mb-1">
                       Attachment Worksheet / PDF (Optional)
                     </label>
                     <input
                       type="file"
                       accept="application/pdf,image/*"
                       onChange={(e) => setAttachmentFile(e.target.files?.[0] || null)}
-                      className="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-teal-600 file:text-white"
+                      className="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-[var(--role-primary)] file:text-white"
                     />
                   </div>
 
@@ -1193,7 +1193,7 @@ export const HomeworkManagement: React.FC = () => {
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-semibold shadow-sm disabled:opacity-50"
+                      className="px-4 py-2 bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white rounded-xl text-xs font-semibold shadow-sm disabled:opacity-50"
                     >
                       {submitting ? 'Publishing...' : isPublished ? 'Publish Homework' : 'Save Draft'}
                     </button>

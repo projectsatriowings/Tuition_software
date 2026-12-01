@@ -1,6 +1,29 @@
 import { Response } from 'express';
+import { z } from 'zod';
 import { AuthenticatedRequest } from '../../middleware/auth.js';
 import { BranchesService } from './branches.service.js';
+import { phone10Schema, pin6Schema } from '../../utils/validation.js';
+import { checkInstituteQuota } from '../institutes/governance.service.js';
+
+const createBranchSchema = z.object({
+  name: z.string().trim().min(1, 'Branch name is required'),
+  phone: phone10Schema,
+  email: z.string().trim().email('Valid branch email is required'),
+  address: z.string().trim().min(1, 'Street address is required'),
+  city: z.string().trim().min(1, 'City is required'),
+  state: z.string().trim().min(1, 'State is required'),
+  pincode: pin6Schema,
+}).passthrough();
+
+const updateBranchSchema = z.object({
+  name: z.string().trim().min(1, 'Branch name is required').optional(),
+  phone: phone10Schema.optional(),
+  email: z.string().trim().email('Valid branch email is required').optional(),
+  address: z.string().trim().min(1, 'Street address is required').optional(),
+  city: z.string().trim().min(1, 'City is required').optional(),
+  state: z.string().trim().min(1, 'State is required').optional(),
+  pincode: pin6Schema.optional(),
+}).passthrough();
 
 export async function listBranches(req: AuthenticatedRequest, res: Response) {
   try {
@@ -60,12 +83,17 @@ export async function createBranch(req: AuthenticatedRequest, res: Response) {
       return res.status(400).json({ success: false, error: 'Institute context required' });
     }
 
-    const { name } = req.body;
-    if (!name || !name.trim()) {
-      return res.status(400).json({ success: false, error: 'Branch name is required' });
+    const parsed = createBranchSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ success: false, error: parsed.error.issues[0]?.message || 'Invalid branch details' });
     }
 
-    const branch = await BranchesService.createBranch(instituteId, req.body, req.user?.userId || 'system');
+    const quota = await checkInstituteQuota(instituteId, 'branches');
+    if (!quota.allowed) {
+      return res.status(403).json({ success: false, error: quota.error });
+    }
+
+    const branch = await BranchesService.createBranch(instituteId, parsed.data as any, req.user?.userId || 'system');
     return res.status(201).json({
       success: true,
       message: `Branch "${branch.name}" (${branch.code}) created successfully`,
@@ -85,7 +113,12 @@ export async function updateBranch(req: AuthenticatedRequest, res: Response) {
       return res.status(400).json({ success: false, error: 'Institute context required' });
     }
 
-    const updated = await BranchesService.updateBranch(instituteId, id, req.body, req.user?.userId || 'system');
+    const parsed = updateBranchSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ success: false, error: parsed.error.issues[0]?.message || 'Invalid branch details' });
+    }
+
+    const updated = await BranchesService.updateBranch(instituteId, id, parsed.data as any, req.user?.userId || 'system');
     return res.json({
       success: true,
       message: `Branch "${updated.name}" updated successfully`,

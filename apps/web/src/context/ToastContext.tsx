@@ -51,8 +51,8 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       {/* Global Toast Container - Top Right (Desktop) / Top Center (Mobile) */}
       <div className="fixed top-4 right-4 z-[9999] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-2 sm:px-0">
         {toasts.map((toast) => {
-          let bgClass = 'bg-[#FDFBF7] border-[#D7CCC8] text-[#2D1E18]';
-          let icon = <Info className="w-5 h-5 text-[#8D6E63] shrink-0" />;
+          let bgClass = 'bg-slate-50 border-slate-200 text-slate-900';
+          let icon = <Info className="w-5 h-5 text-slate-400 shrink-0" />;
 
           if (toast.type === 'success') {
             bgClass = 'bg-emerald-50/95 border-emerald-300 text-emerald-950 shadow-emerald-900/10';
@@ -64,7 +64,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             bgClass = 'bg-amber-50/95 border-amber-300 text-amber-950 shadow-amber-900/10';
             icon = <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0" />;
           } else {
-            bgClass = 'bg-[#FDFBF7]/95 border-[#D7CCC8] text-[#4E342E] shadow-[#4E342E]/10';
+            bgClass = 'bg-slate-50/95 border-slate-200 text-indigo-600 shadow-indigo-600/10';
           }
 
           return (
