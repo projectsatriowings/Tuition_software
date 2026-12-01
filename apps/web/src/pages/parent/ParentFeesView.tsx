@@ -170,18 +170,18 @@ export const ParentFeesView: React.FC<ParentFeesViewProps> = ({
       {/* Header and Refresh */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-[#2D1E18] flex items-center gap-2">
-            <CreditCard className="w-5 h-5 text-[#6D4C41]" /> Tuition Fees & Online Payment Gateway
+          <h2 className="text-xl font-bold text-stone-900 flex items-center gap-2">
+            <CreditCard className="w-5 h-5 text-stone-500" /> Tuition Fees & Online Payment Gateway
           </h2>
-          <p className="text-xs text-[#6D4C41] mt-0.5">
+          <p className="text-xs text-stone-500 mt-0.5">
             Transparent fee structure, instant online payment, and downloadable tax receipts for{' '}
-            <strong className="text-[#2D1E18]">{student?.firstName} {student?.lastName}</strong>
+            <strong className="text-stone-900">{student?.firstName} {student?.lastName}</strong>
           </p>
         </div>
 
         <button
           onClick={onRefreshStatement}
-          className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#F7F2EF] border border-[#D7CCC8] text-xs font-bold text-[#4E342E] inline-flex items-center gap-1.5 transition-colors shadow-sm self-start sm:self-auto"
+          className="px-3.5 py-2 rounded-xl bg-white hover:bg-amber-50/60 border border-amber-200/80 text-xs font-bold text-amber-600 inline-flex items-center gap-1.5 transition-colors shadow-sm self-start sm:self-auto"
         >
           <RotateCw className="w-3.5 h-3.5" /> Refresh Dues
         </button>
@@ -189,14 +189,14 @@ export const ParentFeesView: React.FC<ParentFeesViewProps> = ({
 
       {/* Financial Overview Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-5 rounded-3xl bg-white border border-[#D7CCC8] shadow-sm">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#8D6E63] block">
+        <div className="p-5 rounded-3xl bg-white border border-amber-200/80 shadow-sm">
+          <span className="text-xs font-bold uppercase tracking-wider text-stone-400 block">
             Total Course Fees
           </span>
-          <span className="text-2xl font-black text-[#2D1E18] block mt-1">
+          <span className="text-2xl font-black text-stone-900 block mt-1">
             {formatCurrency(summary.totalPayable)}
           </span>
-          <span className="text-[11px] text-[#8D6E63] mt-1 block">Assigned academic structures</span>
+          <span className="text-[11px] text-stone-400 mt-1 block">Assigned academic structures</span>
         </div>
 
         <div className="p-5 rounded-3xl bg-emerald-50 border border-emerald-200 shadow-sm">
@@ -221,13 +221,13 @@ export const ParentFeesView: React.FC<ParentFeesViewProps> = ({
       </div>
 
       {/* Fee Terms Ledger */}
-      <div className="p-6 rounded-3xl bg-white border border-[#D7CCC8] shadow-sm space-y-4">
-        <h3 className="text-sm font-bold text-[#6D4C41] uppercase tracking-wider">
+      <div className="p-6 rounded-3xl bg-white border border-amber-200/80 shadow-sm space-y-4">
+        <h3 className="text-sm font-bold text-stone-500 uppercase tracking-wider">
           Fee Term Dues & Installments
         </h3>
 
         {loadingStatement ? (
-          <div className="p-12 text-center text-xs text-[#8D6E63]">Loading fee terms...</div>
+          <div className="p-12 text-center text-xs text-stone-400">Loading fee terms...</div>
         ) : feeStatement?.statementItems?.length > 0 ? (
           <div className="space-y-3">
             {feeStatement.statementItems.map((term: any) => {
@@ -237,11 +237,11 @@ export const ParentFeesView: React.FC<ParentFeesViewProps> = ({
               return (
                 <div
                   key={term.id}
-                  className="p-5 rounded-2xl bg-[#F7F2EF] border border-[#D7CCC8] flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all"
+                  className="p-5 rounded-2xl bg-amber-50/60 border border-amber-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <h4 className="text-sm font-bold text-[#2D1E18]">{term.feeStructure?.name}</h4>
+                      <h4 className="text-sm font-bold text-stone-900">{term.feeStructure?.name}</h4>
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                           isPaid
@@ -254,9 +254,9 @@ export const ParentFeesView: React.FC<ParentFeesViewProps> = ({
                         {term.calculatedStatus}
                       </span>
                     </div>
-                    <p className="text-xs text-[#6D4C41]">
+                    <p className="text-xs text-stone-500">
                       Term: <strong>{term.termLabel}</strong> &bull; Due Date:{' '}
-                      <strong className="text-[#2D1E18]">
+                      <strong className="text-stone-900">
                         {new Date(term.dueDate).toLocaleDateString('en-IN', {
                           month: 'short',
                           day: 'numeric',
@@ -264,7 +264,7 @@ export const ParentFeesView: React.FC<ParentFeesViewProps> = ({
                         })}
                       </strong>
                     </p>
-                    <div className="text-xs text-[#6D4C41] pt-1">
+                    <div className="text-xs text-stone-500 pt-1">
                       <span>Total: {formatCurrency(term.finalAmount)}</span>
                       <span className="mx-2">&bull;</span>
                       <span className="text-emerald-800 font-semibold">
@@ -279,12 +279,12 @@ export const ParentFeesView: React.FC<ParentFeesViewProps> = ({
                     {/* Receipts Pills if payments exist */}
                     {term.payments?.length > 0 && (
                       <div className="pt-2 flex items-center gap-2 flex-wrap">
-                        <span className="text-[10px] font-bold text-[#8D6E63] uppercase">Receipts:</span>
+                        <span className="text-[10px] font-bold text-stone-400 uppercase">Receipts:</span>
                         {term.payments.map((p: any) => (
                           <button
                             key={p.id}
                             onClick={() => openReceipt(p.id)}
-                            className="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-white hover:bg-[#4E342E] text-[#4E342E] hover:text-white border border-[#D7CCC8] flex items-center gap-1 transition-colors shadow-xs"
+                            className="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-white hover:bg-amber-600 text-amber-600 hover:text-white border border-amber-200/80 flex items-center gap-1 transition-colors shadow-xs"
                           >
                             <Receipt className="w-3 h-3" /> {p.receiptNumber} ({formatCurrency(p.amountPaid)})
                           </button>
@@ -296,7 +296,7 @@ export const ParentFeesView: React.FC<ParentFeesViewProps> = ({
                   {canPay && (
                     <button
                       onClick={() => startPaymentCheckout(term)}
-                      className="px-5 py-2.5 rounded-xl bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-bold inline-flex items-center justify-center gap-2 transition-all shadow-sm shrink-0 self-start md:self-auto"
+                      className="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold inline-flex items-center justify-center gap-2 transition-all shadow-sm shrink-0 self-start md:self-auto"
                     >
                       <CreditCard className="w-4 h-4" /> Pay {formatCurrency(term.remainingBalance)} Online
                     </button>
@@ -306,7 +306,7 @@ export const ParentFeesView: React.FC<ParentFeesViewProps> = ({
             })}
           </div>
         ) : (
-          <div className="p-12 text-center text-xs text-[#8D6E63]">
+          <div className="p-12 text-center text-xs text-stone-400">
             No fee terms are currently assigned to this student.
           </div>
         )}
@@ -315,20 +315,20 @@ export const ParentFeesView: React.FC<ParentFeesViewProps> = ({
       {/* Online Payment Modal */}
       {showPaymentModal && selectedTermForPayment && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white border border-[#D7CCC8] rounded-3xl w-full max-w-lg p-6 sm:p-8 space-y-5 shadow-2xl relative my-8">
-            <div className="flex items-center justify-between border-b border-[#EFEBE9] pb-3">
+          <div className="bg-white border border-amber-200/80 rounded-3xl w-full max-w-lg p-6 sm:p-8 space-y-5 shadow-2xl relative my-8">
+            <div className="flex items-center justify-between border-b border-amber-50 pb-3">
               <div className="flex items-center gap-2">
-                <div className="w-9 h-9 rounded-xl bg-[#4E342E]/10 text-[#4E342E] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-amber-600/10 text-amber-600 flex items-center justify-center">
                   <CreditCard className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-[#2D1E18]">Secure Online Tuition Payment</h3>
-                  <span className="text-xs text-[#8D6E63]">256-Bit SSL Encrypted Transaction</span>
+                  <h3 className="text-base font-bold text-stone-900">Secure Online Tuition Payment</h3>
+                  <span className="text-xs text-stone-400">256-Bit SSL Encrypted Transaction</span>
                 </div>
               </div>
               <button
                 onClick={() => setShowPaymentModal(false)}
-                className="text-[#8D6E63] hover:text-[#2D1E18] p-1"
+                className="text-stone-400 hover:text-stone-900 p-1"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -369,34 +369,34 @@ export const ParentFeesView: React.FC<ParentFeesViewProps> = ({
                   </div>
                 )}
 
-                <div className="p-4 rounded-2xl bg-[#F7F2EF] border border-[#D7CCC8] space-y-2 text-xs">
+                <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/80 space-y-2 text-xs">
                   <div className="flex justify-between">
-                    <span className="text-[#6D4C41]">Student:</span>
-                    <strong className="text-[#2D1E18]">{student.firstName} {student.lastName}</strong>
+                    <span className="text-stone-500">Student:</span>
+                    <strong className="text-stone-900">{student.firstName} {student.lastName}</strong>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#6D4C41]">Fee Description:</span>
-                    <strong className="text-[#2D1E18]">{selectedTermForPayment.feeStructure?.name} ({selectedTermForPayment.termLabel})</strong>
+                    <span className="text-stone-500">Fee Description:</span>
+                    <strong className="text-stone-900">{selectedTermForPayment.feeStructure?.name} ({selectedTermForPayment.termLabel})</strong>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#6D4C41]">Remaining Due Balance:</span>
+                    <span className="text-stone-500">Remaining Due Balance:</span>
                     <strong className="text-amber-800">{formatCurrency(selectedTermForPayment.remainingBalance)}</strong>
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-[#6D4C41] block mb-1">
+                  <label className="text-xs font-bold text-stone-500 block mb-1">
                     Payment Amount (INR):
                   </label>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-[#6D4C41]">₹</span>
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-stone-500">₹</span>
                     <input
                       type="number"
                       max={selectedTermForPayment.remainingBalance}
                       min={1}
                       value={paymentAmount}
                       onChange={(e) => setPaymentAmount(Number(e.target.value))}
-                      className="w-full pl-8 pr-4 py-2.5 rounded-xl border border-[#D7CCC8] text-sm font-bold text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#4E342E]"
+                      className="w-full pl-8 pr-4 py-2.5 rounded-xl border border-amber-200/80 text-sm font-bold text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-600"
                     />
                   </div>
                 </div>
@@ -413,14 +413,14 @@ export const ParentFeesView: React.FC<ParentFeesViewProps> = ({
                 <div className="pt-2 flex items-center justify-end gap-3">
                   <button
                     onClick={() => setShowPaymentModal(false)}
-                    className="px-4 py-2.5 rounded-xl border border-[#D7CCC8] text-xs font-semibold text-[#6D4C41] hover:text-[#2D1E18]"
+                    className="px-4 py-2.5 rounded-xl border border-amber-200/80 text-xs font-semibold text-stone-500 hover:text-stone-900"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={handleProcessOnlinePayment}
                     disabled={initiatingPayment || verifyingPayment || paymentAmount <= 0}
-                    className="px-5 py-2.5 rounded-xl bg-[#4E342E] hover:bg-[#3E2723] disabled:opacity-50 text-white text-xs font-bold inline-flex items-center gap-2 shadow-sm transition-all"
+                    className="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white text-xs font-bold inline-flex items-center gap-2 shadow-sm transition-all"
                   >
                     <Lock className="w-3.5 h-3.5" />
                     {initiatingPayment
@@ -439,59 +439,59 @@ export const ParentFeesView: React.FC<ParentFeesViewProps> = ({
       {/* Printable Receipt Modal */}
       {showReceiptModal && activeReceipt && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white border border-[#D7CCC8] rounded-3xl w-full max-w-xl p-6 sm:p-8 space-y-4 shadow-2xl relative my-8">
-            <div className="flex items-center justify-between border-b border-[#EFEBE9] pb-3">
-              <span className="text-xs font-bold text-[#6D4C41] uppercase tracking-wider flex items-center gap-1.5">
-                <Receipt className="w-4 h-4 text-[#6D4C41]" /> Official Fee Receipt
+          <div className="bg-white border border-amber-200/80 rounded-3xl w-full max-w-xl p-6 sm:p-8 space-y-4 shadow-2xl relative my-8">
+            <div className="flex items-center justify-between border-b border-amber-50 pb-3">
+              <span className="text-xs font-bold text-stone-500 uppercase tracking-wider flex items-center gap-1.5">
+                <Receipt className="w-4 h-4 text-stone-500" /> Official Fee Receipt
               </span>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => window.print()}
-                  className="px-3 py-1.5 rounded-xl bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm"
+                  className="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm"
                 >
                   <Printer className="w-4 h-4" /> Print / PDF
                 </button>
-                <button onClick={() => setShowReceiptModal(false)} className="text-[#8D6E63] hover:text-[#2D1E18] p-1">
+                <button onClick={() => setShowReceiptModal(false)} className="text-stone-400 hover:text-stone-900 p-1">
                   <X className="w-5 h-5" />
                 </button>
               </div>
             </div>
 
-            <div className="p-6 rounded-2xl bg-[#F7F2EF] border border-[#D7CCC8] text-[#2D1E18] space-y-4 text-xs">
-              <div className="flex justify-between border-b border-[#D7CCC8] pb-3">
+            <div className="p-6 rounded-2xl bg-amber-50/60 border border-amber-200/80 text-stone-900 space-y-4 text-xs">
+              <div className="flex justify-between border-b border-amber-200/80 pb-3">
                 <div>
-                  <h3 className="font-bold text-[#2D1E18] text-base">{activeReceipt.institute?.name}</h3>
-                  <p className="text-[#6D4C41] text-[11px]">{activeReceipt.institute?.phone} &bull; {activeReceipt.institute?.email}</p>
+                  <h3 className="font-bold text-stone-900 text-base">{activeReceipt.institute?.name}</h3>
+                  <p className="text-stone-500 text-[11px]">{activeReceipt.institute?.phone} &bull; {activeReceipt.institute?.email}</p>
                 </div>
                 <div className="text-right">
-                  <span className="font-mono font-bold text-[#4E342E] block">{activeReceipt.receiptNumber}</span>
-                  <span className="text-[#8D6E63] text-[11px] block">{new Date(activeReceipt.receiptDate).toLocaleDateString()}</span>
+                  <span className="font-mono font-bold text-amber-600 block">{activeReceipt.receiptNumber}</span>
+                  <span className="text-stone-400 text-[11px] block">{new Date(activeReceipt.receiptDate).toLocaleDateString()}</span>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 bg-white p-3 rounded-xl border border-[#D7CCC8]">
+              <div className="grid grid-cols-2 gap-2 bg-white p-3 rounded-xl border border-amber-200/80">
                 <div>
-                  <span className="text-[#8D6E63] text-[10px] uppercase block font-semibold">Student</span>
-                  <span className="font-bold text-[#2D1E18]">{activeReceipt.student?.fullName}</span>
+                  <span className="text-stone-400 text-[10px] uppercase block font-semibold">Student</span>
+                  <span className="font-bold text-stone-900">{activeReceipt.student?.fullName}</span>
                 </div>
                 <div>
-                  <span className="text-[#8D6E63] text-[10px] uppercase block font-semibold">Admission No</span>
-                  <span className="font-mono text-[#2D1E18]">{activeReceipt.student?.admissionNumber}</span>
+                  <span className="text-stone-400 text-[10px] uppercase block font-semibold">Admission No</span>
+                  <span className="font-mono text-stone-900">{activeReceipt.student?.admissionNumber}</span>
                 </div>
               </div>
 
               <div className="space-y-1.5">
                 <div className="flex justify-between">
-                  <span className="text-[#6D4C41]">Fee Description:</span>
-                  <span className="font-semibold text-[#2D1E18]">{activeReceipt.feeDetails?.feeName} ({activeReceipt.feeDetails?.termLabel})</span>
+                  <span className="text-stone-500">Fee Description:</span>
+                  <span className="font-semibold text-stone-900">{activeReceipt.feeDetails?.feeName} ({activeReceipt.feeDetails?.termLabel})</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#6D4C41]">Payment Method:</span>
-                  <span className="font-semibold text-[#2D1E18]">{activeReceipt.feeDetails?.method || 'ONLINE'}</span>
+                  <span className="text-stone-500">Payment Method:</span>
+                  <span className="font-semibold text-stone-900">{activeReceipt.feeDetails?.method || 'ONLINE'}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#6D4C41]">Total Payable:</span>
-                  <span className="text-[#2D1E18]">{formatCurrency(activeReceipt.feeDetails?.totalPayable)}</span>
+                  <span className="text-stone-500">Total Payable:</span>
+                  <span className="text-stone-900">{formatCurrency(activeReceipt.feeDetails?.totalPayable)}</span>
                 </div>
                 <div className="flex justify-between font-bold text-emerald-800 text-sm">
                   <span>Amount Paid:</span>
@@ -503,7 +503,7 @@ export const ParentFeesView: React.FC<ParentFeesViewProps> = ({
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-[#D7CCC8] text-[10px] text-[#8D6E63] text-center">
+              <div className="pt-2 border-t border-amber-200/80 text-[10px] text-stone-400 text-center">
                 {activeReceipt.disclaimer}
               </div>
             </div>

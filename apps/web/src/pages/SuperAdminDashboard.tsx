@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { apiFetch } from '../services/api';
 import { Institute, User } from '../types';
 import { lookupByPostalCode, lookupByCity } from '../utils/locationHelper';
+import { SuperAdminGovernanceTabs, SuperAdminSectionTab } from '../components/SuperAdminGovernanceTabs';
 import {
   Building2,
   Plus,
@@ -41,7 +42,14 @@ interface InstituteDetailData {
   adminAccount: AcademicAdminAccount | null;
 }
 
-export const SuperAdminDashboard: React.FC = () => {
+export const SuperAdminDashboard: React.FC<{ initialSection?: SuperAdminSectionTab }> = ({
+  initialSection = 'institutes',
+}) => {
+  const [sectionTab, setSectionTab] = useState<SuperAdminSectionTab>(initialSection);
+
+  useEffect(() => {
+    setSectionTab(initialSection);
+  }, [initialSection]);
   const [metrics, setMetrics] = useState<any>(null);
   const [institutes, setInstitutes] = useState<Institute[]>([]);
   const [loading, setLoading] = useState(true);
@@ -505,7 +513,7 @@ export const SuperAdminDashboard: React.FC = () => {
             <div className="text-xs font-semibold leading-relaxed flex-1">{notification.message}</div>
             <button
               onClick={() => setNotification(null)}
-              className="text-[#6D4C41] hover:text-[#2D1E18] p-0.5 rounded-lg"
+              className="text-slate-500 hover:text-slate-900 p-0.5 rounded-lg"
             >
               <X className="w-4 h-4" />
             </button>
@@ -513,40 +521,50 @@ export const SuperAdminDashboard: React.FC = () => {
         </div>
       )}
 
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-[#2D1E18] tracking-tight">Platform Administration</h1>
-          <p className="text-sm text-[#6D4C41] mt-1">
-            Global multi-tenant institute management, security compliance & onboarding
-          </p>
+      {/* Executive Hero Banner */}
+      <div className="rounded-3xl bg-gradient-to-r from-slate-950 via-indigo-950 to-slate-900 text-white p-6 sm:p-8 shadow-lg relative overflow-hidden">
+        <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none" />
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[11px] font-bold text-indigo-200 mb-2.5">
+              <ShieldCheck className="w-3.5 h-3.5" /> Executive Platform Control
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-black tracking-tight">Platform Administration</h1>
+            <p className="text-xs sm:text-sm text-slate-300 mt-1">
+              Global multi-tenant institute management, security compliance &amp; onboarding
+            </p>
+          </div>
+          <button
+            onClick={() => setShowCreateModal(true)}
+            className="inline-flex items-center gap-2 bg-gradient-to-r from-indigo-500 to-violet-500 hover:from-indigo-600 hover:to-violet-600 text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-xl shadow-lg shadow-indigo-950/50 transition-all self-start active:scale-95 cursor-pointer shrink-0"
+          >
+            <Plus className="w-4 h-4" /> Add New Institute
+          </button>
         </div>
-        <button
-          onClick={() => setShowCreateModal(true)}
-          className="inline-flex items-center gap-2 bg-[#4E342E] hover:bg-[#3E2723] text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-md shadow-[#3E2723]/25 transition-all self-start active:scale-95"
-        >
-          <Plus className="w-4 h-4" /> Add New Institute
-        </button>
       </div>
 
+      <SuperAdminGovernanceTabs activeSection={sectionTab} onNotify={showNotification} />
+
+      {sectionTab === 'institutes' && (
+        <>
       {/* Metrics Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-5 rounded-2xl bg-white border border-[#D7CCC8] shadow-sm hover:border-[#BCAAA4] transition">
+        <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm hover:border-slate-300 transition">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#6D4C41]">Total Institutes</span>
-            <div className="w-8 h-8 rounded-lg bg-[#F7F2EF] border border-[#D7CCC8] flex items-center justify-center text-[#4E342E]">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Total Institutes</span>
+            <div className="w-8 h-8 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center text-indigo-600">
               <Building2 className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-3xl font-black text-[#2D1E18] mt-3">
+          <div className="text-3xl font-black text-slate-900 mt-3">
             {metrics ? metrics.totalInstitutes : '...'}
           </div>
-          <div className="text-xs text-[#6D4C41] mt-1">Registered tenant accounts</div>
+          <div className="text-xs text-slate-500 mt-1">Registered tenant accounts</div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-white border border-[#D7CCC8] shadow-sm hover:border-[#BCAAA4] transition">
+        <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm hover:border-slate-300 transition">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#6D4C41]">Active Institutes</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Active Institutes</span>
             <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-800">
               <CheckCircle className="w-4 h-4" />
             </div>
@@ -554,12 +572,12 @@ export const SuperAdminDashboard: React.FC = () => {
           <div className="text-3xl font-black text-emerald-800 mt-3">
             {metrics ? metrics.activeInstitutes : '...'}
           </div>
-          <div className="text-xs text-[#6D4C41] mt-1">Operational and compliant</div>
+          <div className="text-xs text-slate-500 mt-1">Operational and compliant</div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-white border border-[#D7CCC8] shadow-sm hover:border-[#BCAAA4] transition">
+        <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm hover:border-slate-300 transition">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#6D4C41]">Suspended</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Suspended</span>
             <div className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-800">
               <AlertTriangle className="w-4 h-4" />
             </div>
@@ -567,12 +585,12 @@ export const SuperAdminDashboard: React.FC = () => {
           <div className="text-3xl font-black text-amber-800 mt-3">
             {metrics ? metrics.suspendedInstitutes : '...'}
           </div>
-          <div className="text-xs text-[#6D4C41] mt-1">Temporarily locked</div>
+          <div className="text-xs text-slate-500 mt-1">Temporarily locked</div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-white border border-[#D7CCC8] shadow-sm hover:border-[#BCAAA4] transition">
+        <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm hover:border-slate-300 transition">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#6D4C41]">Total Students</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Total Students</span>
             <div className="w-8 h-8 rounded-lg bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-800">
               <GraduationCap className="w-4 h-4" />
             </div>
@@ -580,30 +598,30 @@ export const SuperAdminDashboard: React.FC = () => {
           <div className="text-3xl font-black text-sky-800 mt-3">
             {metrics ? metrics.totalStudents : '...'}
           </div>
-          <div className="text-xs text-[#6D4C41] mt-1">Across all institutes</div>
+          <div className="text-xs text-slate-500 mt-1">Across all institutes</div>
         </div>
       </div>
 
       {/* Institutes Directory Table */}
-      <div className="bg-white border border-[#D7CCC8] rounded-2xl p-6 shadow-sm">
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
           <div className="w-full sm:w-80 relative">
-            <Search className="w-4 h-4 text-[#8D6E63] absolute left-3.5 top-3" />
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by code, name, city..."
-              className="w-full bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl pl-10 pr-4 py-2 text-xs text-[#2D1E18] placeholder-[#A1887F] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-400"
             />
           </div>
 
           <div className="flex items-center gap-2 w-full sm:w-auto">
-            <span className="text-xs text-[#6D4C41] font-semibold">Status:</span>
+            <span className="text-xs text-slate-500 font-semibold">Status:</span>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+              className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
             >
               <option value="">All Statuses</option>
               <option value="ACTIVE">Active</option>
@@ -616,7 +634,7 @@ export const SuperAdminDashboard: React.FC = () => {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#D7CCC8] text-[#6D4C41] bg-[#F7F2EF] uppercase tracking-wider">
+              <tr className="border-b border-slate-200 text-slate-500 bg-slate-50 uppercase tracking-wider">
                 <th className="py-3 px-4 font-bold">Institute</th>
                 <th className="py-3 px-4 font-bold">Code</th>
                 <th className="py-3 px-4 font-bold">Location</th>
@@ -625,31 +643,31 @@ export const SuperAdminDashboard: React.FC = () => {
                 <th className="py-3 px-4 font-bold text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EFEBE9]">
+            <tbody className="divide-y divide-slate-100">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-[#6D4C41]">Loading institutes...</td>
+                  <td colSpan={6} className="py-8 text-center text-slate-500">Loading institutes...</td>
                 </tr>
               ) : institutes.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-[#6D4C41]">No institutes found.</td>
+                  <td colSpan={6} className="py-8 text-center text-slate-500">No institutes found.</td>
                 </tr>
               ) : (
                 institutes.map((inst) => (
-                  <tr key={inst.id} className="hover:bg-[#FDFBF7] transition-colors">
+                  <tr key={inst.id} className="hover:bg-slate-50 transition-colors">
                     <td className="py-3.5 px-4">
-                      <div className="font-bold text-[#2D1E18] text-sm">{inst.name}</div>
-                      {inst.email && <div className="text-[11px] text-[#6D4C41]">{inst.email}</div>}
+                      <div className="font-bold text-slate-900 text-sm">{inst.name}</div>
+                      {inst.email && <div className="text-[11px] text-slate-500">{inst.email}</div>}
                     </td>
-                    <td className="py-3.5 px-4 font-mono font-semibold text-[#4E342E]">
-                      <span className="bg-[#F7F2EF] border border-[#D7CCC8] px-2 py-0.5 rounded text-xs">
+                    <td className="py-3.5 px-4 font-mono font-semibold text-indigo-600">
+                      <span className="bg-slate-50 border border-slate-200 px-2 py-0.5 rounded text-xs">
                         {inst.code}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 text-[#5D4037]">
+                    <td className="py-3.5 px-4 text-slate-700">
                       {inst.city ? `${inst.city}${inst.state ? `, ${inst.state}` : ''}` : '—'}
                     </td>
-                    <td className="py-3.5 px-4 text-[#5D4037]">
+                    <td className="py-3.5 px-4 text-slate-700">
                       <div className="flex items-center gap-3 text-[11px]">
                         <span><strong>{inst._count?.students || 0}</strong> Students</span>
                         <span>&bull;</span>
@@ -674,7 +692,7 @@ export const SuperAdminDashboard: React.FC = () => {
                         {/* View Details Action */}
                         <button
                           onClick={() => handleOpenDetails(inst.id)}
-                          className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#D7CCC8] text-[#4E342E] hover:bg-[#F7F2EF] transition"
+                          className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-200 text-indigo-600 hover:bg-slate-50 transition"
                         >
                           <Eye className="w-3.5 h-3.5" /> View Details
                         </button>
@@ -699,26 +717,28 @@ export const SuperAdminDashboard: React.FC = () => {
           </table>
         </div>
       </div>
+        </>
+      )}
 
       {/* ====================================================
           1. CREATE INSTITUTE MODAL (COMPLETE ONBOARDING FORM)
          ==================================================== */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white border border-[#D7CCC8] rounded-3xl w-full max-w-2xl p-6 sm:p-8 max-h-[90vh] overflow-y-auto shadow-2xl text-[#2D1E18]">
-            <div className="flex items-center justify-between pb-4 border-b border-[#EFEBE9]">
+          <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-2xl p-6 sm:p-8 max-h-[90vh] overflow-y-auto shadow-2xl text-slate-900">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-2xl bg-[#F7F2EF] border border-[#D7CCC8] flex items-center justify-center text-[#4E342E]">
+                <div className="w-10 h-10 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center text-indigo-600">
                   <Building2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-bold text-[#2D1E18]">Onboard New Institute</h2>
-                  <p className="text-xs text-[#6D4C41]">Set up tenant details and initial Academic Admin account</p>
+                  <h2 className="text-lg font-bold text-slate-900">Onboard New Institute</h2>
+                  <p className="text-xs text-slate-500">Set up tenant details and initial Academic Admin account</p>
                 </div>
               </div>
               <button
                 onClick={() => setShowCreateModal(false)}
-                className="text-[#8D6E63] hover:text-[#2D1E18] p-1.5 rounded-xl hover:bg-[#F7F2EF] transition"
+                className="text-slate-400 hover:text-slate-900 p-1.5 rounded-xl hover:bg-slate-50 transition"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -735,15 +755,15 @@ export const SuperAdminDashboard: React.FC = () => {
               {/* SECTION: INSTITUTE DETAILS */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <div className="text-xs font-bold uppercase tracking-wider text-[#4E342E] flex items-center gap-1.5">
-                    <Building2 className="w-4 h-4 text-[#8D6E63]" /> Institute Details
+                  <div className="text-xs font-bold uppercase tracking-wider text-indigo-600 flex items-center gap-1.5">
+                    <Building2 className="w-4 h-4 text-slate-400" /> Institute Details
                   </div>
-                  <span className="text-[11px] text-[#8D6E63] font-medium">* Required fields</span>
+                  <span className="text-[11px] text-slate-400 font-medium">* Required fields</span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-[#4E342E] mb-1">
+                    <label className="block text-xs font-semibold text-indigo-600 mb-1">
                       Institute Name <span className="text-rose-500">*</span>
                     </label>
                     <input
@@ -752,99 +772,99 @@ export const SuperAdminDashboard: React.FC = () => {
                       value={newInst.name}
                       onChange={(e) => setNewInst({ ...newInst, name: e.target.value })}
                       placeholder="e.g. Cambridge Academy of Sciences"
-                      className="w-full bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#4E342E] mb-1">Legal Name (Optional)</label>
+                    <label className="block text-xs font-semibold text-indigo-600 mb-1">Legal Name (Optional)</label>
                     <input
                       type="text"
                       value={newInst.legalName}
                       onChange={(e) => setNewInst({ ...newInst, legalName: e.target.value })}
                       placeholder="Registered entity name"
-                      className="w-full bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
 
                   {/* Auto-generated code badge */}
                   <div>
-                    <label className="block text-xs font-semibold text-[#4E342E] mb-1">Institute Code</label>
-                    <div className="bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3.5 py-2 text-xs text-[#6D4C41] flex items-center justify-between">
-                      <span className="font-mono font-medium text-[#4E342E]">Auto-assigned by system</span>
-                      <span className="text-[10px] bg-white border border-[#D7CCC8] px-2 py-0.5 rounded-full text-[#4E342E] font-semibold">
+                    <label className="block text-xs font-semibold text-indigo-600 mb-1">Institute Code</label>
+                    <div className="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-500 flex items-center justify-between">
+                      <span className="font-mono font-medium text-indigo-600">Auto-assigned by system</span>
+                      <span className="text-[10px] bg-white border border-slate-200 px-2 py-0.5 rounded-full text-indigo-600 font-semibold">
                         e.g. INS-XXXXXX
                       </span>
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#4E342E] mb-1">Institute Email</label>
+                    <label className="block text-xs font-semibold text-indigo-600 mb-1">Institute Email</label>
                     <input
                       type="email"
                       value={newInst.email}
                       onChange={(e) => setNewInst({ ...newInst, email: e.target.value })}
                       placeholder="contact@institute.edu"
-                      className="w-full bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#4E342E] mb-1">Institute Phone</label>
+                    <label className="block text-xs font-semibold text-indigo-600 mb-1">Institute Phone</label>
                     <input
                       type="tel"
                       value={newInst.phone}
                       onChange={(e) => setNewInst({ ...newInst, phone: e.target.value })}
                       placeholder="+91 98765 43210"
-                      className="w-full bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-[#4E342E] mb-1">Address</label>
+                    <label className="block text-xs font-semibold text-indigo-600 mb-1">Address</label>
                     <input
                       type="text"
                       value={newInst.address}
                       onChange={(e) => setNewInst({ ...newInst, address: e.target.value })}
                       placeholder="Street address, Campus or Landmark"
-                      className="w-full bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
 
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="block text-xs font-semibold text-[#4E342E]">City</label>
-                      <span className="text-[10px] text-[#8D6E63]">Auto-detects State</span>
+                      <label className="block text-xs font-semibold text-indigo-600">City</label>
+                      <span className="text-[10px] text-slate-400">Auto-detects State</span>
                     </div>
                     <input
                       type="text"
                       value={newInst.city}
                       onChange={(e) => handleCityChange(e.target.value)}
                       placeholder="e.g. Bangalore"
-                      className="w-full bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#4E342E] mb-1">State</label>
+                    <label className="block text-xs font-semibold text-indigo-600 mb-1">State</label>
                     <input
                       type="text"
                       value={newInst.state}
                       onChange={(e) => setNewInst({ ...newInst, state: e.target.value })}
                       placeholder="e.g. Karnataka"
-                      className="w-full bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
 
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="block text-xs font-semibold text-[#4E342E]">PIN / Postal Code</label>
+                      <label className="block text-xs font-semibold text-indigo-600">PIN / Postal Code</label>
                       {isLocating ? (
-                        <span className="text-[10px] text-[#4E342E] font-medium animate-pulse flex items-center gap-1">
+                        <span className="text-[10px] text-indigo-600 font-medium animate-pulse flex items-center gap-1">
                           <RefreshCw className="w-2.5 h-2.5 animate-spin" /> Fetching...
                         </span>
                       ) : (
-                        <span className="text-[10px] text-[#8D6E63]">Auto-fills City & State</span>
+                        <span className="text-[10px] text-slate-400">Auto-fills City & State</span>
                       )}
                     </div>
                     <input
@@ -853,24 +873,24 @@ export const SuperAdminDashboard: React.FC = () => {
                       value={newInst.postalCode}
                       onChange={(e) => handlePostalCodeChange(e.target.value)}
                       placeholder="e.g. 560001"
-                      className="w-full bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
                 </div>
               </div>
 
               {/* SECTION: INITIAL ACADEMIC ADMIN */}
-              <div className="pt-4 border-t border-[#EFEBE9] space-y-3">
+              <div className="pt-4 border-t border-slate-100 space-y-3">
                 <div className="flex items-center justify-between">
-                  <div className="text-xs font-bold uppercase tracking-wider text-[#4E342E] flex items-center gap-1.5">
-                    <ShieldCheck className="w-4 h-4 text-[#8D6E63]" /> Initial Academic Admin Account
+                  <div className="text-xs font-bold uppercase tracking-wider text-indigo-600 flex items-center gap-1.5">
+                    <ShieldCheck className="w-4 h-4 text-slate-400" /> Initial Academic Admin Account
                   </div>
-                  <span className="text-[11px] text-[#6D4C41]">Must change password on first login</span>
+                  <span className="text-[11px] text-slate-500">Must change password on first login</span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
-                    <label className="block text-xs font-semibold text-[#4E342E] mb-1">
+                    <label className="block text-xs font-semibold text-indigo-600 mb-1">
                       Admin Full Name <span className="text-rose-500">*</span>
                     </label>
                     <input
@@ -879,12 +899,12 @@ export const SuperAdminDashboard: React.FC = () => {
                       value={newInst.adminFullName}
                       onChange={(e) => setNewInst({ ...newInst, adminFullName: e.target.value })}
                       placeholder="e.g. Dr. Ramesh Kumar"
-                      className="w-full bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#4E342E] mb-1">
+                    <label className="block text-xs font-semibold text-indigo-600 mb-1">
                       Admin Login Email / Username <span className="text-rose-500">*</span>
                     </label>
                     <input
@@ -893,25 +913,25 @@ export const SuperAdminDashboard: React.FC = () => {
                       value={newInst.adminEmail}
                       onChange={(e) => setNewInst({ ...newInst, adminEmail: e.target.value })}
                       placeholder="admin@institute.edu"
-                      className="w-full bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-[#4E342E] mb-1">Admin Phone Number</label>
+                    <label className="block text-xs font-semibold text-indigo-600 mb-1">Admin Phone Number</label>
                     <input
                       type="tel"
                       value={newInst.adminPhone}
                       onChange={(e) => setNewInst({ ...newInst, adminPhone: e.target.value })}
                       placeholder="+91 91234 56789"
-                      className="w-full bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
 
                   {/* Initial Password with Toggle and Generator */}
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="text-xs font-semibold text-[#4E342E]">
+                      <label className="text-xs font-semibold text-indigo-600">
                         Initial Password <span className="text-rose-500">*</span>
                       </label>
                       <button
@@ -920,9 +940,9 @@ export const SuperAdminDashboard: React.FC = () => {
                           const pwd = generateStrongPassword();
                           setNewInst({ ...newInst, adminInitialPassword: pwd, confirmPassword: pwd });
                         }}
-                        className="text-[11px] font-semibold text-[#4E342E] hover:text-[#2D1E18] flex items-center gap-1 underline underline-offset-2"
+                        className="text-[11px] font-semibold text-indigo-600 hover:text-slate-900 flex items-center gap-1 underline underline-offset-2"
                       >
-                        <Sparkles className="w-3 h-3 text-[#8D6E63]" /> Generate Secure
+                        <Sparkles className="w-3 h-3 text-slate-400" /> Generate Secure
                       </button>
                     </div>
                     <div className="relative">
@@ -933,12 +953,12 @@ export const SuperAdminDashboard: React.FC = () => {
                         value={newInst.adminInitialPassword}
                         onChange={(e) => setNewInst({ ...newInst, adminInitialPassword: e.target.value })}
                         placeholder="Min 8 characters"
-                        className="w-full bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl pl-3.5 pr-10 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-3.5 pr-10 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                       />
                       <button
                         type="button"
                         onClick={() => setShowInitialPassword(!showInitialPassword)}
-                        className="absolute right-3 top-2.5 text-[#8D6E63] hover:text-[#4E342E]"
+                        className="absolute right-3 top-2.5 text-slate-400 hover:text-indigo-600"
                       >
                         {showInitialPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -947,7 +967,7 @@ export const SuperAdminDashboard: React.FC = () => {
 
                   {/* Confirm Password */}
                   <div>
-                    <label className="block text-xs font-semibold text-[#4E342E] mb-1">
+                    <label className="block text-xs font-semibold text-indigo-600 mb-1">
                       Confirm Password <span className="text-rose-500">*</span>
                     </label>
                     <div className="relative">
@@ -957,16 +977,16 @@ export const SuperAdminDashboard: React.FC = () => {
                         value={newInst.confirmPassword}
                         onChange={(e) => setNewInst({ ...newInst, confirmPassword: e.target.value })}
                         placeholder="Re-enter password"
-                        className={`w-full bg-[#FDFBF7] border rounded-xl pl-3.5 pr-10 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63] ${
+                        className={`w-full bg-slate-50 border rounded-xl pl-3.5 pr-10 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400 ${
                           newInst.confirmPassword && newInst.adminInitialPassword !== newInst.confirmPassword
                             ? 'border-rose-400 focus:ring-rose-400'
-                            : 'border-[#D7CCC8]'
+                            : 'border-slate-200'
                         }`}
                       />
                       <button
                         type="button"
                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                        className="absolute right-3 top-2.5 text-[#8D6E63] hover:text-[#4E342E]"
+                        className="absolute right-3 top-2.5 text-slate-400 hover:text-indigo-600"
                       >
                         {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -978,18 +998,18 @@ export const SuperAdminDashboard: React.FC = () => {
                 </div>
               </div>
 
-              <div className="pt-4 flex items-center justify-end gap-3 border-t border-[#EFEBE9]">
+              <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="px-4 py-2.5 text-xs font-semibold text-[#6D4C41] hover:text-[#2D1E18] transition rounded-xl"
+                  className="px-4 py-2.5 text-xs font-semibold text-slate-500 hover:text-slate-900 transition rounded-xl"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={createLoading}
-                  className="bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold px-5 py-2.5 rounded-xl shadow-md shadow-[#3E2723]/30 transition disabled:opacity-50 flex items-center gap-2"
+                  className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-5 py-2.5 rounded-xl shadow-md shadow-indigo-700/30 transition disabled:opacity-50 flex items-center gap-2"
                 >
                   {createLoading ? (
                     <>
@@ -1010,20 +1030,20 @@ export const SuperAdminDashboard: React.FC = () => {
          ==================================================== */}
       {createdInstitute && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white border border-[#D7CCC8] rounded-3xl w-full max-w-md p-6 shadow-2xl text-[#2D1E18]">
-            <div className="flex items-center justify-between pb-4 border-b border-[#EFEBE9]">
+          <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-md p-6 shadow-2xl text-slate-900">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-800">
                   <CheckCircle className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-[#2D1E18]">Institute Onboarded</h3>
-                  <p className="text-xs text-[#6D4C41]">Unique code assigned and persisted</p>
+                  <h3 className="text-base font-bold text-slate-900">Institute Onboarded</h3>
+                  <p className="text-xs text-slate-500">Unique code assigned and persisted</p>
                 </div>
               </div>
               <button
                 onClick={() => setCreatedInstitute(null)}
-                className="text-[#8D6E63] hover:text-[#2D1E18] p-1 rounded-lg transition-colors"
+                className="text-slate-400 hover:text-slate-900 p-1 rounded-lg transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1031,16 +1051,16 @@ export const SuperAdminDashboard: React.FC = () => {
 
             <div className="mt-5 space-y-4 text-xs">
               <div>
-                <span className="text-[#6D4C41] block mb-1">Institute Name</span>
-                <div className="font-bold text-[#2D1E18] text-sm">{createdInstitute.name}</div>
+                <span className="text-slate-500 block mb-1">Institute Name</span>
+                <div className="font-bold text-slate-900 text-sm">{createdInstitute.name}</div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#F7F2EF] border border-[#D7CCC8]">
-                <span className="text-[11px] uppercase tracking-wider text-[#4E342E] font-bold block mb-1.5">
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <span className="text-[11px] uppercase tracking-wider text-indigo-600 font-bold block mb-1.5">
                   Generated Institute Code
                 </span>
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xl font-black text-[#2D1E18] tracking-wider">
+                  <span className="font-mono text-xl font-black text-slate-900 tracking-wider">
                     {createdInstitute.code}
                   </span>
                   <button
@@ -1050,7 +1070,7 @@ export const SuperAdminDashboard: React.FC = () => {
                       setCopiedCode(true);
                       setTimeout(() => setCopiedCode(false), 2500);
                     }}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#4E342E] hover:bg-[#3E2723] text-white font-medium text-xs transition-colors shadow-sm"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs transition-colors shadow-sm"
                   >
                     {copiedCode ? (
                       <>
@@ -1067,9 +1087,9 @@ export const SuperAdminDashboard: React.FC = () => {
 
               {createdInstitute.adminEmail && (
                 <div>
-                  <span className="text-[#6D4C41] block mb-0.5">Assigned Academic Admin</span>
-                  <div className="text-[#2D1E18] font-mono text-xs font-semibold">{createdInstitute.adminEmail}</div>
-                  <span className="text-[11px] text-[#8D6E63]">
+                  <span className="text-slate-500 block mb-0.5">Assigned Academic Admin</span>
+                  <div className="text-slate-900 font-mono text-xs font-semibold">{createdInstitute.adminEmail}</div>
+                  <span className="text-[11px] text-slate-400">
                     The admin account must change password upon initial login.
                   </span>
                 </div>
@@ -1080,7 +1100,7 @@ export const SuperAdminDashboard: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setCreatedInstitute(null)}
-                className="w-full bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold py-2.5 rounded-xl transition shadow-sm"
+                className="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2.5 rounded-xl transition shadow-sm"
               >
                 Done
               </button>
@@ -1094,16 +1114,16 @@ export const SuperAdminDashboard: React.FC = () => {
          ==================================================== */}
       {selectedInstituteId && (
         <div className="fixed inset-0 z-50 flex items-center justify-end bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white border-l border-[#D7CCC8] w-full max-w-2xl h-full shadow-2xl flex flex-col text-[#2D1E18] overflow-hidden">
+          <div className="bg-white border-l border-slate-200 w-full max-w-2xl h-full shadow-2xl flex flex-col text-slate-900 overflow-hidden">
             {/* Drawer Header */}
-            <div className="p-6 border-b border-[#EFEBE9] bg-[#FDFBF7] flex items-center justify-between">
+            <div className="p-6 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-[#F7F2EF] border border-[#D7CCC8] flex items-center justify-center text-[#4E342E]">
+                <div className="w-11 h-11 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center text-indigo-600">
                   <Building2 className="w-6 h-6" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h2 className="text-lg font-bold text-[#2D1E18]">
+                    <h2 className="text-lg font-bold text-slate-900">
                       {detailData?.institute.name || 'Institute Details'}
                     </h2>
                     {detailData?.institute.status && (
@@ -1118,14 +1138,14 @@ export const SuperAdminDashboard: React.FC = () => {
                       </span>
                     )}
                   </div>
-                  <div className="flex items-center gap-2 text-xs text-[#6D4C41] mt-0.5">
-                    <span>Code: <strong className="font-mono text-[#4E342E]">{detailData?.institute.code || '...'}</strong></span>
+                  <div className="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
+                    <span>Code: <strong className="font-mono text-indigo-600">{detailData?.institute.code || '...'}</strong></span>
                   </div>
                 </div>
               </div>
               <button
                 onClick={handleCloseDetails}
-                className="text-[#8D6E63] hover:text-[#2D1E18] p-1.5 rounded-xl hover:bg-[#F7F2EF] transition"
+                className="text-slate-400 hover:text-slate-900 p-1.5 rounded-xl hover:bg-slate-50 transition"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1134,8 +1154,8 @@ export const SuperAdminDashboard: React.FC = () => {
             {/* Drawer Content */}
             <div className="flex-1 overflow-y-auto p-6 space-y-6">
               {detailLoading ? (
-                <div className="flex flex-col items-center justify-center py-16 text-[#6D4C41]">
-                  <RefreshCw className="w-8 h-8 animate-spin text-[#4E342E] mb-3" />
+                <div className="flex flex-col items-center justify-center py-16 text-slate-500">
+                  <RefreshCw className="w-8 h-8 animate-spin text-indigo-600 mb-3" />
                   <span className="text-xs font-semibold">Loading institute details...</span>
                 </div>
               ) : detailError ? (
@@ -1147,45 +1167,45 @@ export const SuperAdminDashboard: React.FC = () => {
                 <>
                   {/* Institutional Metrics Overview */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div className="p-3.5 rounded-xl bg-[#F7F2EF] border border-[#D7CCC8]">
-                      <div className="text-[11px] text-[#6D4C41] font-medium flex items-center gap-1">
+                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                      <div className="text-[11px] text-slate-500 font-medium flex items-center gap-1">
                         <GraduationCap className="w-3.5 h-3.5" /> Students
                       </div>
-                      <div className="text-xl font-bold text-[#2D1E18] mt-1">
+                      <div className="text-xl font-bold text-slate-900 mt-1">
                         {detailData.institute._count?.students ?? 0}
                       </div>
                     </div>
-                    <div className="p-3.5 rounded-xl bg-[#F7F2EF] border border-[#D7CCC8]">
-                      <div className="text-[11px] text-[#6D4C41] font-medium flex items-center gap-1">
+                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                      <div className="text-[11px] text-slate-500 font-medium flex items-center gap-1">
                         <UserCheck className="w-3.5 h-3.5" /> Staff
                       </div>
-                      <div className="text-xl font-bold text-[#2D1E18] mt-1">
+                      <div className="text-xl font-bold text-slate-900 mt-1">
                         {detailData.institute._count?.staffProfiles ?? 0}
                       </div>
                     </div>
-                    <div className="p-3.5 rounded-xl bg-[#F7F2EF] border border-[#D7CCC8]">
-                      <div className="text-[11px] text-[#6D4C41] font-medium flex items-center gap-1">
+                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                      <div className="text-[11px] text-slate-500 font-medium flex items-center gap-1">
                         <Layers className="w-3.5 h-3.5" /> Batches
                       </div>
-                      <div className="text-xl font-bold text-[#2D1E18] mt-1">
+                      <div className="text-xl font-bold text-slate-900 mt-1">
                         {detailData.institute._count?.batches ?? 0}
                       </div>
                     </div>
-                    <div className="p-3.5 rounded-xl bg-[#F7F2EF] border border-[#D7CCC8]">
-                      <div className="text-[11px] text-[#6D4C41] font-medium flex items-center gap-1">
+                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                      <div className="text-[11px] text-slate-500 font-medium flex items-center gap-1">
                         <BookOpen className="w-3.5 h-3.5" /> Subjects
                       </div>
-                      <div className="text-xl font-bold text-[#2D1E18] mt-1">
+                      <div className="text-xl font-bold text-slate-900 mt-1">
                         {detailData.institute._count?.subjects ?? 0}
                       </div>
                     </div>
                   </div>
 
                   {/* SECTION 1: INSTITUTE INFORMATION */}
-                  <div className="p-5 rounded-2xl bg-white border border-[#D7CCC8] shadow-sm space-y-4">
-                    <div className="text-xs font-bold uppercase tracking-wider text-[#4E342E] flex items-center justify-between pb-3 border-b border-[#EFEBE9]">
+                  <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
+                    <div className="text-xs font-bold uppercase tracking-wider text-indigo-600 flex items-center justify-between pb-3 border-b border-slate-100">
                       <span className="flex items-center gap-1.5">
-                        <Building2 className="w-4 h-4 text-[#8D6E63]" /> Institute Information
+                        <Building2 className="w-4 h-4 text-slate-400" /> Institute Information
                       </span>
                       <button
                         onClick={() => {
@@ -1203,44 +1223,44 @@ export const SuperAdminDashboard: React.FC = () => {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                       <div>
-                        <span className="text-[#6D4C41] block mb-0.5">Institute Name</span>
-                        <div className="font-semibold text-[#2D1E18]">{detailData.institute.name}</div>
+                        <span className="text-slate-500 block mb-0.5">Institute Name</span>
+                        <div className="font-semibold text-slate-900">{detailData.institute.name}</div>
                       </div>
 
                       <div>
-                        <span className="text-[#6D4C41] block mb-0.5">Institute Code</span>
-                        <div className="font-mono font-bold text-[#4E342E] bg-[#F7F2EF] px-2 py-0.5 rounded border border-[#D7CCC8] inline-block">
+                        <span className="text-slate-500 block mb-0.5">Institute Code</span>
+                        <div className="font-mono font-bold text-indigo-600 bg-slate-50 px-2 py-0.5 rounded border border-slate-200 inline-block">
                           {detailData.institute.code}
                         </div>
                       </div>
 
                       {detailData.institute.legalName && (
                         <div>
-                          <span className="text-[#6D4C41] block mb-0.5">Legal Entity Name</span>
-                          <div className="text-[#2D1E18]">{detailData.institute.legalName}</div>
+                          <span className="text-slate-500 block mb-0.5">Legal Entity Name</span>
+                          <div className="text-slate-900">{detailData.institute.legalName}</div>
                         </div>
                       )}
 
                       <div>
-                        <span className="text-[#6D4C41] block mb-0.5">Email</span>
-                        <div className="text-[#2D1E18] flex items-center gap-1.5">
-                          <Mail className="w-3.5 h-3.5 text-[#8D6E63]" />
+                        <span className="text-slate-500 block mb-0.5">Email</span>
+                        <div className="text-slate-900 flex items-center gap-1.5">
+                          <Mail className="w-3.5 h-3.5 text-slate-400" />
                           {detailData.institute.email || '—'}
                         </div>
                       </div>
 
                       <div>
-                        <span className="text-[#6D4C41] block mb-0.5">Phone</span>
-                        <div className="text-[#2D1E18] flex items-center gap-1.5">
-                          <Phone className="w-3.5 h-3.5 text-[#8D6E63]" />
+                        <span className="text-slate-500 block mb-0.5">Phone</span>
+                        <div className="text-slate-900 flex items-center gap-1.5">
+                          <Phone className="w-3.5 h-3.5 text-slate-400" />
                           {detailData.institute.phone || '—'}
                         </div>
                       </div>
 
                       <div className="sm:col-span-2">
-                        <span className="text-[#6D4C41] block mb-0.5">Location & Address</span>
-                        <div className="text-[#2D1E18] flex items-start gap-1.5">
-                          <MapPin className="w-3.5 h-3.5 text-[#8D6E63] shrink-0 mt-0.5" />
+                        <span className="text-slate-500 block mb-0.5">Location & Address</span>
+                        <div className="text-slate-900 flex items-start gap-1.5">
+                          <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
                           <span>
                             {[
                               detailData.institute.address,
@@ -1257,10 +1277,10 @@ export const SuperAdminDashboard: React.FC = () => {
                   </div>
 
                   {/* SECTION 2: ACADEMIC ADMIN ACCOUNT */}
-                  <div className="p-5 rounded-2xl bg-white border border-[#D7CCC8] shadow-sm space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#EFEBE9]">
-                      <div className="text-xs font-bold uppercase tracking-wider text-[#4E342E] flex items-center gap-1.5">
-                        <ShieldCheck className="w-4 h-4 text-[#8D6E63]" /> Academic Admin Account
+                  <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                      <div className="text-xs font-bold uppercase tracking-wider text-indigo-600 flex items-center gap-1.5">
+                        <ShieldCheck className="w-4 h-4 text-slate-400" /> Academic Admin Account
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
                         {detailData.adminAccount && (
@@ -1275,7 +1295,7 @@ export const SuperAdminDashboard: React.FC = () => {
                               const block = `TuitionOS Academic Admin Credentials (${detailData.institute?.name})\nInstitute Code: ${detailData.institute?.code}\nLogin Email: ${admin.email}${passText}`;
                               copyCredentialField(block, 'all-creds');
                             }}
-                            className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#F7F2EF] border border-[#D7CCC8] text-[#4E342E] hover:bg-[#EFEBE9] transition cursor-pointer"
+                            className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-indigo-600 hover:bg-slate-100 transition cursor-pointer"
                           >
                             {copiedCredKey === 'all-creds' ? (
                               <>
@@ -1291,14 +1311,14 @@ export const SuperAdminDashboard: React.FC = () => {
                         <button
                           onClick={handleOpenEditAdminModal}
                           disabled={!detailData.adminAccount}
-                          className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg border border-[#D7CCC8] text-[#4E342E] hover:bg-[#F7F2EF] transition disabled:opacity-50"
+                          className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg border border-slate-200 text-indigo-600 hover:bg-slate-50 transition disabled:opacity-50"
                         >
                           <Edit3 className="w-3.5 h-3.5" /> Edit Details
                         </button>
                         <button
                           onClick={handleOpenResetPasswordModal}
                           disabled={!detailData.adminAccount}
-                          className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#4E342E] hover:bg-[#3E2723] text-white transition disabled:opacity-50 shadow-sm"
+                          className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition disabled:opacity-50 shadow-sm"
                         >
                           <KeyRound className="w-3.5 h-3.5" /> Reset Password
                         </button>
@@ -1308,22 +1328,22 @@ export const SuperAdminDashboard: React.FC = () => {
                     {detailData.adminAccount ? (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                         <div>
-                          <span className="text-[#6D4C41] block mb-0.5">Admin Full Name</span>
-                          <div className="font-semibold text-[#2D1E18] text-sm">
+                          <span className="text-slate-500 block mb-0.5">Admin Full Name</span>
+                          <div className="font-semibold text-slate-900 text-sm">
                             {detailData.adminAccount.fullName}
                           </div>
                         </div>
 
                         <div>
-                          <span className="text-[#6D4C41] block mb-0.5">Login Email / Username</span>
+                          <span className="text-slate-500 block mb-0.5">Login Email / Username</span>
                           <div className="flex items-center gap-2">
-                            <span className="font-mono text-[#2D1E18] font-medium select-all truncate">
+                            <span className="font-mono text-slate-900 font-medium select-all truncate">
                               {detailData.adminAccount.email}
                             </span>
                             <button
                               type="button"
                               onClick={() => copyCredentialField(detailData.adminAccount?.email || '', 'admin-email')}
-                              className="p-1 rounded-md bg-[#F7F2EF] hover:bg-[#EFEBE9] border border-[#D7CCC8] text-[#4E342E] transition shrink-0 cursor-pointer"
+                              className="p-1 rounded-md bg-slate-50 hover:bg-slate-100 border border-slate-200 text-indigo-600 transition shrink-0 cursor-pointer"
                               title="Copy login email"
                             >
                               {copiedCredKey === 'admin-email' ? (
@@ -1336,14 +1356,14 @@ export const SuperAdminDashboard: React.FC = () => {
                         </div>
 
                         <div>
-                          <span className="text-[#6D4C41] block mb-0.5">Phone Number</span>
-                          <div className="flex items-center gap-2 text-[#2D1E18]">
+                          <span className="text-slate-500 block mb-0.5">Phone Number</span>
+                          <div className="flex items-center gap-2 text-slate-900">
                             <span>{detailData.adminAccount.phone || '—'}</span>
                             {detailData.adminAccount.phone && (
                               <button
                                 type="button"
                                 onClick={() => copyCredentialField(detailData.adminAccount?.phone || '', 'admin-phone')}
-                                className="p-1 rounded-md bg-[#F7F2EF] hover:bg-[#EFEBE9] border border-[#D7CCC8] text-[#4E342E] transition shrink-0 cursor-pointer"
+                                className="p-1 rounded-md bg-slate-50 hover:bg-slate-100 border border-slate-200 text-indigo-600 transition shrink-0 cursor-pointer"
                                 title="Copy phone number"
                               >
                                 {copiedCredKey === 'admin-phone' ? (
@@ -1357,7 +1377,7 @@ export const SuperAdminDashboard: React.FC = () => {
                         </div>
 
                         <div>
-                          <span className="text-[#6D4C41] block mb-0.5">Account Status</span>
+                          <span className="text-slate-500 block mb-0.5">Account Status</span>
                           <div className="flex items-center gap-2 mt-0.5">
                             {detailData.adminAccount.isActive ? (
                               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-300">
@@ -1372,10 +1392,10 @@ export const SuperAdminDashboard: React.FC = () => {
                         </div>
 
                         <div>
-                          <span className="text-[#6D4C41] block mb-0.5">Login Password</span>
+                          <span className="text-slate-500 block mb-0.5">Login Password</span>
                           {detailData.adminAccount.passwordOnRecord ? (
                             <div className="flex items-center gap-1.5 mt-0.5">
-                              <span className="font-mono text-[#2D1E18] font-semibold bg-[#F7F2EF] px-2 py-1 rounded-lg border border-[#D7CCC8] select-all">
+                              <span className="font-mono text-slate-900 font-semibold bg-slate-50 px-2 py-1 rounded-lg border border-slate-200 select-all">
                                 {showDrawerAdminPassword
                                   ? detailData.adminAccount.passwordOnRecord
                                   : '••••••••••'}
@@ -1383,7 +1403,7 @@ export const SuperAdminDashboard: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => setShowDrawerAdminPassword((v) => !v)}
-                                className="p-1 rounded-md bg-[#F7F2EF] hover:bg-[#EFEBE9] border border-[#D7CCC8] text-[#4E342E] transition cursor-pointer"
+                                className="p-1 rounded-md bg-slate-50 hover:bg-slate-100 border border-slate-200 text-indigo-600 transition cursor-pointer"
                                 title={showDrawerAdminPassword ? 'Hide password' : 'Show password'}
                               >
                                 {showDrawerAdminPassword ? (
@@ -1400,7 +1420,7 @@ export const SuperAdminDashboard: React.FC = () => {
                                     'admin-pass'
                                   )
                                 }
-                                className="p-1 rounded-md bg-[#F7F2EF] hover:bg-[#EFEBE9] border border-[#D7CCC8] text-[#4E342E] transition cursor-pointer"
+                                className="p-1 rounded-md bg-slate-50 hover:bg-slate-100 border border-slate-200 text-indigo-600 transition cursor-pointer"
                                 title="Copy password"
                               >
                                 {copiedCredKey === 'admin-pass' ? (
@@ -1418,7 +1438,7 @@ export const SuperAdminDashboard: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={handleOpenResetPasswordModal}
-                                className="text-[11px] font-semibold text-[#4E342E] underline hover:text-[#2D1E18] cursor-pointer"
+                                className="text-[11px] font-semibold text-indigo-600 underline hover:text-slate-900 cursor-pointer"
                               >
                                 Reset to view/copy
                               </button>
@@ -1427,8 +1447,8 @@ export const SuperAdminDashboard: React.FC = () => {
                         </div>
 
                         <div>
-                          <span className="text-[#6D4C41] block mb-0.5">Last Login</span>
-                          <div className="text-[#2D1E18]">
+                          <span className="text-slate-500 block mb-0.5">Last Login</span>
+                          <div className="text-slate-900">
                             {detailData.adminAccount.lastLoginAt
                               ? new Date(detailData.adminAccount.lastLoginAt).toLocaleString()
                               : 'Never logged in'}
@@ -1436,7 +1456,7 @@ export const SuperAdminDashboard: React.FC = () => {
                         </div>
                       </div>
                     ) : (
-                      <div className="py-6 text-center text-[#6D4C41] text-xs">
+                      <div className="py-6 text-center text-slate-500 text-xs">
                         No Academic Admin account found for this institute.
                       </div>
                     )}
@@ -1446,11 +1466,11 @@ export const SuperAdminDashboard: React.FC = () => {
             </div>
 
             {/* Drawer Footer */}
-            <div className="p-4 border-t border-[#EFEBE9] bg-[#FDFBF7] flex justify-end">
+            <div className="p-4 border-t border-slate-100 bg-slate-50 flex justify-end">
               <button
                 type="button"
                 onClick={handleCloseDetails}
-                className="px-5 py-2 text-xs font-semibold text-[#4E342E] hover:text-[#2D1E18] bg-white border border-[#D7CCC8] hover:bg-[#F7F2EF] rounded-xl transition shadow-sm"
+                className="px-5 py-2 text-xs font-semibold text-indigo-600 hover:text-slate-900 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition shadow-sm"
               >
                 Close Drawer
               </button>
@@ -1464,20 +1484,20 @@ export const SuperAdminDashboard: React.FC = () => {
          ==================================================== */}
       {showEditAdminModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white border border-[#D7CCC8] rounded-3xl w-full max-w-lg p-6 shadow-2xl text-[#2D1E18]">
-            <div className="flex items-center justify-between pb-4 border-b border-[#EFEBE9]">
+          <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-lg p-6 shadow-2xl text-slate-900">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#F7F2EF] border border-[#D7CCC8] flex items-center justify-center text-[#4E342E]">
+                <div className="w-9 h-9 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-indigo-600">
                   <Edit3 className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-[#2D1E18]">Edit Admin Account Details</h3>
-                  <p className="text-xs text-[#6D4C41]">Update permitted academic administrator profile fields</p>
+                  <h3 className="text-base font-bold text-slate-900">Edit Admin Account Details</h3>
+                  <p className="text-xs text-slate-500">Update permitted academic administrator profile fields</p>
                 </div>
               </div>
               <button
                 onClick={() => setShowEditAdminModal(false)}
-                className="text-[#8D6E63] hover:text-[#2D1E18] p-1 rounded-lg"
+                className="text-slate-400 hover:text-slate-900 p-1 rounded-lg"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1492,18 +1512,18 @@ export const SuperAdminDashboard: React.FC = () => {
 
             <form onSubmit={handleEditAdminSubmit} className="space-y-4 mt-5 text-xs">
               <div>
-                <label className="block text-xs font-semibold text-[#4E342E] mb-1">Full Name</label>
+                <label className="block text-xs font-semibold text-indigo-600 mb-1">Full Name</label>
                 <input
                   type="text"
                   required
                   value={editAdminForm.fullName}
                   onChange={(e) => setEditAdminForm({ ...editAdminForm, fullName: e.target.value })}
-                  className="w-full bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#4E342E] mb-1">
+                <label className="block text-xs font-semibold text-indigo-600 mb-1">
                   Login Email / Username
                 </label>
                 <input
@@ -1511,21 +1531,21 @@ export const SuperAdminDashboard: React.FC = () => {
                   required
                   value={editAdminForm.email}
                   onChange={(e) => setEditAdminForm({ ...editAdminForm, email: e.target.value })}
-                  className="w-full bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                 />
-                <span className="text-[11px] text-[#6D4C41] mt-0.5 block">
+                <span className="text-[11px] text-slate-500 mt-0.5 block">
                   Must be unique across the platform.
                 </span>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#4E342E] mb-1">Phone Number</label>
+                <label className="block text-xs font-semibold text-indigo-600 mb-1">Phone Number</label>
                 <input
                   type="tel"
                   value={editAdminForm.phone}
                   onChange={(e) => setEditAdminForm({ ...editAdminForm, phone: e.target.value })}
                   placeholder="Optional phone number"
-                  className="w-full bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                 />
               </div>
 
@@ -1535,26 +1555,26 @@ export const SuperAdminDashboard: React.FC = () => {
                     type="checkbox"
                     checked={editAdminForm.isActive}
                     onChange={(e) => setEditAdminForm({ ...editAdminForm, isActive: e.target.checked })}
-                    className="w-4 h-4 text-[#4E342E] rounded border-[#D7CCC8] focus:ring-[#8D6E63]"
+                    className="w-4 h-4 text-indigo-600 rounded border-slate-200 focus:ring-slate-400"
                   />
-                  <span className="text-xs font-semibold text-[#2D1E18]">
+                  <span className="text-xs font-semibold text-slate-900">
                     Account is Active (Uncheck to suspend login for this admin)
                   </span>
                 </label>
               </div>
 
-              <div className="pt-4 flex justify-end gap-3 border-t border-[#EFEBE9]">
+              <div className="pt-4 flex justify-end gap-3 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => setShowEditAdminModal(false)}
-                  className="px-4 py-2 text-xs font-semibold text-[#6D4C41] hover:text-[#2D1E18]"
+                  className="px-4 py-2 text-xs font-semibold text-slate-500 hover:text-slate-900"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={editAdminLoading}
-                  className="bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-md shadow-[#3E2723]/30 transition disabled:opacity-50 flex items-center gap-2"
+                  className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-md shadow-indigo-700/30 transition disabled:opacity-50 flex items-center gap-2"
                 >
                   {editAdminLoading ? (
                     <>
@@ -1575,20 +1595,20 @@ export const SuperAdminDashboard: React.FC = () => {
          ==================================================== */}
       {showResetPasswordModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white border border-[#D7CCC8] rounded-3xl w-full max-w-md p-6 shadow-2xl text-[#2D1E18]">
-            <div className="flex items-center justify-between pb-4 border-b border-[#EFEBE9]">
+          <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-md p-6 shadow-2xl text-slate-900">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-800">
                   <KeyRound className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-[#2D1E18]">Reset Admin Password</h3>
-                  <p className="text-xs text-[#6D4C41]">Issue a temporary password for this administrator</p>
+                  <h3 className="text-base font-bold text-slate-900">Reset Admin Password</h3>
+                  <p className="text-xs text-slate-500">Issue a temporary password for this administrator</p>
                 </div>
               </div>
               <button
                 onClick={() => setShowResetPasswordModal(false)}
-                className="text-[#8D6E63] hover:text-[#2D1E18] p-1 rounded-lg"
+                className="text-slate-400 hover:text-slate-900 p-1 rounded-lg"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1603,15 +1623,15 @@ export const SuperAdminDashboard: React.FC = () => {
 
             <form onSubmit={handleResetPasswordSubmit} className="space-y-4 mt-5 text-xs">
               <div className="space-y-2">
-                <label className="block text-xs font-semibold text-[#4E342E]">Password Option</label>
+                <label className="block text-xs font-semibold text-indigo-600">Password Option</label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => setResetPassMode('AUTO')}
                     className={`py-2 px-3 rounded-xl border text-xs font-semibold transition ${
                       resetPassMode === 'AUTO'
-                        ? 'bg-[#4E342E] text-white border-[#4E342E]'
-                        : 'bg-[#FDFBF7] text-[#4E342E] border-[#D7CCC8] hover:bg-[#F7F2EF]'
+                        ? 'bg-indigo-600 text-white border-indigo-600'
+                        : 'bg-slate-50 text-indigo-600 border-slate-200 hover:bg-slate-50'
                     }`}
                   >
                     Auto-Generate
@@ -1621,8 +1641,8 @@ export const SuperAdminDashboard: React.FC = () => {
                     onClick={() => setResetPassMode('MANUAL')}
                     className={`py-2 px-3 rounded-xl border text-xs font-semibold transition ${
                       resetPassMode === 'MANUAL'
-                        ? 'bg-[#4E342E] text-white border-[#4E342E]'
-                        : 'bg-[#FDFBF7] text-[#4E342E] border-[#D7CCC8] hover:bg-[#F7F2EF]'
+                        ? 'bg-indigo-600 text-white border-indigo-600'
+                        : 'bg-slate-50 text-indigo-600 border-slate-200 hover:bg-slate-50'
                     }`}
                   >
                     Set Manually
@@ -1631,15 +1651,15 @@ export const SuperAdminDashboard: React.FC = () => {
               </div>
 
               {resetPassMode === 'AUTO' ? (
-                <div className="p-3.5 rounded-xl bg-[#F7F2EF] border border-[#D7CCC8] text-[#4E342E] text-xs">
+                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-indigo-600 text-xs">
                   <span className="font-semibold block mb-1 flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-[#8D6E63]" /> Cryptographic Generation
+                    <Sparkles className="w-3.5 h-3.5 text-slate-400" /> Cryptographic Generation
                   </span>
                   A secure, temporary password will be generated, hashed with Argon2id, and displayed once for you to copy.
                 </div>
               ) : (
                 <div>
-                  <label className="block text-xs font-semibold text-[#4E342E] mb-1">
+                  <label className="block text-xs font-semibold text-indigo-600 mb-1">
                     Temporary Password (Min 8 characters)
                   </label>
                   <div className="relative">
@@ -1650,12 +1670,12 @@ export const SuperAdminDashboard: React.FC = () => {
                       value={customPassword}
                       onChange={(e) => setCustomPassword(e.target.value)}
                       placeholder="Enter new temporary password"
-                      className="w-full bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl pl-3.5 pr-10 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-3.5 pr-10 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                     <button
                       type="button"
                       onClick={() => setShowCustomPassword(!showCustomPassword)}
-                      className="absolute right-3 top-2.5 text-[#8D6E63] hover:text-[#4E342E]"
+                      className="absolute right-3 top-2.5 text-slate-400 hover:text-indigo-600"
                     >
                       {showCustomPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -1667,18 +1687,18 @@ export const SuperAdminDashboard: React.FC = () => {
                 <strong>Note:</strong> The new password takes effect immediately and will be saved on record for Super Admin viewing and copying.
               </div>
 
-              <div className="pt-3 flex justify-end gap-3 border-t border-[#EFEBE9]">
+              <div className="pt-3 flex justify-end gap-3 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => setShowResetPasswordModal(false)}
-                  className="px-4 py-2 text-xs font-semibold text-[#6D4C41] hover:text-[#2D1E18]"
+                  className="px-4 py-2 text-xs font-semibold text-slate-500 hover:text-slate-900"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={resetLoading}
-                  className="bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-md shadow-[#3E2723]/30 transition disabled:opacity-50 flex items-center gap-2"
+                  className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-md shadow-indigo-700/30 transition disabled:opacity-50 flex items-center gap-2"
                 >
                   {resetLoading ? (
                     <>
@@ -1699,20 +1719,20 @@ export const SuperAdminDashboard: React.FC = () => {
          ==================================================== */}
       {oneTimePasswordData && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white border border-[#D7CCC8] rounded-3xl w-full max-w-md p-6 shadow-2xl text-[#2D1E18]">
-            <div className="flex items-center justify-between pb-4 border-b border-[#EFEBE9]">
+          <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-md p-6 shadow-2xl text-slate-900">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-800">
                   <CheckCircle className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-[#2D1E18]">Temporary Password Ready</h3>
-                  <p className="text-xs text-[#6D4C41]">Copy and securely share with administrator</p>
+                  <h3 className="text-base font-bold text-slate-900">Temporary Password Ready</h3>
+                  <p className="text-xs text-slate-500">Copy and securely share with administrator</p>
                 </div>
               </div>
               <button
                 onClick={() => setOneTimePasswordData(null)}
-                className="text-[#8D6E63] hover:text-[#2D1E18] p-1 rounded-lg"
+                className="text-slate-400 hover:text-slate-900 p-1 rounded-lg"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1720,16 +1740,16 @@ export const SuperAdminDashboard: React.FC = () => {
 
             <div className="mt-5 space-y-4 text-xs">
               <div>
-                <span className="text-[#6D4C41] block mb-0.5">Academic Admin Account</span>
-                <div className="font-semibold text-[#2D1E18] text-sm">{oneTimePasswordData.adminEmail}</div>
+                <span className="text-slate-500 block mb-0.5">Academic Admin Account</span>
+                <div className="font-semibold text-slate-900 text-sm">{oneTimePasswordData.adminEmail}</div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#F7F2EF] border border-[#D7CCC8]">
-                <span className="text-[11px] uppercase tracking-wider text-[#4E342E] font-bold block mb-1.5">
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <span className="text-[11px] uppercase tracking-wider text-indigo-600 font-bold block mb-1.5">
                   Temporary Password
                 </span>
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-lg font-black text-[#2D1E18] tracking-wider select-all">
+                  <span className="font-mono text-lg font-black text-slate-900 tracking-wider select-all">
                     {oneTimePasswordData.temporaryPassword}
                   </span>
                   <button
@@ -1739,7 +1759,7 @@ export const SuperAdminDashboard: React.FC = () => {
                       setCopiedTempPassword(true);
                       setTimeout(() => setCopiedTempPassword(false), 2500);
                     }}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#4E342E] hover:bg-[#3E2723] text-white font-medium text-xs transition-colors shadow-sm"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs transition-colors shadow-sm"
                   >
                     {copiedTempPassword ? (
                       <>
@@ -1766,7 +1786,7 @@ export const SuperAdminDashboard: React.FC = () => {
                   const text = `Login Email: ${oneTimePasswordData.adminEmail}\nPassword: ${oneTimePasswordData.temporaryPassword}`;
                   copyCredentialField(text, 'modal-both');
                 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F7F2EF] hover:bg-[#EFEBE9] border border-[#D7CCC8] text-[#4E342E] text-xs font-semibold transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-indigo-600 text-xs font-semibold transition cursor-pointer"
               >
                 {copiedCredKey === 'modal-both' ? (
                   <>
@@ -1781,7 +1801,7 @@ export const SuperAdminDashboard: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setOneTimePasswordData(null)}
-                className="w-full bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold py-2.5 rounded-xl transition shadow-sm"
+                className="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2.5 rounded-xl transition shadow-sm"
               >
                 I have securely saved or shared this password
               </button>
@@ -1795,8 +1815,8 @@ export const SuperAdminDashboard: React.FC = () => {
          ==================================================== */}
       {statusActionTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white border border-[#D7CCC8] rounded-3xl w-full max-w-md p-6 shadow-2xl text-[#2D1E18]">
-            <div className="flex items-center gap-3 pb-4 border-b border-[#EFEBE9]">
+          <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-md p-6 shadow-2xl text-slate-900">
+            <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
               <div
                 className={`w-10 h-10 rounded-2xl flex items-center justify-center ${
                   statusActionTarget.status === 'ACTIVE'
@@ -1807,14 +1827,14 @@ export const SuperAdminDashboard: React.FC = () => {
                 <AlertTriangle className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-[#2D1E18]">
+                <h3 className="text-base font-bold text-slate-900">
                   {statusActionTarget.status === 'ACTIVE' ? 'Suspend Institute' : 'Reactivate Institute'}
                 </h3>
-                <p className="text-xs text-[#6D4C41]">Institute ID: {statusActionTarget.id}</p>
+                <p className="text-xs text-slate-500">Institute ID: {statusActionTarget.id}</p>
               </div>
             </div>
 
-            <div className="py-4 text-xs text-[#4E342E] space-y-2">
+            <div className="py-4 text-xs text-indigo-600 space-y-2">
               <p>
                 Are you sure you want to{' '}
                 <strong>{statusActionTarget.status === 'ACTIVE' ? 'suspend' : 'activate'}</strong> "
@@ -1831,12 +1851,12 @@ export const SuperAdminDashboard: React.FC = () => {
               )}
             </div>
 
-            <div className="pt-3 flex justify-end gap-3 border-t border-[#EFEBE9]">
+            <div className="pt-3 flex justify-end gap-3 border-t border-slate-100">
               <button
                 type="button"
                 onClick={() => setStatusActionTarget(null)}
                 disabled={statusUpdating}
-                className="px-4 py-2 text-xs font-semibold text-[#6D4C41] hover:text-[#2D1E18]"
+                className="px-4 py-2 text-xs font-semibold text-slate-500 hover:text-slate-900"
               >
                 Cancel
               </button>

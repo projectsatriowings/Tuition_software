@@ -498,9 +498,9 @@ export const StaffMyAttendance: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-[400px] flex items-center justify-center text-[#6D4C41]">
+      <div className="min-h-[400px] flex items-center justify-center text-slate-500">
         <div className="flex items-center gap-2 font-semibold">
-          <RefreshCw className="w-5 h-5 animate-spin text-[#4E342E]" />
+          <RefreshCw className="w-5 h-5 animate-spin text-teal-600" />
           <span>Verifying attendance profile & geofence...</span>
         </div>
       </div>
@@ -512,16 +512,16 @@ export const StaffMyAttendance: React.FC = () => {
   return (
     <div className="max-w-2xl mx-auto space-y-4 sm:space-y-6 pb-12 w-full min-w-0">
       {/* Top Header Card */}
-      <div className="bg-white rounded-2xl p-4 sm:p-6 border border-[#D7CCC8] shadow-sm">
+      <div className="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-[#4E342E] text-white flex items-center justify-center font-bold text-lg shadow-sm">
+            <div className="w-12 h-12 rounded-2xl bg-teal-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
               {data?.staff?.name?.charAt(0) || 'S'}
             </div>
             <div>
-              <h1 className="text-lg font-bold text-[#2D1E18]">{data?.staff?.name || 'Staff Member'}</h1>
-              <div className="flex items-center gap-2 text-xs text-[#8D6E63] font-medium">
-                <span className="font-mono bg-[#FAF8F5] px-1.5 py-0.5 rounded border border-[#D7CCC8]">
+              <h1 className="text-lg font-bold text-slate-900">{data?.staff?.name || 'Staff Member'}</h1>
+              <div className="flex items-center gap-2 text-xs text-slate-400 font-medium">
+                <span className="font-mono bg-[#FAF8F5] px-1.5 py-0.5 rounded border border-slate-200">
                   {data?.staff?.employeeCode || 'STAFF'}
                 </span>
                 <span>•</span>
@@ -533,11 +533,11 @@ export const StaffMyAttendance: React.FC = () => {
           </div>
 
           {/* Live Digital Clock */}
-          <div className="text-left sm:text-right bg-[#FAF8F5] px-3.5 py-2 rounded-xl border border-[#D7CCC8]">
-            <div className="text-[11px] font-semibold text-[#8D6E63] uppercase">
+          <div className="text-left sm:text-right bg-[#FAF8F5] px-3.5 py-2 rounded-xl border border-slate-200">
+            <div className="text-[11px] font-semibold text-slate-400 uppercase">
               {currentTime.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}
             </div>
-            <div className="text-base font-mono font-bold text-[#2D1E18]">
+            <div className="text-base font-mono font-bold text-slate-900">
               {currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
             </div>
           </div>
@@ -565,26 +565,26 @@ export const StaffMyAttendance: React.FC = () => {
       )}
 
       {/* Main Attendance Card */}
-      <div className="bg-white rounded-2xl p-4 sm:p-6 border border-[#D7CCC8] shadow-sm space-y-4 sm:space-y-6">
+      <div className="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-sm space-y-4 sm:space-y-6">
         {/* Work Mode Toggle Selector (On-Site vs WFH) */}
         <div>
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-[#8D6E63] uppercase tracking-wider">Select Attendance Mode</span>
+            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Select Attendance Mode</span>
             {session?.attendanceMode && (
-              <span className="text-[11px] font-semibold text-[#8D6E63]">
-                Mode locked by active session: <strong className="text-[#4E342E]">{session.attendanceMode === 'WFH' ? 'Work From Home' : 'On-Site'}</strong>
+              <span className="text-[11px] font-semibold text-slate-400">
+                Mode locked by active session: <strong className="text-teal-600">{session.attendanceMode === 'WFH' ? 'Work From Home' : 'On-Site'}</strong>
               </span>
             )}
           </div>
-          <div className="grid grid-cols-2 gap-2 p-1 bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl">
+          <div className="grid grid-cols-2 gap-2 p-1 bg-[#FAF8F5] border border-slate-200 rounded-xl">
             <button
               type="button"
               disabled={!!session?.checkInTime && !session?.checkOutTime}
               onClick={() => setAttendanceMode('ON_SITE')}
               className={`py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-2 transition-all ${
                 attendanceMode === 'ON_SITE'
-                  ? 'bg-[#4E342E] text-white shadow-sm'
-                  : 'text-[#6D4C41] hover:text-[#2D1E18]'
+                  ? 'bg-teal-600 text-white shadow-sm'
+                  : 'text-slate-500 hover:text-slate-900'
               } disabled:cursor-not-allowed`}
             >
               <Building className="w-4 h-4" />
@@ -596,8 +596,8 @@ export const StaffMyAttendance: React.FC = () => {
               onClick={() => setAttendanceMode('WFH')}
               className={`py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-2 transition-all ${
                 attendanceMode === 'WFH'
-                  ? 'bg-[#4E342E] text-white shadow-sm'
-                  : 'text-[#6D4C41] hover:text-[#2D1E18]'
+                  ? 'bg-teal-600 text-white shadow-sm'
+                  : 'text-slate-500 hover:text-slate-900'
               } disabled:cursor-not-allowed`}
             >
               <Home className="w-4 h-4" />
@@ -607,8 +607,8 @@ export const StaffMyAttendance: React.FC = () => {
         </div>
 
         {/* Status Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-[#D7CCC8]">
-          <span className="text-xs font-bold text-[#8D6E63] uppercase tracking-wider">Today's Attendance Status</span>
+        <div className="flex items-center justify-between pb-4 border-b border-slate-200">
+          <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Today's Attendance Status</span>
           <div>
             {isSessionFinalized ? (
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
@@ -641,13 +641,13 @@ export const StaffMyAttendance: React.FC = () => {
 
         {/* Live Active Session Timer (if checked in) */}
         {elapsedTimer && (
-          <div className="bg-gradient-to-r from-[#4E342E] to-[#3E2723] text-white p-5 rounded-2xl shadow-sm text-center space-y-1">
-            <div className="text-xs font-semibold text-[#D7CCC8] uppercase tracking-wider flex items-center justify-center gap-1.5">
+          <div className="bg-gradient-to-r from-teal-600 to-teal-700 text-white p-5 rounded-2xl shadow-sm text-center space-y-1">
+            <div className="text-xs font-semibold text-slate-200 uppercase tracking-wider flex items-center justify-center gap-1.5">
               <Clock className="w-3.5 h-3.5" />
               Live Work Duration ({session?.attendanceMode === 'WFH' ? 'Work From Home' : 'On-Site Institute'})
             </div>
             <div className="text-3xl font-mono font-bold tracking-widest">{elapsedTimer}</div>
-            <div className="text-[11px] text-[#BCAAA4]">
+            <div className="text-[11px] text-slate-300">
               Checked in at{' '}
               {session?.checkInTime
                 ? new Date(session.checkInTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -705,7 +705,7 @@ export const StaffMyAttendance: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setRequestModalOpen(true)}
-                      className="px-3 py-1.5 rounded-lg bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-bold shadow-sm transition-colors flex items-center justify-center gap-1.5 self-start sm:self-auto"
+                      className="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition-colors flex items-center justify-center gap-1.5 self-start sm:self-auto"
                     >
                       <Send className="w-3.5 h-3.5" />
                       Request WFH Approval
@@ -742,17 +742,17 @@ export const StaffMyAttendance: React.FC = () => {
         {/* MODE B: ON-SITE GEOFENCE PANEL                            */}
         {/* ========================================================= */}
         {attendanceMode === 'ON_SITE' && (
-          <div className="bg-[#FAF8F5] rounded-xl p-4 border border-[#D7CCC8] space-y-3">
+          <div className="bg-[#FAF8F5] rounded-xl p-4 border border-slate-200 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Compass className="w-4 h-4 text-[#8D6E63]" />
-                <span className="text-xs font-bold text-[#2D1E18]">Institute Geofence Range</span>
+                <Compass className="w-4 h-4 text-slate-400" />
+                <span className="text-xs font-bold text-slate-900">Institute Geofence Range</span>
               </div>
 
               <button
                 onClick={verifyLocation}
                 disabled={gpsLoading}
-                className="text-xs font-semibold text-[#4E342E] hover:text-[#2D1E18] flex items-center gap-1 disabled:opacity-50"
+                className="text-xs font-semibold text-teal-600 hover:text-slate-900 flex items-center gap-1 disabled:opacity-50"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${gpsLoading ? 'animate-spin' : ''}`} />
                 <span>{gpsLoading ? 'Acquiring GPS...' : 'Refresh GPS'}</span>
@@ -770,7 +770,7 @@ export const StaffMyAttendance: React.FC = () => {
             ) : deviceCoords ? (
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#6D4C41]">Geodesic Distance to Institute:</span>
+                  <span className="text-slate-500">Geodesic Distance to Institute:</span>
                   <span
                     className={`font-mono font-bold px-2 py-0.5 rounded text-xs ${
                       isWithinRadius ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'
@@ -781,23 +781,23 @@ export const StaffMyAttendance: React.FC = () => {
                 </div>
 
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#6D4C41]">Device GPS Accuracy:</span>
+                  <span className="text-slate-500">Device GPS Accuracy:</span>
                   <span className="font-mono font-semibold text-xs text-stone-700">
                     {deviceCoords.accuracy != null ? `±${Math.round(deviceCoords.accuracy)}m` : 'N/A'}
                   </span>
                 </div>
 
                 {/* Detected Coordinates readout */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs pt-1.5 border-t border-[#D7CCC8]/40">
-                  <span className="text-[#8D6E63]">Detected Device Location:</span>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs pt-1.5 border-t border-slate-200/40">
+                  <span className="text-slate-400">Detected Device Location:</span>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-[11px] font-semibold text-[#4E342E]">
+                    <span className="font-mono text-[11px] font-semibold text-teal-600">
                       {deviceCoords.latitude.toFixed(6)}, {deviceCoords.longitude.toFixed(6)}
                     </span>
                     <button
                       type="button"
                       onClick={handleCopyCoords}
-                      className="text-[11px] text-[#8D6E63] hover:text-[#4E342E] flex items-center gap-0.5 bg-white border border-[#D7CCC8] px-1.5 py-0.5 rounded cursor-pointer transition-colors"
+                      className="text-[11px] text-slate-400 hover:text-teal-600 flex items-center gap-0.5 bg-white border border-slate-200 px-1.5 py-0.5 rounded cursor-pointer transition-colors"
                       title="Copy your exact coordinates to clipboard"
                     >
                       <Copy className="w-3 h-3" />
@@ -806,9 +806,9 @@ export const StaffMyAttendance: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-[#D7CCC8]/60 flex items-start gap-2 text-[11px]">
+                <div className="pt-2 border-t border-slate-200/60 flex items-start gap-2 text-[11px]">
                   {isSessionFinalized ? (
-                    <span className="text-[#6D4C41] font-medium flex items-center gap-1.5 py-1">
+                    <span className="text-slate-500 font-medium flex items-center gap-1.5 py-1">
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                       Attendance finalized for today. Distance to institute: {clientDistance != null ? `${clientDistance}m` : 'N/A'}.
                     </span>
@@ -833,7 +833,7 @@ export const StaffMyAttendance: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <div className="py-3 text-center text-xs text-[#8D6E63]">
+              <div className="py-3 text-center text-xs text-slate-400">
                 Acquiring fresh device satellite coordinates...
               </div>
             )}
@@ -848,7 +848,7 @@ export const StaffMyAttendance: React.FC = () => {
               disabled={!canCheckIn}
               className={`w-full py-3.5 px-4 rounded-xl text-sm font-bold text-white shadow-md transition-all flex items-center justify-center gap-2 ${
                 canCheckIn
-                  ? 'bg-[#4E342E] hover:bg-[#3E2723] hover:shadow-lg active:scale-[0.99]'
+                  ? 'bg-teal-600 hover:bg-teal-700 hover:shadow-lg active:scale-[0.99]'
                   : 'bg-stone-400 cursor-not-allowed opacity-70'
               }`}
             >
@@ -908,12 +908,12 @@ export const StaffMyAttendance: React.FC = () => {
                 Work Session Finalized ({session?.attendanceMode === 'WFH' ? 'Work From Home' : 'On-Site'})
                 {session?.isManuallyCorrected && ' — Manually Corrected'}
               </div>
-              <p className="text-[#6D4C41]">
+              <p className="text-slate-500">
                 Checked in: <b>{session?.checkInTime ? new Date(session.checkInTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '-'}</b>
                 {'  •  '}
                 Checked out: <b>{session?.checkOutTime ? new Date(session.checkOutTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '-'}</b>
               </p>
-              <p className="text-[#6D4C41]">
+              <p className="text-slate-500">
                 Total recorded duration:{' '}
                 <b>
                   {session?.workDurationMinutes != null
@@ -934,29 +934,29 @@ export const StaffMyAttendance: React.FC = () => {
       {/* ========================================================= */}
       {/* SECTION: TODAY'S ONLINE CLASSES & TEACHING SCHEDULE       */}
       {/* ========================================================= */}
-      <div className="bg-white rounded-2xl p-4 sm:p-6 border border-[#D7CCC8] shadow-sm space-y-4">
-        <div className="flex items-center justify-between pb-3 border-b border-[#D7CCC8]">
+      <div className="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+        <div className="flex items-center justify-between pb-3 border-b border-slate-200">
           <div className="flex items-center gap-2">
-            <Video className="w-4 h-4 text-[#8D6E63]" />
-            <h3 className="text-xs font-bold text-[#2D1E18] uppercase tracking-wider">
+            <Video className="w-4 h-4 text-slate-400" />
+            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
               Today's Online Classes & Teaching Schedule
             </h3>
           </div>
-          <span className="text-[11px] text-[#8D6E63] italic">
+          <span className="text-[11px] text-slate-400 italic">
             Class delivery tracked separately from work attendance
           </span>
         </div>
 
         {classesLoading ? (
-          <div className="py-6 text-center text-xs text-[#8D6E63]">
-            <RefreshCw className="w-4 h-4 animate-spin mx-auto mb-1 text-[#4E342E]" />
+          <div className="py-6 text-center text-xs text-slate-400">
+            <RefreshCw className="w-4 h-4 animate-spin mx-auto mb-1 text-teal-600" />
             Loading assigned classes...
           </div>
         ) : (!Array.isArray(onlineClasses) || onlineClasses.length === 0) ? (
-          <div className="py-6 text-center text-xs text-[#8D6E63] bg-[#FAF8F5] rounded-xl border border-[#D7CCC8]/60">
-            <BookOpen className="w-6 h-6 mx-auto mb-2 text-[#8D6E63] opacity-60" />
-            <p className="font-semibold text-[#2D1E18]">No online classes scheduled for today.</p>
-            <p className="text-[11px] text-[#8D6E63] mt-0.5">Classes assigned to your faculty profile will appear here.</p>
+          <div className="py-6 text-center text-xs text-slate-400 bg-[#FAF8F5] rounded-xl border border-slate-200/60">
+            <BookOpen className="w-6 h-6 mx-auto mb-2 text-slate-400 opacity-60" />
+            <p className="font-semibold text-slate-900">No online classes scheduled for today.</p>
+            <p className="text-[11px] text-slate-400 mt-0.5">Classes assigned to your faculty profile will appear here.</p>
           </div>
         ) : (
           <div className="space-y-3">
@@ -966,12 +966,12 @@ export const StaffMyAttendance: React.FC = () => {
               return (
                 <div
                   key={c.batchSubjectId || c.id || `online-class-${idx}`}
-                  className="p-4 rounded-xl border border-[#D7CCC8] bg-[#FAF8F5] flex flex-col md:flex-row md:items-center justify-between gap-3"
+                  className="p-4 rounded-xl border border-slate-200 bg-[#FAF8F5] flex flex-col md:flex-row md:items-center justify-between gap-3"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-xs text-[#2D1E18]">{c.batchName}</span>
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#4E342E] text-white">
+                      <span className="font-bold text-xs text-slate-900">{c.batchName}</span>
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-600 text-white">
                         {c.subjectName} ({c.subjectCode || 'SUB'})
                       </span>
                       {deliveryStatus === 'CONDUCTED' ? (
@@ -988,7 +988,7 @@ export const StaffMyAttendance: React.FC = () => {
                         </span>
                       )}
                     </div>
-                    <div className="text-[11px] text-[#8D6E63]">
+                    <div className="text-[11px] text-slate-400">
                       Time: {c.scheduledTime}
                     </div>
                     {log?.notes && (
@@ -1051,28 +1051,28 @@ export const StaffMyAttendance: React.FC = () => {
       {/* ========================================================= */}
       {/* SECTION: RECENT 7-DAY HISTORY TABLE                       */}
       {/* ========================================================= */}
-      <div className="bg-white rounded-2xl p-6 border border-[#D7CCC8] shadow-sm space-y-4">
-        <div className="flex items-center justify-between pb-3 border-b border-[#D7CCC8]">
+      <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+        <div className="flex items-center justify-between pb-3 border-b border-slate-200">
           <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-[#8D6E63]" />
-            <h3 className="text-xs font-bold text-[#2D1E18] uppercase tracking-wider">Recent 7-Day History</h3>
+            <Calendar className="w-4 h-4 text-slate-400" />
+            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">Recent 7-Day History</h3>
           </div>
           {historyMetrics && (
-            <span className="text-xs text-[#8D6E63]">
+            <span className="text-xs text-slate-400">
               Total: <b>{historyMetrics.totalWorkHours} hrs</b>
             </span>
           )}
         </div>
 
         {history.length === 0 ? (
-          <p className="text-xs text-center text-[#8D6E63] py-4">No past attendance records found.</p>
+          <p className="text-xs text-center text-slate-400 py-4">No past attendance records found.</p>
         ) : (
-          <div className="divide-y divide-[#D7CCC8]/60">
+          <div className="divide-y divide-slate-200/60">
             {history.map((s) => (
               <div key={s.id} className="py-3 flex items-center justify-between text-xs">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-[#2D1E18]">
+                    <span className="font-semibold text-slate-900">
                       {new Date(s.attendanceDate).toLocaleDateString(undefined, {
                         weekday: 'short',
                         day: 'numeric',
@@ -1089,7 +1089,7 @@ export const StaffMyAttendance: React.FC = () => {
                       {s.attendanceMode === 'WFH' ? '🏠 WFH' : '🏢 On-Site'}
                     </span>
                   </div>
-                  <div className="text-[11px] text-[#8D6E63]">
+                  <div className="text-[11px] text-slate-400">
                     {s.checkInTime ? new Date(s.checkInTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—'}
                     {' → '}
                     {s.checkOutTime ? new Date(s.checkOutTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—'}
@@ -1097,12 +1097,12 @@ export const StaffMyAttendance: React.FC = () => {
                 </div>
 
                 <div className="text-right">
-                  <div className="font-mono font-bold text-[#2D1E18]">
+                  <div className="font-mono font-bold text-slate-900">
                     {s.workDurationMinutes > 0
                       ? `${Math.floor(s.workDurationMinutes / 60)}h ${s.workDurationMinutes % 60}m`
                       : '—'}
                   </div>
-                  <div className="text-[10px] uppercase font-bold text-[#8D6E63]">{s.status}</div>
+                  <div className="text-[10px] uppercase font-bold text-slate-400">{s.status}</div>
                 </div>
               </div>
             ))}
@@ -1111,10 +1111,10 @@ export const StaffMyAttendance: React.FC = () => {
       </div>
 
       {/* Exception Process Notice */}
-      <div className="p-4 rounded-xl bg-[#FAF8F5] border border-[#D7CCC8] text-xs text-[#6D4C41] flex items-start gap-2.5">
-        <Info className="w-4 h-4 text-[#8D6E63] shrink-0 mt-0.5" />
+      <div className="p-4 rounded-xl bg-[#FAF8F5] border border-slate-200 text-xs text-slate-500 flex items-start gap-2.5">
+        <Info className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
         <div>
-          <span className="font-semibold text-[#2D1E18]">Experiencing location issues?</span> Standard browser GPS
+          <span className="font-semibold text-slate-900">Experiencing location issues?</span> Standard browser GPS
           requires clear satellite visibility. If your device has genuine hardware malfunction, report to Academic Admin
           for an audited manual attendance correction.
         </div>
@@ -1125,30 +1125,30 @@ export const StaffMyAttendance: React.FC = () => {
       {/* ========================================================= */}
       {requestModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white rounded-2xl max-w-md w-full p-4 sm:p-6 border border-[#D7CCC8] shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-[#D7CCC8]">
+          <div className="bg-white rounded-2xl max-w-md w-full p-4 sm:p-6 border border-slate-200 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <div>
-                <h3 className="text-base font-bold text-[#2D1E18] flex items-center gap-2">
-                  <Home className="w-5 h-5 text-[#8D6E63]" />
+                <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <Home className="w-5 h-5 text-slate-400" />
                   Request Work From Home
                 </h3>
-                <p className="text-xs text-[#6D4C41]">
+                <p className="text-xs text-slate-500">
                   Submit remote work request for Academic Admin approval.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setRequestModalOpen(false)}
-                className="text-[#8D6E63] hover:text-[#2D1E18] p-1 rounded-lg hover:bg-[#FAF8F5]"
+                className="text-slate-400 hover:text-slate-900 p-1 rounded-lg hover:bg-[#FAF8F5]"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <form onSubmit={handleSubmitWfhRequest} className="space-y-3 text-xs">
-              <div className="flex items-center justify-between p-1 bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl mb-1">
-                <span className="text-xs font-semibold text-[#8D6E63] ml-2">Duration:</span>
-                <div className="inline-flex rounded-lg p-0.5 bg-white border border-[#D7CCC8]/60">
+              <div className="flex items-center justify-between p-1 bg-[#FAF8F5] border border-slate-200 rounded-xl mb-1">
+                <span className="text-xs font-semibold text-slate-400 ml-2">Duration:</span>
+                <div className="inline-flex rounded-lg p-0.5 bg-white border border-slate-200/60">
                   <button
                     type="button"
                     onClick={() => {
@@ -1157,8 +1157,8 @@ export const StaffMyAttendance: React.FC = () => {
                     }}
                     className={`px-3 py-1 text-xs font-bold rounded-md transition-all ${
                       requestDurationType === 'SINGLE_DAY'
-                        ? 'bg-[#4E342E] text-white shadow-xs'
-                        : 'text-[#6D4C41] hover:text-[#2D1E18]'
+                        ? 'bg-teal-600 text-white shadow-xs'
+                        : 'text-slate-500 hover:text-slate-900'
                     }`}
                   >
                     Single Day
@@ -1168,8 +1168,8 @@ export const StaffMyAttendance: React.FC = () => {
                     onClick={() => setRequestDurationType('DATE_RANGE')}
                     className={`px-3 py-1 text-xs font-bold rounded-md transition-all ${
                       requestDurationType === 'DATE_RANGE'
-                        ? 'bg-[#4E342E] text-white shadow-xs'
-                        : 'text-[#6D4C41] hover:text-[#2D1E18]'
+                        ? 'bg-teal-600 text-white shadow-xs'
+                        : 'text-slate-500 hover:text-slate-900'
                     }`}
                   >
                     Multiple Days
@@ -1179,7 +1179,7 @@ export const StaffMyAttendance: React.FC = () => {
 
               {requestDurationType === 'SINGLE_DAY' ? (
                 <div>
-                  <label className="block text-xs font-semibold text-[#2D1E18] mb-1">Date *</label>
+                  <label className="block text-xs font-semibold text-slate-900 mb-1">Date *</label>
                   <input
                     type="date"
                     required
@@ -1188,13 +1188,13 @@ export const StaffMyAttendance: React.FC = () => {
                       setRequestStartDate(e.target.value);
                       setRequestEndDate(e.target.value);
                     }}
-                    className="w-full text-xs px-3 py-2 rounded-lg border border-[#D7CCC8] bg-[#FAF8F5] text-[#2D1E18] focus:outline-none"
+                    className="w-full text-xs px-3 py-2 rounded-lg border border-slate-200 bg-[#FAF8F5] text-slate-900 focus:outline-none"
                   />
                 </div>
               ) : (
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-[#2D1E18] mb-1">Start Date *</label>
+                    <label className="block text-xs font-semibold text-slate-900 mb-1">Start Date *</label>
                     <input
                       type="date"
                       required
@@ -1204,29 +1204,29 @@ export const StaffMyAttendance: React.FC = () => {
                         setRequestStartDate(val);
                         if (requestEndDate < val) setRequestEndDate(val);
                       }}
-                      className="w-full text-xs px-3 py-2 rounded-lg border border-[#D7CCC8] bg-[#FAF8F5] text-[#2D1E18] focus:outline-none"
+                      className="w-full text-xs px-3 py-2 rounded-lg border border-slate-200 bg-[#FAF8F5] text-slate-900 focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#2D1E18] mb-1">End Date *</label>
+                    <label className="block text-xs font-semibold text-slate-900 mb-1">End Date *</label>
                     <input
                       type="date"
                       required
                       value={requestEndDate}
                       min={requestStartDate}
                       onChange={(e) => setRequestEndDate(e.target.value)}
-                      className="w-full text-xs px-3 py-2 rounded-lg border border-[#D7CCC8] bg-[#FAF8F5] text-[#2D1E18] focus:outline-none"
+                      className="w-full text-xs px-3 py-2 rounded-lg border border-slate-200 bg-[#FAF8F5] text-slate-900 focus:outline-none"
                     />
                   </div>
                 </div>
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-[#2D1E18] mb-1">Reason Category *</label>
+                <label className="block text-xs font-semibold text-slate-900 mb-1">Reason Category *</label>
                 <select
                   value={requestReasonCategory}
                   onChange={(e) => setRequestReasonCategory(e.target.value)}
-                  className="w-full text-xs px-3 py-2 rounded-lg border border-[#D7CCC8] bg-[#FAF8F5] text-[#2D1E18] focus:outline-none"
+                  className="w-full text-xs px-3 py-2 rounded-lg border border-slate-200 bg-[#FAF8F5] text-slate-900 focus:outline-none"
                 >
                   <option value="WEATHER_DISRUPTION">Weather Disruption (Heavy Rain / Cyclone)</option>
                   <option value="ONLINE_CLASSES">Online Classes Scheduled</option>
@@ -1238,40 +1238,40 @@ export const StaffMyAttendance: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#2D1E18] mb-1">Detailed Reason *</label>
+                <label className="block text-xs font-semibold text-slate-900 mb-1">Detailed Reason *</label>
                 <textarea
                   required
                   rows={3}
                   value={requestReason}
                   onChange={(e) => setRequestReason(e.target.value)}
                   placeholder="Explain why you are requesting to work from home..."
-                  className="w-full text-xs px-3 py-2 rounded-lg border border-[#D7CCC8] bg-[#FAF8F5] text-[#2D1E18] focus:outline-none"
+                  className="w-full text-xs px-3 py-2 rounded-lg border border-slate-200 bg-[#FAF8F5] text-slate-900 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#2D1E18] mb-1">Teaching Notes / Plan (Optional)</label>
+                <label className="block text-xs font-semibold text-slate-900 mb-1">Teaching Notes / Plan (Optional)</label>
                 <textarea
                   rows={2}
                   value={requestNotes}
                   onChange={(e) => setRequestNotes(e.target.value)}
                   placeholder="Online class schedule, Google Meet plans, or topics covered..."
-                  className="w-full text-xs px-3 py-2 rounded-lg border border-[#D7CCC8] bg-[#FAF8F5] text-[#2D1E18] focus:outline-none"
+                  className="w-full text-xs px-3 py-2 rounded-lg border border-slate-200 bg-[#FAF8F5] text-slate-900 focus:outline-none"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#D7CCC8]">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={() => setRequestModalOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-[#D7CCC8] text-[#6D4C41] hover:bg-[#FAF8F5] text-xs font-semibold"
+                  className="px-4 py-2 rounded-xl border border-slate-200 text-slate-500 hover:bg-[#FAF8F5] text-xs font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={requestSubmitting}
-                  className="px-5 py-2 rounded-xl bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-bold shadow-sm disabled:opacity-50 flex items-center gap-1.5"
+                  className="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm disabled:opacity-50 flex items-center gap-1.5"
                 >
                   {requestSubmitting ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
                   <span>{requestSubmitting ? 'Submitting...' : 'Submit Request'}</span>
@@ -1287,44 +1287,44 @@ export const StaffMyAttendance: React.FC = () => {
       {/* ========================================================= */}
       {classActionTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white rounded-2xl max-w-md w-full p-4 sm:p-6 border border-[#D7CCC8] shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-[#D7CCC8]">
+          <div className="bg-white rounded-2xl max-w-md w-full p-4 sm:p-6 border border-slate-200 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <div>
-                <h3 className="text-base font-bold text-[#2D1E18] flex items-center gap-2">
-                  <Video className="w-5 h-5 text-[#8D6E63]" />
+                <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <Video className="w-5 h-5 text-slate-400" />
                   {classActionStatus === 'CONDUCTED' ? 'Mark Class Conducted' : 'Report Class Cancellation'}
                 </h3>
-                <p className="text-xs text-[#6D4C41]">
+                <p className="text-xs text-slate-500">
                   {classActionTarget.batchName} • {classActionTarget.subjectName}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setClassActionTarget(null)}
-                className="text-[#8D6E63] hover:text-[#2D1E18] p-1 rounded-lg hover:bg-[#FAF8F5]"
+                className="text-slate-400 hover:text-slate-900 p-1 rounded-lg hover:bg-[#FAF8F5]"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <form onSubmit={handleUpdateOnlineClassStatus} className="space-y-3 text-xs">
-              <div className="p-3 bg-[#FAF8F5] rounded-xl border border-[#D7CCC8] space-y-1">
+              <div className="p-3 bg-[#FAF8F5] rounded-xl border border-slate-200 space-y-1">
                 <div className="flex justify-between">
-                  <span className="text-[#8D6E63]">Subject:</span>
-                  <span className="font-bold text-[#2D1E18]">{classActionTarget.subjectName}</span>
+                  <span className="text-slate-400">Subject:</span>
+                  <span className="font-bold text-slate-900">{classActionTarget.subjectName}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#8D6E63]">Batch:</span>
-                  <span className="font-semibold text-[#2D1E18]">{classActionTarget.batchName}</span>
+                  <span className="text-slate-400">Batch:</span>
+                  <span className="font-semibold text-slate-900">{classActionTarget.batchName}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#8D6E63]">Scheduled Time:</span>
-                  <span className="font-semibold text-[#2D1E18]">{classActionTarget.scheduledTime}</span>
+                  <span className="text-slate-400">Scheduled Time:</span>
+                  <span className="font-semibold text-slate-900">{classActionTarget.scheduledTime}</span>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                <label className="block text-xs font-semibold text-slate-900 mb-1">
                   {classActionStatus === 'CONDUCTED'
                     ? 'Topics Covered / Delivery Remarks (Optional)'
                     : 'Cancellation Reason *'}
@@ -1339,15 +1339,15 @@ export const StaffMyAttendance: React.FC = () => {
                       ? 'e.g. Chapter 4 Newton Laws solved problems, all students attended via Google Meet...'
                       : 'e.g. Heavy network outage, rescheduled to tomorrow...'
                   }
-                  className="w-full text-xs px-3 py-2 rounded-lg border border-[#D7CCC8] bg-[#FAF8F5] text-[#2D1E18] focus:outline-none"
+                  className="w-full text-xs px-3 py-2 rounded-lg border border-slate-200 bg-[#FAF8F5] text-slate-900 focus:outline-none"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#D7CCC8]">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={() => setClassActionTarget(null)}
-                  className="px-4 py-2 rounded-xl border border-[#D7CCC8] text-[#6D4C41] hover:bg-[#FAF8F5] text-xs font-semibold"
+                  className="px-4 py-2 rounded-xl border border-slate-200 text-slate-500 hover:bg-[#FAF8F5] text-xs font-semibold"
                 >
                   Cancel
                 </button>

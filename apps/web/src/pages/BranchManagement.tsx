@@ -520,15 +520,15 @@ export const BranchManagement: React.FC = () => {
       )}
 
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white p-6 rounded-2xl border border-[#D7CCC8] shadow-sm">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
         <div>
           <div className="flex items-center gap-2.5">
-            <span className="p-2 rounded-xl bg-[#4E342E]/10 text-[#4E342E]">
-              <Building2 className="w-6 h-6 text-[#4E342E]" />
+            <span className="p-2 rounded-xl bg-blue-600/10 text-blue-600">
+              <Building2 className="w-6 h-6 text-blue-600" />
             </span>
             <div>
-              <h1 className="text-xl font-bold text-[#2D1E18]">Multi-Branch Institute Hub</h1>
-              <p className="text-xs text-[#6D4C41]">
+              <h1 className="text-xl font-bold text-slate-900">Multi-Branch Institute Hub</h1>
+              <p className="text-xs text-slate-500">
                 Consolidated and individual branch operations for {activeInstitute?.name || 'Tuition Institute'}
               </p>
             </div>
@@ -539,21 +539,21 @@ export const BranchManagement: React.FC = () => {
           <button
             onClick={fetchBranches}
             disabled={loading}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#D7CCC8] text-xs font-semibold text-[#4E342E] hover:bg-[#F7F2EF] transition"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-blue-600 hover:bg-slate-50 transition"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </button>
           <button
             onClick={() => handleOpenTransferModal()}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#6D4C41] text-[#4E342E] text-xs font-bold hover:bg-[#F7F2EF] transition shadow-sm"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-500 text-blue-600 text-xs font-bold hover:bg-slate-50 transition shadow-sm"
           >
-            <ArrowRightLeft className="w-3.5 h-3.5 text-[#6D4C41]" />
+            <ArrowRightLeft className="w-3.5 h-3.5 text-slate-500" />
             Transfer Student
           </button>
           <button
             onClick={handleOpenCreateModal}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#4E342E] text-white text-xs font-bold hover:bg-[#3E2723] transition shadow-md shadow-[#4E342E]/20"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition shadow-md shadow-blue-600/20"
           >
             <Plus className="w-4 h-4" />
             Add New Branch
@@ -563,35 +563,35 @@ export const BranchManagement: React.FC = () => {
 
       {/* KPI Metrics */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-        <div className="bg-white p-4 rounded-xl border border-[#D7CCC8] shadow-sm">
-          <div className="flex items-center justify-between text-[#6D4C41] text-xs font-semibold mb-1">
+        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <div className="flex items-center justify-between text-slate-500 text-xs font-semibold mb-1">
             <span>Total Branches</span>
-            <Building2 className="w-4 h-4 text-[#8D6E63]" />
+            <Building2 className="w-4 h-4 text-slate-400" />
           </div>
-          <div className="text-2xl font-black text-[#2D1E18]">{consolidated?.overview?.totalBranches || branches.length}</div>
-          <p className="text-[11px] text-[#8D6E63] mt-1">{consolidated?.overview?.activeBranches || branches.filter(b => b.isActive).length} active branches</p>
+          <div className="text-2xl font-black text-slate-900">{consolidated?.overview?.totalBranches || branches.length}</div>
+          <p className="text-[11px] text-slate-400 mt-1">{consolidated?.overview?.activeBranches || branches.filter(b => b.isActive).length} active branches</p>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-[#D7CCC8] shadow-sm">
-          <div className="flex items-center justify-between text-[#6D4C41] text-xs font-semibold mb-1">
+        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <div className="flex items-center justify-between text-slate-500 text-xs font-semibold mb-1">
             <span>Enrolled Students</span>
-            <GraduationCap className="w-4 h-4 text-[#8D6E63]" />
+            <GraduationCap className="w-4 h-4 text-slate-400" />
           </div>
-          <div className="text-2xl font-black text-[#2D1E18]">{consolidated?.overview?.totalStudentsCount || 0}</div>
-          <p className="text-[11px] text-[#8D6E63] mt-1">Across all branches</p>
+          <div className="text-2xl font-black text-slate-900">{consolidated?.overview?.totalStudentsCount || 0}</div>
+          <p className="text-[11px] text-slate-400 mt-1">Across all branches</p>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-[#D7CCC8] shadow-sm">
-          <div className="flex items-center justify-between text-[#6D4C41] text-xs font-semibold mb-1">
+        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <div className="flex items-center justify-between text-slate-500 text-xs font-semibold mb-1">
             <span>Staff Deployments</span>
-            <Users className="w-4 h-4 text-[#8D6E63]" />
+            <Users className="w-4 h-4 text-slate-400" />
           </div>
-          <div className="text-2xl font-black text-[#2D1E18]">{consolidated?.overview?.totalStaffAssignments || 0}</div>
-          <p className="text-[11px] text-[#8D6E63] mt-1">Primary & multi-branch</p>
+          <div className="text-2xl font-black text-slate-900">{consolidated?.overview?.totalStaffAssignments || 0}</div>
+          <p className="text-[11px] text-slate-400 mt-1">Primary & multi-branch</p>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-[#D7CCC8] shadow-sm">
-          <div className="flex items-center justify-between text-[#6D4C41] text-xs font-semibold mb-1">
+        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <div className="flex items-center justify-between text-slate-500 text-xs font-semibold mb-1">
             <span>Today's Check-ins</span>
             <Compass className="w-4 h-4 text-emerald-600" />
           </div>
@@ -599,31 +599,31 @@ export const BranchManagement: React.FC = () => {
           <p className="text-[11px] text-emerald-600 mt-1">Live verified attendance</p>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-[#D7CCC8] shadow-sm col-span-2 lg:col-span-1">
-          <div className="flex items-center justify-between text-[#6D4C41] text-xs font-semibold mb-1">
+        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm col-span-2 lg:col-span-1">
+          <div className="flex items-center justify-between text-slate-500 text-xs font-semibold mb-1">
             <span>Total Collections</span>
             <DollarSign className="w-4 h-4 text-emerald-700" />
           </div>
-          <div className="text-2xl font-black text-[#2D1E18]">
+          <div className="text-2xl font-black text-slate-900">
             ₹{(consolidated?.overview?.totalCollections || 0).toLocaleString('en-IN')}
           </div>
-          <p className="text-[11px] text-[#8D6E63] mt-1">Consolidated fee revenue</p>
+          <p className="text-[11px] text-slate-400 mt-1">Consolidated fee revenue</p>
         </div>
       </div>
 
       {/* Search & Filter */}
       <div className="flex items-center justify-between gap-4">
         <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-[#8D6E63] absolute left-3.5 top-3" />
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
           <input
             type="text"
             placeholder="Search branches by name, code, or city..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-white rounded-xl border border-[#D7CCC8] text-xs focus:outline-none focus:ring-2 focus:ring-[#6D4C41]"
+            className="w-full pl-10 pr-4 py-2 bg-white rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-slate-500"
           />
         </div>
-        <div className="text-xs text-[#6D4C41] font-semibold">
+        <div className="text-xs text-slate-500 font-semibold">
           Showing {filteredBranches.length} of {branches.length} branches
         </div>
       </div>
@@ -638,18 +638,18 @@ export const BranchManagement: React.FC = () => {
             <div
               key={branch.id}
               className={`bg-white rounded-2xl border transition-all duration-200 overflow-hidden shadow-sm hover:shadow-md ${
-                isActive ? 'border-[#D7CCC8]' : 'border-rose-200 bg-rose-50/20 opacity-85'
+                isActive ? 'border-slate-200' : 'border-rose-200 bg-rose-50/20 opacity-85'
               }`}
             >
               {/* Card Header */}
-              <div className="p-5 border-b border-[#D7CCC8]/60 bg-gradient-to-b from-white to-[#F7F2EF]/40">
+              <div className="p-5 border-b border-slate-200/60 bg-gradient-to-b from-white to-slate-50/40">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-2">
-                      <h3 className="text-base font-bold text-[#2D1E18]">{branch.name}</h3>
+                      <h3 className="text-base font-bold text-slate-900">{branch.name}</h3>
                     </div>
                     <div className="flex items-center gap-2 mt-1">
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#4E342E]/10 text-[#4E342E]">
+                      <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-600/10 text-blue-600">
                         Code: {branch.code}
                       </span>
                       {isHQ && (
@@ -671,8 +671,8 @@ export const BranchManagement: React.FC = () => {
                 </div>
 
                 {/* Address snippet */}
-                <div className="flex items-center gap-1.5 text-xs text-[#6D4C41] mt-3">
-                  <MapPin className="w-3.5 h-3.5 text-[#8D6E63] shrink-0" />
+                <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-3">
+                  <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                   <span className="truncate">
                     {[branch.address, branch.city, branch.state, branch.pincode].filter(Boolean).join(', ') || 'No address configured'}
                   </span>
@@ -681,27 +681,27 @@ export const BranchManagement: React.FC = () => {
 
               {/* Card Body Metrics */}
               <div className="p-5 space-y-3 text-xs">
-                <div className="grid grid-cols-2 gap-2 bg-[#F7F2EF] p-3 rounded-xl border border-[#D7CCC8]/60">
+                <div className="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200/60">
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-[#8D6E63] block">Students</span>
-                    <span className="text-sm font-extrabold text-[#2D1E18]">
+                    <span className="text-[10px] uppercase font-bold text-slate-400 block">Students</span>
+                    <span className="text-sm font-extrabold text-slate-900">
                       {branch.metrics?.activeStudentsCount ?? branch._count?.studentEnrollments ?? 0}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-[#8D6E63] block">Batches</span>
-                    <span className="text-sm font-extrabold text-[#2D1E18]">
+                    <span className="text-[10px] uppercase font-bold text-slate-400 block">Batches</span>
+                    <span className="text-sm font-extrabold text-slate-900">
                       {branch.metrics?.activeBatches ?? branch._count?.batches ?? 0}
                     </span>
                   </div>
                   <div className="mt-1">
-                    <span className="text-[10px] uppercase font-bold text-[#8D6E63] block">Staff</span>
-                    <span className="text-sm font-extrabold text-[#2D1E18]">
+                    <span className="text-[10px] uppercase font-bold text-slate-400 block">Staff</span>
+                    <span className="text-sm font-extrabold text-slate-900">
                       {branch.metrics?.activeStaffCount ?? branch._count?.staffAssignments ?? 0}
                     </span>
                   </div>
                   <div className="mt-1">
-                    <span className="text-[10px] uppercase font-bold text-[#8D6E63] block">Today's Check-ins</span>
+                    <span className="text-[10px] uppercase font-bold text-slate-400 block">Today's Check-ins</span>
                     <span className="text-sm font-extrabold text-emerald-700">
                       {branch.metrics?.todayCheckIns ?? branch._count?.attendanceSessions ?? 0}
                     </span>
@@ -709,23 +709,23 @@ export const BranchManagement: React.FC = () => {
                 </div>
 
                 {/* Operations & Geofence info */}
-                <div className="space-y-1.5 text-[11px] text-[#5D4037]">
+                <div className="space-y-1.5 text-[11px] text-slate-700">
                   <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-1 text-[#6D4C41]">
-                      <Clock className="w-3 h-3 text-[#8D6E63]" /> Timings:
+                    <span className="flex items-center gap-1 text-slate-500">
+                      <Clock className="w-3 h-3 text-slate-400" /> Timings:
                     </span>
                     <span className="font-semibold">{branch.workStartTime || '08:30'} - {branch.workEndTime || '18:30'}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-1 text-[#6D4C41]">
-                      <Compass className="w-3 h-3 text-[#8D6E63]" /> Geofence:
+                    <span className="flex items-center gap-1 text-slate-500">
+                      <Compass className="w-3 h-3 text-slate-400" /> Geofence:
                     </span>
                     <span className="font-semibold">
                       {branch.latitude != null && branch.longitude != null ? `${branch.geofenceRadius}m radius` : 'Default HQ geofence'}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-1 text-[#6D4C41]">
+                    <span className="flex items-center gap-1 text-slate-500">
                       <DollarSign className="w-3 h-3 text-emerald-700" /> Revenue:
                     </span>
                     <span className="font-semibold text-emerald-800">
@@ -736,16 +736,16 @@ export const BranchManagement: React.FC = () => {
               </div>
 
               {/* Card Footer Actions */}
-              <div className="px-5 py-3 bg-white border-t border-[#D7CCC8]/60 flex items-center justify-between gap-2">
+              <div className="px-5 py-3 bg-white border-t border-slate-200/60 flex items-center justify-between gap-2">
                 <button
                   onClick={() => openBranchDetails(branch)}
-                  className="flex-1 py-1.5 px-3 rounded-lg bg-[#F7F2EF] hover:bg-[#D7CCC8]/40 text-[#4E342E] text-xs font-bold transition flex items-center justify-center gap-1.5"
+                  className="flex-1 py-1.5 px-3 rounded-lg bg-slate-50 hover:bg-slate-200/40 text-blue-600 text-xs font-bold transition flex items-center justify-center gap-1.5"
                 >
                   <Eye className="w-3.5 h-3.5" /> View Details
                 </button>
                 <button
                   onClick={() => handleOpenEditModal(branch)}
-                  className="py-1.5 px-3 rounded-lg border border-[#D7CCC8] hover:bg-[#F7F2EF] text-[#4E342E] text-xs font-semibold transition"
+                  className="py-1.5 px-3 rounded-lg border border-slate-200 hover:bg-slate-50 text-blue-600 text-xs font-semibold transition"
                 >
                   Edit
                 </button>
@@ -776,9 +776,9 @@ export const BranchManagement: React.FC = () => {
       {/* Branch Detail Modal / Drawer */}
       {selectedBranch && (
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-4xl max-h-[90vh] rounded-2xl shadow-2xl border border-[#D7CCC8] flex flex-col overflow-hidden animate-in fade-in zoom-in-95">
+          <div className="bg-white w-full max-w-4xl max-h-[90vh] rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-in fade-in zoom-in-95">
             {/* Modal Header */}
-            <div className="px-6 py-4 bg-[#3E2723] text-white flex items-center justify-between">
+            <div className="px-6 py-4 bg-blue-700 text-white flex items-center justify-between">
               <div>
                 <div className="flex items-center gap-2">
                   <Building2 className="w-5 h-5 text-amber-300" />
@@ -787,12 +787,12 @@ export const BranchManagement: React.FC = () => {
                     {selectedBranch.code}
                   </span>
                   {selectedBranch.isDefault && (
-                    <span className="px-2 py-0.5 rounded text-xs font-bold bg-amber-400 text-[#3E2723]">
+                    <span className="px-2 py-0.5 rounded text-xs font-bold bg-amber-400 text-blue-700">
                       Headquarters
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-[#D7CCC8] mt-0.5">
+                <p className="text-xs text-slate-200 mt-0.5">
                   {selectedBranch.city ? `${selectedBranch.city}, ` : ''}{selectedBranch.state || 'Physical Branch'}
                 </p>
               </div>
@@ -805,7 +805,7 @@ export const BranchManagement: React.FC = () => {
             </div>
 
             {/* Sub-navigation tabs */}
-            <div className="flex border-b border-[#D7CCC8] bg-[#F7F2EF] px-6 gap-2">
+            <div className="flex border-b border-slate-200 bg-slate-50 px-6 gap-2">
               {[
                 { id: 'overview', label: 'Overview & Metrics' },
                 { id: 'staff', label: `Staff (${branchDetailData?.staffAssignments?.length ?? selectedBranch.metrics?.activeStaffCount ?? 0})` },
@@ -818,8 +818,8 @@ export const BranchManagement: React.FC = () => {
                   onClick={() => setDetailTab(tab.id as any)}
                   className={`py-3 px-3.5 text-xs font-bold border-b-2 transition -mb-px ${
                     detailTab === tab.id
-                      ? 'border-[#4E342E] text-[#4E342E]'
-                      : 'border-transparent text-[#8D6E63] hover:text-[#4E342E]'
+                      ? 'border-blue-600 text-blue-600'
+                      : 'border-transparent text-slate-400 hover:text-blue-600'
                   }`}
                 >
                   {tab.label}
@@ -830,8 +830,8 @@ export const BranchManagement: React.FC = () => {
             {/* Modal Body */}
             <div className="p-6 overflow-y-auto flex-1 space-y-4">
               {detailLoading ? (
-                <div className="py-16 text-center text-xs text-[#8D6E63]">
-                  <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-[#4E342E]" />
+                <div className="py-16 text-center text-xs text-slate-400">
+                  <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-blue-600" />
                   Loading branch operational details...
                 </div>
               ) : (
@@ -839,49 +839,49 @@ export const BranchManagement: React.FC = () => {
                   {detailTab === 'overview' && (
                     <div className="space-y-4">
                       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                        <div className="bg-[#F7F2EF] p-4 rounded-xl border border-[#D7CCC8]/60">
-                          <span className="text-[10px] font-bold uppercase text-[#8D6E63] block">Active Students</span>
-                          <span className="text-xl font-black text-[#2D1E18]">
+                        <div className="bg-slate-50 p-4 rounded-xl border border-slate-200/60">
+                          <span className="text-[10px] font-bold uppercase text-slate-400 block">Active Students</span>
+                          <span className="text-xl font-black text-slate-900">
                             {branchDetailData?.metrics?.activeStudentsCount || 0}
                           </span>
                         </div>
-                        <div className="bg-[#F7F2EF] p-4 rounded-xl border border-[#D7CCC8]/60">
-                          <span className="text-[10px] font-bold uppercase text-[#8D6E63] block">Active Batches</span>
-                          <span className="text-xl font-black text-[#2D1E18]">
+                        <div className="bg-slate-50 p-4 rounded-xl border border-slate-200/60">
+                          <span className="text-[10px] font-bold uppercase text-slate-400 block">Active Batches</span>
+                          <span className="text-xl font-black text-slate-900">
                             {branchDetailData?.metrics?.activeBatches || 0}
                           </span>
                         </div>
-                        <div className="bg-[#F7F2EF] p-4 rounded-xl border border-[#D7CCC8]/60">
-                          <span className="text-[10px] font-bold uppercase text-[#8D6E63] block">Assigned Staff</span>
-                          <span className="text-xl font-black text-[#2D1E18]">
+                        <div className="bg-slate-50 p-4 rounded-xl border border-slate-200/60">
+                          <span className="text-[10px] font-bold uppercase text-slate-400 block">Assigned Staff</span>
+                          <span className="text-xl font-black text-slate-900">
                             {branchDetailData?.metrics?.activeStaffCount || 0}
                           </span>
                         </div>
-                        <div className="bg-[#F7F2EF] p-4 rounded-xl border border-[#D7CCC8]/60">
-                          <span className="text-[10px] font-bold uppercase text-[#8D6E63] block">Total Collections</span>
+                        <div className="bg-slate-50 p-4 rounded-xl border border-slate-200/60">
+                          <span className="text-[10px] font-bold uppercase text-slate-400 block">Total Collections</span>
                           <span className="text-xl font-black text-emerald-800">
                             ₹{(branchDetailData?.metrics?.totalCollections || 0).toLocaleString('en-IN')}
                           </span>
                         </div>
                       </div>
 
-                      <div className="bg-white p-4 rounded-xl border border-[#D7CCC8] space-y-2 text-xs">
-                        <h4 className="font-bold text-[#2D1E18] text-sm">Branch Contact & Location</h4>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[#5D4037] pt-2">
+                      <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-2 text-xs">
+                        <h4 className="font-bold text-slate-900 text-sm">Branch Contact & Location</h4>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-slate-700 pt-2">
                           <div>
-                            <span className="font-semibold text-[#8D6E63] block">Address</span>
+                            <span className="font-semibold text-slate-400 block">Address</span>
                             <span>{selectedBranch.address || 'Not specified'}</span>
                           </div>
                           <div>
-                            <span className="font-semibold text-[#8D6E63] block">City & State</span>
+                            <span className="font-semibold text-slate-400 block">City & State</span>
                             <span>{[selectedBranch.city, selectedBranch.state, selectedBranch.pincode].filter(Boolean).join(', ') || 'Not specified'}</span>
                           </div>
                           <div>
-                            <span className="font-semibold text-[#8D6E63] block">Phone</span>
+                            <span className="font-semibold text-slate-400 block">Phone</span>
                             <span>{selectedBranch.phone || 'Not provided'}</span>
                           </div>
                           <div>
-                            <span className="font-semibold text-[#8D6E63] block">Email</span>
+                            <span className="font-semibold text-slate-400 block">Email</span>
                             <span>{selectedBranch.email || 'Not provided'}</span>
                           </div>
                         </div>
@@ -892,18 +892,18 @@ export const BranchManagement: React.FC = () => {
                   {detailTab === 'staff' && (
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
-                        <h4 className="text-sm font-bold text-[#2D1E18]">Staff Assigned to this Branch</h4>
+                        <h4 className="text-sm font-bold text-slate-900">Staff Assigned to this Branch</h4>
                         <button
                           onClick={handleOpenAssignStaff}
-                          className="flex items-center gap-1 px-3 py-1.5 bg-[#4E342E] text-white rounded-lg text-xs font-semibold hover:bg-[#3E2723]"
+                          className="flex items-center gap-1 px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-semibold hover:bg-blue-700"
                         >
                           <Plus className="w-3.5 h-3.5" /> Assign Staff
                         </button>
                       </div>
 
-                      <div className="border border-[#D7CCC8] rounded-xl overflow-hidden">
+                      <div className="border border-slate-200 rounded-xl overflow-hidden">
                         <table className="w-full text-xs text-left">
-                          <thead className="bg-[#F7F2EF] border-b border-[#D7CCC8] text-[#6D4C41] font-bold">
+                          <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold">
                             <tr>
                               <th className="p-3">Staff Member</th>
                               <th className="p-3">Assignment Type</th>
@@ -912,27 +912,27 @@ export const BranchManagement: React.FC = () => {
                               <th className="p-3">Status</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-[#D7CCC8]/60">
+                          <tbody className="divide-y divide-slate-200/60">
                             {branchDetailData?.staffAssignments?.length > 0 ? (
                               branchDetailData.staffAssignments.map((a: any) => (
-                                <tr key={a.id} className="hover:bg-[#F7F2EF]/40">
-                                  <td className="p-3 font-semibold text-[#2D1E18]">
+                                <tr key={a.id} className="hover:bg-slate-50/40">
+                                  <td className="p-3 font-semibold text-slate-900">
                                     <div>{a.staffProfile?.user?.fullName || 'Staff'}</div>
-                                    <div className="text-[10px] text-[#8D6E63]">{a.staffProfile?.employeeCode || a.staffProfile?.designation}</div>
+                                    <div className="text-[10px] text-slate-400">{a.staffProfile?.employeeCode || a.staffProfile?.designation}</div>
                                   </td>
                                   <td className="p-3">
                                     <span
                                       className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                                         a.isPrimary
                                           ? 'bg-amber-100 text-amber-800'
-                                          : 'bg-[#4E342E]/10 text-[#4E342E]'
+                                          : 'bg-blue-600/10 text-blue-600'
                                       }`}
                                     >
                                       {a.isPrimary ? 'PRIMARY' : a.assignmentType}
                                     </span>
                                   </td>
-                                  <td className="p-3 text-[#5D4037]">{a.role}</td>
-                                  <td className="p-3 text-[#8D6E63]">
+                                  <td className="p-3 text-slate-700">{a.role}</td>
+                                  <td className="p-3 text-slate-400">
                                     {a.effectiveFrom ? new Date(a.effectiveFrom).toLocaleDateString() : '—'}
                                     {a.effectiveTo ? ` to ${new Date(a.effectiveTo).toLocaleDateString()}` : ' (Ongoing)'}
                                   </td>
@@ -943,7 +943,7 @@ export const BranchManagement: React.FC = () => {
                               ))
                             ) : (
                               <tr>
-                                <td colSpan={5} className="p-6 text-center text-[#8D6E63]">
+                                <td colSpan={5} className="p-6 text-center text-slate-400">
                                   No staff currently assigned to this branch.
                                 </td>
                               </tr>
@@ -957,18 +957,18 @@ export const BranchManagement: React.FC = () => {
                   {detailTab === 'students' && (
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
-                        <h4 className="text-sm font-bold text-[#2D1E18]">Students Enrolled at this Branch</h4>
+                        <h4 className="text-sm font-bold text-slate-900">Students Enrolled at this Branch</h4>
                         <button
                           onClick={() => handleOpenTransferModal()}
-                          className="flex items-center gap-1 px-3 py-1.5 bg-[#4E342E] text-white rounded-lg text-xs font-semibold hover:bg-[#3E2723]"
+                          className="flex items-center gap-1 px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-semibold hover:bg-blue-700"
                         >
                           <ArrowRightLeft className="w-3.5 h-3.5" /> Transfer Student
                         </button>
                       </div>
 
-                      <div className="border border-[#D7CCC8] rounded-xl overflow-hidden">
+                      <div className="border border-slate-200 rounded-xl overflow-hidden">
                         <table className="w-full text-xs text-left">
-                          <thead className="bg-[#F7F2EF] border-b border-[#D7CCC8] text-[#6D4C41] font-bold">
+                          <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold">
                             <tr>
                               <th className="p-3">Student Name</th>
                               <th className="p-3">Admission / Roll No</th>
@@ -977,14 +977,14 @@ export const BranchManagement: React.FC = () => {
                               <th className="p-3 text-right">Actions</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-[#D7CCC8]/60">
+                          <tbody className="divide-y divide-slate-200/60">
                             {branchDetailData?.studentEnrollments?.length > 0 ? (
                               branchDetailData.studentEnrollments.map((enr: any) => (
-                                <tr key={enr.id} className="hover:bg-[#F7F2EF]/40">
-                                  <td className="p-3 font-semibold text-[#2D1E18]">
+                                <tr key={enr.id} className="hover:bg-slate-50/40">
+                                  <td className="p-3 font-semibold text-slate-900">
                                     {enr.student?.user?.fullName || enr.student?.firstName || 'Student'}
                                   </td>
-                                  <td className="p-3 text-[#5D4037]">
+                                  <td className="p-3 text-slate-700">
                                     {enr.student?.admissionNumber || enr.student?.rollNumber || '—'}
                                   </td>
                                   <td className="p-3">
@@ -998,13 +998,13 @@ export const BranchManagement: React.FC = () => {
                                       </span>
                                     )}
                                   </td>
-                                  <td className="p-3 text-[#8D6E63]">
+                                  <td className="p-3 text-slate-400">
                                     {enr.enrolledAt ? new Date(enr.enrolledAt).toLocaleDateString() : '—'}
                                   </td>
                                   <td className="p-3 text-right">
                                     <button
                                       onClick={() => handleOpenTransferModal(enr.studentId)}
-                                      className="text-xs font-bold text-[#6D4C41] hover:underline"
+                                      className="text-xs font-bold text-slate-500 hover:underline"
                                     >
                                       Transfer
                                     </button>
@@ -1013,7 +1013,7 @@ export const BranchManagement: React.FC = () => {
                               ))
                             ) : (
                               <tr>
-                                <td colSpan={5} className="p-6 text-center text-[#8D6E63]">
+                                <td colSpan={5} className="p-6 text-center text-slate-400">
                                   No students enrolled in this branch yet.
                                 </td>
                               </tr>
@@ -1026,10 +1026,10 @@ export const BranchManagement: React.FC = () => {
 
                   {detailTab === 'batches' && (
                     <div className="space-y-4">
-                      <h4 className="text-sm font-bold text-[#2D1E18]">Academic Batches at this Branch</h4>
-                      <div className="border border-[#D7CCC8] rounded-xl overflow-hidden">
+                      <h4 className="text-sm font-bold text-slate-900">Academic Batches at this Branch</h4>
+                      <div className="border border-slate-200 rounded-xl overflow-hidden">
                         <table className="w-full text-xs text-left">
-                          <thead className="bg-[#F7F2EF] border-b border-[#D7CCC8] text-[#6D4C41] font-bold">
+                          <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold">
                             <tr>
                               <th className="p-3">Batch Name</th>
                               <th className="p-3">Code</th>
@@ -1037,13 +1037,13 @@ export const BranchManagement: React.FC = () => {
                               <th className="p-3">Status</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-[#D7CCC8]/60">
+                          <tbody className="divide-y divide-slate-200/60">
                             {branchDetailData?.batches?.length > 0 ? (
                               branchDetailData.batches.map((b: any) => (
-                                <tr key={b.id} className="hover:bg-[#F7F2EF]/40">
-                                  <td className="p-3 font-semibold text-[#2D1E18]">{b.name}</td>
-                                  <td className="p-3 text-[#5D4037]">{b.code || '—'}</td>
-                                  <td className="p-3 text-[#8D6E63]">{b.academicYear}</td>
+                                <tr key={b.id} className="hover:bg-slate-50/40">
+                                  <td className="p-3 font-semibold text-slate-900">{b.name}</td>
+                                  <td className="p-3 text-slate-700">{b.code || '—'}</td>
+                                  <td className="p-3 text-slate-400">{b.academicYear}</td>
                                   <td className="p-3">
                                     <span
                                       className={`px-2 py-0.5 rounded text-[10px] font-bold ${
@@ -1057,7 +1057,7 @@ export const BranchManagement: React.FC = () => {
                               ))
                             ) : (
                               <tr>
-                                <td colSpan={4} className="p-6 text-center text-[#8D6E63]">
+                                <td colSpan={4} className="p-6 text-center text-slate-400">
                                   No batches assigned to this branch yet.
                                 </td>
                               </tr>
@@ -1070,49 +1070,49 @@ export const BranchManagement: React.FC = () => {
 
                   {detailTab === 'geofence' && (
                     <div className="space-y-4 text-xs">
-                      <div className="bg-[#F7F2EF] p-4 rounded-xl border border-[#D7CCC8] space-y-2">
-                        <h4 className="font-bold text-[#2D1E18] text-sm flex items-center gap-2">
-                          <Compass className="w-4 h-4 text-[#6D4C41]" /> Attendance GPS & Geofence Verification
+                      <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+                        <h4 className="font-bold text-slate-900 text-sm flex items-center gap-2">
+                          <Compass className="w-4 h-4 text-slate-500" /> Attendance GPS & Geofence Verification
                         </h4>
-                        <p className="text-[#6D4C41]">
+                        <p className="text-slate-500">
                           Staff members checking in to this branch are validated against these coordinates.
                         </p>
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2">
                           <div>
-                            <span className="font-semibold text-[#8D6E63] block">Latitude</span>
-                            <span className="font-bold text-[#2D1E18]">{selectedBranch.latitude ?? 'Not set'}</span>
+                            <span className="font-semibold text-slate-400 block">Latitude</span>
+                            <span className="font-bold text-slate-900">{selectedBranch.latitude ?? 'Not set'}</span>
                           </div>
                           <div>
-                            <span className="font-semibold text-[#8D6E63] block">Longitude</span>
-                            <span className="font-bold text-[#2D1E18]">{selectedBranch.longitude ?? 'Not set'}</span>
+                            <span className="font-semibold text-slate-400 block">Longitude</span>
+                            <span className="font-bold text-slate-900">{selectedBranch.longitude ?? 'Not set'}</span>
                           </div>
                           <div>
-                            <span className="font-semibold text-[#8D6E63] block">Permitted Radius</span>
-                            <span className="font-bold text-[#2D1E18]">{selectedBranch.geofenceRadius} metres</span>
+                            <span className="font-semibold text-slate-400 block">Permitted Radius</span>
+                            <span className="font-bold text-slate-900">{selectedBranch.geofenceRadius} metres</span>
                           </div>
                           <div>
-                            <span className="font-semibold text-[#8D6E63] block">Accuracy Threshold</span>
-                            <span className="font-bold text-[#2D1E18]">{selectedBranch.gpsAccuracyThreshold} metres</span>
+                            <span className="font-semibold text-slate-400 block">Accuracy Threshold</span>
+                            <span className="font-bold text-slate-900">{selectedBranch.gpsAccuracyThreshold} metres</span>
                           </div>
                         </div>
                       </div>
 
-                      <div className="bg-white p-4 rounded-xl border border-[#D7CCC8] space-y-2">
-                        <h4 className="font-bold text-[#2D1E18] text-sm flex items-center gap-2">
-                          <Clock className="w-4 h-4 text-[#6D4C41]" /> Shift Timings & Working Days
+                      <div className="bg-white p-4 rounded-xl border border-slate-200 space-y-2">
+                        <h4 className="font-bold text-slate-900 text-sm flex items-center gap-2">
+                          <Clock className="w-4 h-4 text-slate-500" /> Shift Timings & Working Days
                         </h4>
                         <div className="grid grid-cols-2 md:grid-cols-3 gap-3 pt-2">
                           <div>
-                            <span className="font-semibold text-[#8D6E63] block">Work Start Time</span>
-                            <span className="font-bold text-[#2D1E18]">{selectedBranch.workStartTime || '08:30'}</span>
+                            <span className="font-semibold text-slate-400 block">Work Start Time</span>
+                            <span className="font-bold text-slate-900">{selectedBranch.workStartTime || '08:30'}</span>
                           </div>
                           <div>
-                            <span className="font-semibold text-[#8D6E63] block">Work End Time</span>
-                            <span className="font-bold text-[#2D1E18]">{selectedBranch.workEndTime || '18:30'}</span>
+                            <span className="font-semibold text-slate-400 block">Work End Time</span>
+                            <span className="font-bold text-slate-900">{selectedBranch.workEndTime || '18:30'}</span>
                           </div>
                           <div>
-                            <span className="font-semibold text-[#8D6E63] block">Late Grace Window</span>
-                            <span className="font-bold text-[#2D1E18]">{selectedBranch.lateGraceMinutes} minutes</span>
+                            <span className="font-semibold text-slate-400 block">Late Grace Window</span>
+                            <span className="font-bold text-slate-900">{selectedBranch.lateGraceMinutes} minutes</span>
                           </div>
                         </div>
                       </div>
@@ -1123,10 +1123,10 @@ export const BranchManagement: React.FC = () => {
             </div>
 
             {/* Modal Footer */}
-            <div className="px-6 py-3 bg-[#F7F2EF] border-t border-[#D7CCC8] flex justify-end gap-2">
+            <div className="px-6 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
               <button
                 onClick={() => setSelectedBranch(null)}
-                className="px-4 py-2 bg-white border border-[#D7CCC8] rounded-xl text-xs font-semibold text-[#4E342E] hover:bg-[#D7CCC8]/30"
+                className="px-4 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-blue-600 hover:bg-slate-200/30"
               >
                 Close
               </button>
@@ -1138,8 +1138,8 @@ export const BranchManagement: React.FC = () => {
       {/* Add / Edit Branch Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-2xl max-h-[90vh] rounded-2xl shadow-2xl border border-[#D7CCC8] flex flex-col overflow-hidden animate-in fade-in zoom-in-95">
-            <div className="px-6 py-4 bg-[#4E342E] text-white flex items-center justify-between">
+          <div className="bg-white w-full max-w-2xl max-h-[90vh] rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-in fade-in zoom-in-95">
+            <div className="px-6 py-4 bg-blue-600 text-white flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Building2 className="w-5 h-5 text-amber-300" />
                 <h3 className="font-bold text-base">
@@ -1157,7 +1157,7 @@ export const BranchManagement: React.FC = () => {
             <form onSubmit={handleSaveBranch} className="p-6 overflow-y-auto space-y-4 text-xs">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="font-bold text-[#2D1E18] block mb-1">Branch Name *</label>
+                  <label className="font-bold text-slate-900 block mb-1">Branch Name *</label>
                   <input
                     type="text"
                     required
@@ -1175,12 +1175,12 @@ export const BranchManagement: React.FC = () => {
                         setBranchForm((prev) => ({ ...prev, name: newName }));
                       }
                     }}
-                    className="w-full px-3 py-2 bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#6D4C41]"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-500"
                   />
                 </div>
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="font-bold text-[#2D1E18]">Branch Code (Unique) *</label>
+                    <label className="font-bold text-slate-900">Branch Code (Unique) *</label>
                     <button
                       type="button"
                       onClick={() => {
@@ -1191,7 +1191,7 @@ export const BranchManagement: React.FC = () => {
                         setIsCodeManual(false);
                         setBranchForm((prev) => ({ ...prev, code: generated }));
                       }}
-                      className="text-[11px] text-[#6D4C41] hover:text-[#3E2723] hover:underline flex items-center gap-1 font-semibold transition"
+                      className="text-[11px] text-slate-500 hover:text-blue-700 hover:underline flex items-center gap-1 font-semibold transition"
                       title="Auto-generate code from branch name"
                     >
                       <Sparkles className="w-3 h-3 text-amber-600" />
@@ -1208,7 +1208,7 @@ export const BranchManagement: React.FC = () => {
                         setIsCodeManual(true);
                         setBranchForm({ ...branchForm, code: e.target.value.toUpperCase() });
                       }}
-                      className="w-full px-3 py-2 bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#6D4C41] uppercase tracking-wider font-mono font-semibold text-[#3E2723]"
+                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-500 uppercase tracking-wider font-mono font-semibold text-blue-700"
                     />
                     {!isCodeManual && branchForm.code && (
                       <span className="absolute right-2.5 top-2.5 px-1.5 py-0.5 text-[9px] font-bold uppercase rounded bg-amber-100 text-amber-800 border border-amber-300">
@@ -1216,7 +1216,7 @@ export const BranchManagement: React.FC = () => {
                       </span>
                     )}
                   </div>
-                  <p className="text-[10px] text-[#8D6E63] mt-1 flex items-center gap-1">
+                  <p className="text-[10px] text-slate-400 mt-1 flex items-center gap-1">
                     <Sparkles className="w-2.5 h-2.5 text-amber-600" />
                     <span>Automatically generated from branch name. You can customize it if needed.</span>
                   </p>
@@ -1225,81 +1225,81 @@ export const BranchManagement: React.FC = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="font-bold text-[#2D1E18] block mb-1">Phone</label>
+                  <label className="font-bold text-slate-900 block mb-1">Phone</label>
                   <input
                     type="tel"
                     placeholder="+91 98765 43210"
                     value={branchForm.phone}
                     onChange={(e) => setBranchForm({ ...branchForm, phone: e.target.value })}
-                    className="w-full px-3 py-2 bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#6D4C41]"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-500"
                   />
                 </div>
                 <div>
-                  <label className="font-bold text-[#2D1E18] block mb-1">Email</label>
+                  <label className="font-bold text-slate-900 block mb-1">Email</label>
                   <input
                     type="email"
                     placeholder="branch@academy.com"
                     value={branchForm.email}
                     onChange={(e) => setBranchForm({ ...branchForm, email: e.target.value })}
-                    className="w-full px-3 py-2 bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#6D4C41]"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-500"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="font-bold text-[#2D1E18] block mb-1">Street Address</label>
+                <label className="font-bold text-slate-900 block mb-1">Street Address</label>
                 <input
                   type="text"
                   placeholder="Plot 12, Main Road"
                   value={branchForm.address}
                   onChange={(e) => setBranchForm({ ...branchForm, address: e.target.value })}
-                  className="w-full px-3 py-2 bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#6D4C41]"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-500"
                 />
               </div>
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="font-bold text-[#2D1E18] block mb-1">City</label>
+                  <label className="font-bold text-slate-900 block mb-1">City</label>
                   <input
                     type="text"
                     placeholder="Chennai"
                     value={branchForm.city}
                     onChange={(e) => setBranchForm({ ...branchForm, city: e.target.value })}
-                    className="w-full px-3 py-2 bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
                   />
                 </div>
                 <div>
-                  <label className="font-bold text-[#2D1E18] block mb-1">State</label>
+                  <label className="font-bold text-slate-900 block mb-1">State</label>
                   <input
                     type="text"
                     placeholder="Tamil Nadu"
                     value={branchForm.state}
                     onChange={(e) => setBranchForm({ ...branchForm, state: e.target.value })}
-                    className="w-full px-3 py-2 bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
                   />
                 </div>
                 <div>
-                  <label className="font-bold text-[#2D1E18] block mb-1">Pincode</label>
+                  <label className="font-bold text-slate-900 block mb-1">Pincode</label>
                   <input
                     type="text"
                     placeholder="600001"
                     value={branchForm.pincode}
                     onChange={(e) => setBranchForm({ ...branchForm, pincode: e.target.value })}
-                    className="w-full px-3 py-2 bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
                   />
                 </div>
               </div>
 
               {/* Geofence Settings */}
-              <div className="bg-[#F7F2EF] p-4 rounded-xl border border-[#D7CCC8] space-y-3">
+              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-[#2D1E18] flex items-center gap-1.5">
-                    <Compass className="w-4 h-4 text-[#6D4C41]" /> Geofence & Location Coordinates
+                  <span className="font-bold text-slate-900 flex items-center gap-1.5">
+                    <Compass className="w-4 h-4 text-slate-500" /> Geofence & Location Coordinates
                   </span>
                   <button
                     type="button"
                     onClick={handleUseCurrentLocation}
-                    className="px-2.5 py-1 bg-white border border-[#D7CCC8] rounded-lg text-[11px] font-semibold text-[#4E342E] hover:bg-[#D7CCC8]/40"
+                    className="px-2.5 py-1 bg-white border border-slate-200 rounded-lg text-[11px] font-semibold text-blue-600 hover:bg-slate-200/40"
                   >
                     Use My Current Location
                   </button>
@@ -1307,32 +1307,32 @@ export const BranchManagement: React.FC = () => {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="font-semibold text-[#6D4C41] block mb-1">Latitude</label>
+                    <label className="font-semibold text-slate-500 block mb-1">Latitude</label>
                     <input
                       type="number"
                       step="any"
                       placeholder="13.0827"
                       value={branchForm.latitude}
                       onChange={(e) => setBranchForm({ ...branchForm, latitude: e.target.value })}
-                      className="w-full px-3 py-2 bg-white border border-[#D7CCC8] rounded-xl"
+                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl"
                     />
                   </div>
                   <div>
-                    <label className="font-semibold text-[#6D4C41] block mb-1">Longitude</label>
+                    <label className="font-semibold text-slate-500 block mb-1">Longitude</label>
                     <input
                       type="number"
                       step="any"
                       placeholder="80.2707"
                       value={branchForm.longitude}
                       onChange={(e) => setBranchForm({ ...branchForm, longitude: e.target.value })}
-                      className="w-full px-3 py-2 bg-white border border-[#D7CCC8] rounded-xl"
+                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="font-semibold text-[#6D4C41] block mb-1">
+                    <label className="font-semibold text-slate-500 block mb-1">
                       Geofence Radius ({branchForm.geofenceRadius}m)
                     </label>
                     <input
@@ -1346,7 +1346,7 @@ export const BranchManagement: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="font-semibold text-[#6D4C41] block mb-1">
+                    <label className="font-semibold text-slate-500 block mb-1">
                       GPS Accuracy Threshold ({branchForm.gpsAccuracyThreshold}m)
                     </label>
                     <input
@@ -1365,48 +1365,48 @@ export const BranchManagement: React.FC = () => {
               {/* Working Hours */}
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="font-bold text-[#2D1E18] block mb-1">Work Start Time</label>
+                  <label className="font-bold text-slate-900 block mb-1">Work Start Time</label>
                   <input
                     type="time"
                     value={branchForm.workStartTime}
                     onChange={(e) => setBranchForm({ ...branchForm, workStartTime: e.target.value })}
-                    className="w-full px-3 py-2 bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
                   />
                 </div>
                 <div>
-                  <label className="font-bold text-[#2D1E18] block mb-1">Work End Time</label>
+                  <label className="font-bold text-slate-900 block mb-1">Work End Time</label>
                   <input
                     type="time"
                     value={branchForm.workEndTime}
                     onChange={(e) => setBranchForm({ ...branchForm, workEndTime: e.target.value })}
-                    className="w-full px-3 py-2 bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
                   />
                 </div>
                 <div>
-                  <label className="font-bold text-[#2D1E18] block mb-1">Grace Period (min)</label>
+                  <label className="font-bold text-slate-900 block mb-1">Grace Period (min)</label>
                   <input
                     type="number"
                     min={0}
                     max={60}
                     value={branchForm.lateGraceMinutes}
                     onChange={(e) => setBranchForm({ ...branchForm, lateGraceMinutes: Number(e.target.value) })}
-                    className="w-full px-3 py-2 bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
                   />
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-[#D7CCC8]">
+              <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="px-4 py-2 border border-[#D7CCC8] rounded-xl font-semibold text-[#4E342E] hover:bg-[#F7F2EF]"
+                  className="px-4 py-2 border border-slate-200 rounded-xl font-semibold text-blue-600 hover:bg-slate-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={actionLoading}
-                  className="px-5 py-2 bg-[#4E342E] text-white rounded-xl font-bold hover:bg-[#3E2723] transition flex items-center gap-1.5"
+                  className="px-5 py-2 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition flex items-center gap-1.5"
                 >
                   {actionLoading ? <RefreshCw className="w-4 h-4 animate-spin" /> : null}
                   {editingBranch ? 'Save Changes' : 'Create Branch'}
@@ -1420,8 +1420,8 @@ export const BranchManagement: React.FC = () => {
       {/* Assign Staff to Branch Modal */}
       {showAssignStaffModal && selectedBranch && (
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-[#D7CCC8] overflow-hidden animate-in fade-in">
-            <div className="px-6 py-4 bg-[#4E342E] text-white flex items-center justify-between">
+          <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in">
+            <div className="px-6 py-4 bg-blue-600 text-white flex items-center justify-between">
               <h3 className="font-bold text-sm">Assign Staff to {selectedBranch.name}</h3>
               <button onClick={() => setShowAssignStaffModal(false)} className="text-white hover:opacity-80">
                 <X className="w-5 h-5" />
@@ -1430,12 +1430,12 @@ export const BranchManagement: React.FC = () => {
 
             <form onSubmit={handleSaveStaffAssignment} className="p-6 space-y-4 text-xs">
               <div>
-                <label className="font-bold text-[#2D1E18] block mb-1">Select Staff Member *</label>
+                <label className="font-bold text-slate-900 block mb-1">Select Staff Member *</label>
                 <select
                   required
                   value={assignForm.staffProfileId}
                   onChange={(e) => setAssignForm({ ...assignForm, staffProfileId: e.target.value })}
-                  className="w-full px-3 py-2 bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
                 >
                   <option value="">-- Choose employee --</option>
                   {availableStaffList.map((st: any) => (
@@ -1448,11 +1448,11 @@ export const BranchManagement: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="font-bold text-[#2D1E18] block mb-1">Assignment Type</label>
+                  <label className="font-bold text-slate-900 block mb-1">Assignment Type</label>
                   <select
                     value={assignForm.assignmentType}
                     onChange={(e) => setAssignForm({ ...assignForm, assignmentType: e.target.value })}
-                    className="w-full px-3 py-2 bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
                   >
                     <option value="PRIMARY">Primary Branch</option>
                     <option value="ADDITIONAL">Additional Branch</option>
@@ -1461,11 +1461,11 @@ export const BranchManagement: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="font-bold text-[#2D1E18] block mb-1">Branch Role</label>
+                  <label className="font-bold text-slate-900 block mb-1">Branch Role</label>
                   <select
                     value={assignForm.role}
                     onChange={(e) => setAssignForm({ ...assignForm, role: e.target.value })}
-                    className="w-full px-3 py-2 bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
                   >
                     <option value="TEACHER">Teacher / Faculty</option>
                     <option value="BRANCH_ADMIN">Branch Administrator</option>
@@ -1477,22 +1477,22 @@ export const BranchManagement: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="font-bold text-[#2D1E18] block mb-1">Effective From *</label>
+                  <label className="font-bold text-slate-900 block mb-1">Effective From *</label>
                   <input
                     type="date"
                     required
                     value={assignForm.effectiveFrom}
                     onChange={(e) => setAssignForm({ ...assignForm, effectiveFrom: e.target.value })}
-                    className="w-full px-3 py-2 bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
                   />
                 </div>
                 <div>
-                  <label className="font-bold text-[#2D1E18] block mb-1">Effective To (Optional)</label>
+                  <label className="font-bold text-slate-900 block mb-1">Effective To (Optional)</label>
                   <input
                     type="date"
                     value={assignForm.effectiveTo}
                     onChange={(e) => setAssignForm({ ...assignForm, effectiveTo: e.target.value })}
-                    className="w-full px-3 py-2 bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
                   />
                 </div>
               </div>
@@ -1508,14 +1508,14 @@ export const BranchManagement: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowAssignStaffModal(false)}
-                  className="px-4 py-2 border border-[#D7CCC8] rounded-xl font-semibold"
+                  className="px-4 py-2 border border-slate-200 rounded-xl font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={actionLoading}
-                  className="px-4 py-2 bg-[#4E342E] text-white rounded-xl font-bold hover:bg-[#3E2723]"
+                  className="px-4 py-2 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700"
                 >
                   Confirm Assignment
                 </button>
@@ -1528,8 +1528,8 @@ export const BranchManagement: React.FC = () => {
       {/* Transfer Student Modal */}
       {showTransferModal && (
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-[#D7CCC8] overflow-hidden animate-in fade-in">
-            <div className="px-6 py-4 bg-[#4E342E] text-white flex items-center justify-between">
+          <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in">
+            <div className="px-6 py-4 bg-blue-600 text-white flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <ArrowRightLeft className="w-5 h-5 text-amber-300" />
                 <h3 className="font-bold text-sm">Cross-Branch Student Transfer</h3>
@@ -1541,12 +1541,12 @@ export const BranchManagement: React.FC = () => {
 
             <form onSubmit={handleExecuteTransfer} className="p-6 space-y-4 text-xs">
               <div>
-                <label className="font-bold text-[#2D1E18] block mb-1">Select Student to Transfer *</label>
+                <label className="font-bold text-slate-900 block mb-1">Select Student to Transfer *</label>
                 <select
                   required
                   value={transferForm.studentId}
                   onChange={(e) => setTransferForm({ ...transferForm, studentId: e.target.value })}
-                  className="w-full px-3 py-2 bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
                 >
                   <option value="">-- Choose student --</option>
                   {availableStudentsList.map((st: any) => (
@@ -1558,12 +1558,12 @@ export const BranchManagement: React.FC = () => {
               </div>
 
               <div>
-                <label className="font-bold text-[#2D1E18] block mb-1">Destination Branch *</label>
+                <label className="font-bold text-slate-900 block mb-1">Destination Branch *</label>
                 <select
                   required
                   value={transferForm.toBranchId}
                   onChange={(e) => setTransferForm({ ...transferForm, toBranchId: e.target.value })}
-                  className="w-full px-3 py-2 bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
                 >
                   <option value="">-- Choose target branch --</option>
                   {branches.filter((b) => b.isActive).map((b) => (
@@ -1576,21 +1576,21 @@ export const BranchManagement: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="font-bold text-[#2D1E18] block mb-1">Effective Date *</label>
+                  <label className="font-bold text-slate-900 block mb-1">Effective Date *</label>
                   <input
                     type="date"
                     required
                     value={transferForm.effectiveDate}
                     onChange={(e) => setTransferForm({ ...transferForm, effectiveDate: e.target.value })}
-                    className="w-full px-3 py-2 bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
                   />
                 </div>
                 <div>
-                  <label className="font-bold text-[#2D1E18] block mb-1">Fee Handling Policy</label>
+                  <label className="font-bold text-slate-900 block mb-1">Fee Handling Policy</label>
                   <select
                     value={transferForm.transferFeesPolicy}
                     onChange={(e) => setTransferForm({ ...transferForm, transferFeesPolicy: e.target.value })}
-                    className="w-full px-3 py-2 bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
                   >
                     <option value="RETAIN_ORIGINAL_FEES">Retain existing fee structures</option>
                     <option value="SWITCH_TO_TARGET_BRANCH_FEES">Switch to target branch fee structures</option>
@@ -1599,14 +1599,14 @@ export const BranchManagement: React.FC = () => {
               </div>
 
               <div>
-                <label className="font-bold text-[#2D1E18] block mb-1">Reason for Transfer *</label>
+                <label className="font-bold text-slate-900 block mb-1">Reason for Transfer *</label>
                 <textarea
                   required
                   rows={2}
                   placeholder="e.g. Relocated residence closer to south branch campus"
                   value={transferForm.reason}
                   onChange={(e) => setTransferForm({ ...transferForm, reason: e.target.value })}
-                  className="w-full px-3 py-2 bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl"
                 />
               </div>
 
@@ -1621,14 +1621,14 @@ export const BranchManagement: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowTransferModal(false)}
-                  className="px-4 py-2 border border-[#D7CCC8] rounded-xl font-semibold"
+                  className="px-4 py-2 border border-slate-200 rounded-xl font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={actionLoading}
-                  className="px-4 py-2 bg-[#4E342E] text-white rounded-xl font-bold hover:bg-[#3E2723]"
+                  className="px-4 py-2 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700"
                 >
                   Confirm Transfer
                 </button>
@@ -1658,13 +1658,13 @@ export const BranchManagement: React.FC = () => {
               </button>
             </div>
 
-            <div className="p-6 space-y-4 text-xs text-[#2D1E18]">
+            <div className="p-6 space-y-4 text-xs text-slate-900">
               {deactivationSafety.safeToDeactivate ? (
                 <div className="space-y-3">
                   <p className="text-emerald-800 bg-emerald-50 p-3 rounded-xl border border-emerald-200 font-medium">
                     This branch has zero active student enrollments, batches, or staff assignments. It is completely safe to close.
                   </p>
-                  <p className="text-[#6D4C41]">
+                  <p className="text-slate-500">
                     Historical records (past attendance, receipts) will remain preserved in read-only mode for audit compliance.
                   </p>
                 </div>
@@ -1678,20 +1678,20 @@ export const BranchManagement: React.FC = () => {
                       <li key={idx}>{r}</li>
                     ))}
                   </ul>
-                  <p className="text-[11px] text-[#8D6E63]">
+                  <p className="text-[11px] text-slate-400">
                     Please use the "Transfer Student" and Staff assignment management tools to reassign active operations before closing this branch.
                   </p>
                 </div>
               )}
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-[#D7CCC8]">
+              <div className="flex justify-end gap-2 pt-3 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={() => {
                     setDeactivationTarget(null);
                     setDeactivationSafety(null);
                   }}
-                  className="px-4 py-2 border border-[#D7CCC8] rounded-xl font-semibold"
+                  className="px-4 py-2 border border-slate-200 rounded-xl font-semibold"
                 >
                   Cancel
                 </button>

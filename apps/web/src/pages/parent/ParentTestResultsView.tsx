@@ -68,23 +68,23 @@ export const ParentTestResultsView: React.FC<ParentTestResultsViewProps> = ({ st
       {/* Header and Filter */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-[#2D1E18] flex items-center gap-2">
-            <Award className="w-5 h-5 text-[#6D4C41]" /> Test Results & Performance Tracking
+          <h2 className="text-xl font-bold text-stone-900 flex items-center gap-2">
+            <Award className="w-5 h-5 text-stone-500" /> Test Results & Performance Tracking
           </h2>
-          <p className="text-xs text-[#6D4C41] mt-0.5">
+          <p className="text-xs text-stone-500 mt-0.5">
             Verified marks and examination analytics for{' '}
-            <strong className="text-[#2D1E18]">{student?.firstName} {student?.lastName}</strong>
+            <strong className="text-stone-900">{student?.firstName} {student?.lastName}</strong>
           </p>
         </div>
 
         {subjects.length > 1 && (
-          <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-2xl border border-[#D7CCC8] shadow-sm">
-            <Filter className="w-3.5 h-3.5 text-[#6D4C41]" />
-            <span className="text-xs text-[#6D4C41] font-bold">Subject:</span>
+          <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-2xl border border-amber-200/80 shadow-sm">
+            <Filter className="w-3.5 h-3.5 text-stone-500" />
+            <span className="text-xs text-stone-500 font-bold">Subject:</span>
             <select
               value={selectedSubject}
               onChange={(e) => setSelectedSubject(e.target.value)}
-              className="text-xs font-semibold text-[#2D1E18] bg-transparent focus:outline-none cursor-pointer"
+              className="text-xs font-semibold text-stone-900 bg-transparent focus:outline-none cursor-pointer"
             >
               {subjects.map((sub: any) => (
                 <option key={sub} value={sub}>
@@ -97,35 +97,35 @@ export const ParentTestResultsView: React.FC<ParentTestResultsViewProps> = ({ st
       </div>
 
       {loading ? (
-        <div className="p-16 text-center text-xs text-[#8D6E63]">
+        <div className="p-16 text-center text-xs text-stone-400">
           Loading examination results...
         </div>
       ) : (
         <div className="space-y-6">
           {/* Upcoming Examination Timetable (Scheduled) */}
           {upcomingExams.length > 0 && (
-            <div className="p-6 rounded-3xl bg-white border border-[#D7CCC8] shadow-sm space-y-4">
-              <h3 className="text-sm font-bold text-[#2D1E18] flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-[#6D4C41]" /> Upcoming Scheduled Examinations ({upcomingExams.length})
+            <div className="p-6 rounded-3xl bg-white border border-amber-200/80 shadow-sm space-y-4">
+              <h3 className="text-sm font-bold text-stone-900 flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-stone-500" /> Upcoming Scheduled Examinations ({upcomingExams.length})
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {upcomingExams.map((ex: any) => (
-                  <div key={ex.id} className="p-4 rounded-2xl bg-[#F7F2EF] border border-[#D7CCC8] space-y-2">
+                  <div key={ex.id} className="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/80 space-y-2">
                     <div className="flex items-start justify-between gap-2">
-                      <span className="font-bold text-xs text-[#2D1E18]">{ex.title}</span>
+                      <span className="font-bold text-xs text-stone-900">{ex.title}</span>
                       <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800 border border-emerald-300">
                         Scheduled
                       </span>
                     </div>
-                    <div className="text-[11px] text-[#6D4C41] flex items-center gap-2">
+                    <div className="text-[11px] text-stone-500 flex items-center gap-2">
                       <span>{ex.subject?.name}</span>
                       <span>&bull;</span>
                       <span>{ex.batch?.name}</span>
                     </div>
-                    <div className="text-xs text-[#2D1E18] flex items-center justify-between pt-1 border-t border-[#D7CCC8]/50">
+                    <div className="text-xs text-stone-900 flex items-center justify-between pt-1 border-t border-amber-200/80/50">
                       <span>Date: <strong>{new Date(ex.examDate).toLocaleDateString('en-IN')}</strong></span>
                       {(ex.startTime || ex.endTime) && (
-                        <span className="text-[#6D4C41] font-mono">{ex.startTime || ''} - {ex.endTime || ''}</span>
+                        <span className="text-stone-500 font-mono">{ex.startTime || ''} - {ex.endTime || ''}</span>
                       )}
                     </div>
                   </div>
@@ -136,11 +136,11 @@ export const ParentTestResultsView: React.FC<ParentTestResultsViewProps> = ({ st
 
           {/* Cumulative Performance Analytics */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="p-5 rounded-3xl bg-white border border-[#D7CCC8] shadow-sm text-center">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#8D6E63] block">
+            <div className="p-5 rounded-3xl bg-white border border-amber-200/80 shadow-sm text-center">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 block">
                 Exams Completed
               </span>
-              <span className="text-2xl font-black text-[#2D1E18] block mt-1">
+              <span className="text-2xl font-black text-stone-900 block mt-1">
                 {summary.totalExams}
               </span>
             </div>
@@ -154,17 +154,17 @@ export const ParentTestResultsView: React.FC<ParentTestResultsViewProps> = ({ st
               </span>
             </div>
 
-            <div className="p-5 rounded-3xl bg-white border border-[#D7CCC8] shadow-sm text-center">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#8D6E63] block">
+            <div className="p-5 rounded-3xl bg-white border border-amber-200/80 shadow-sm text-center">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 block">
                 Total Marks
               </span>
-              <span className="text-2xl font-black text-[#2D1E18] block mt-1">
+              <span className="text-2xl font-black text-stone-900 block mt-1">
                 {summary.totalMarksObtained} / {summary.totalMaxMarks}
               </span>
             </div>
 
-            <div className="p-5 rounded-3xl bg-[#4E342E] text-white shadow-sm text-center">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#D7CCC8] block">
+            <div className="p-5 rounded-3xl bg-amber-600 text-white shadow-sm text-center">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-amber-200/80 block">
                 Overall Percentage
               </span>
               <span className="text-2xl font-black text-white block mt-1">
@@ -175,23 +175,23 @@ export const ParentTestResultsView: React.FC<ParentTestResultsViewProps> = ({ st
 
           {/* Performance Trend Progress Chart */}
           {allMarks.length > 0 && (
-            <div className="p-6 rounded-3xl bg-white border border-[#D7CCC8] shadow-sm space-y-4">
-              <h3 className="text-sm font-bold text-[#2D1E18] flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-[#6D4C41]" /> Performance Progression Over Time
+            <div className="p-6 rounded-3xl bg-white border border-amber-200/80 shadow-sm space-y-4">
+              <h3 className="text-sm font-bold text-stone-900 flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-stone-500" /> Performance Progression Over Time
               </h3>
 
               <div className="space-y-3 pt-2">
                 {allMarks.slice(0, 6).map((mark: any) => (
                   <div key={mark.id} className="space-y-1">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-[#2D1E18]">
+                      <span className="font-bold text-stone-900">
                         {mark.subject} &bull; {mark.examTitle}
                       </span>
-                      <span className="font-mono font-bold text-[#4E342E]">
+                      <span className="font-mono font-bold text-amber-600">
                         {mark.marksObtained}/{mark.totalMarks} ({mark.percentage}%)
                       </span>
                     </div>
-                    <div className="w-full bg-[#EFEBE9] rounded-full h-2.5 overflow-hidden">
+                    <div className="w-full bg-amber-50 rounded-full h-2.5 overflow-hidden">
                       <div
                         className={`h-full rounded-full transition-all duration-500 ${
                           mark.isAbsent
@@ -212,8 +212,8 @@ export const ParentTestResultsView: React.FC<ParentTestResultsViewProps> = ({ st
           )}
 
           {/* Examination Results Detailed Table */}
-          <div className="p-6 rounded-3xl bg-white border border-[#D7CCC8] shadow-sm space-y-4">
-            <h3 className="text-sm font-bold text-[#6D4C41] uppercase tracking-wider">
+          <div className="p-6 rounded-3xl bg-white border border-amber-200/80 shadow-sm space-y-4">
+            <h3 className="text-sm font-bold text-stone-500 uppercase tracking-wider">
               Examination Score Records ({filteredMarks.length})
             </h3>
 
@@ -221,7 +221,7 @@ export const ParentTestResultsView: React.FC<ParentTestResultsViewProps> = ({ st
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#EFEBE9] text-[#8D6E63] font-bold uppercase tracking-wider">
+                    <tr className="border-b border-amber-50 text-stone-400 font-bold uppercase tracking-wider">
                       <th className="pb-3">Date</th>
                       <th className="pb-3">Subject</th>
                       <th className="pb-3">Exam Details</th>
@@ -231,27 +231,27 @@ export const ParentTestResultsView: React.FC<ParentTestResultsViewProps> = ({ st
                       <th className="pb-3">Remarks</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EFEBE9]">
+                  <tbody className="divide-y divide-amber-50">
                     {filteredMarks.map((m: any) => (
-                      <tr key={m.id} className="hover:bg-[#F7F2EF]/60 transition-colors">
-                        <td className="py-3 text-[#6D4C41]">
+                      <tr key={m.id} className="hover:bg-amber-50/60/60 transition-colors">
+                        <td className="py-3 text-stone-500">
                           {new Date(m.examDate).toLocaleDateString('en-IN', {
                             month: 'short',
                             day: 'numeric',
                             year: 'numeric',
                           })}
                         </td>
-                        <td className="py-3 font-bold text-[#2D1E18]">
+                        <td className="py-3 font-bold text-stone-900">
                           {m.subject}
                         </td>
                         <td className="py-3">
-                          <span className="font-semibold text-[#2D1E18] block">{m.examTitle}</span>
-                          <span className="text-[10px] text-[#8D6E63]">{m.examType}</span>
+                          <span className="font-semibold text-stone-900 block">{m.examTitle}</span>
+                          <span className="text-[10px] text-stone-400">{m.examType}</span>
                         </td>
-                        <td className="py-3 text-right font-mono font-bold text-[#2D1E18]">
+                        <td className="py-3 text-right font-mono font-bold text-stone-900">
                           {m.isAbsent ? 'ABSENT' : `${m.marksObtained} / ${m.totalMarks}`}
                         </td>
-                        <td className="py-3 text-right font-mono font-bold text-[#4E342E]">
+                        <td className="py-3 text-right font-mono font-bold text-amber-600">
                           {m.isAbsent ? '0%' : `${m.percentage}%`}
                         </td>
                         <td className="py-3 text-center">
@@ -269,7 +269,7 @@ export const ParentTestResultsView: React.FC<ParentTestResultsViewProps> = ({ st
                             </span>
                           )}
                         </td>
-                        <td className="py-3 text-[#6D4C41] italic">
+                        <td className="py-3 text-stone-500 italic">
                           {m.remarks || 'Satisfactory'}
                         </td>
                       </tr>
@@ -278,7 +278,7 @@ export const ParentTestResultsView: React.FC<ParentTestResultsViewProps> = ({ st
                 </table>
               </div>
             ) : (
-              <div className="p-12 text-center text-xs text-[#8D6E63]">
+              <div className="p-12 text-center text-xs text-stone-400">
                 No examination records found for the selected filter.
               </div>
             )}

@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { useAuth } from '../context/useAuth';
 import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
+import { getRoleTheme } from '../utils/roleTheme';
 import {
   LayoutDashboard,
   Users,
@@ -36,6 +37,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const { user } = useAuth();
   const role = user?.role;
+  const theme = getRoleTheme(role);
 
   // Lock background scroll on mobile when drawer is open
   useBodyScrollLock(isOpenOnMobile);
@@ -57,10 +59,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
   };
 
   const navItemClass = (tab: string) => `
-    flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer w-full text-left
+    flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer w-full text-left hover:translate-x-0.5
     ${currentTab === tab
-      ? 'bg-[#6D4C41] text-white shadow-md shadow-[#3E2723]/40 font-bold'
-      : 'text-[#D7CCC8] hover:text-white hover:bg-[#4E342E]/75'
+      ? `${theme.activeNavBg} font-bold`
+      : 'text-white/75 hover:text-white hover:bg-white/10'
     }
   `;
 
@@ -80,7 +82,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         className={`
           fixed lg:static inset-y-0 left-0 z-50
           w-72 max-w-[85vw] lg:w-64
-          border-r border-[#4E342E] bg-[#3E2723] h-full p-4
+          border-r ${theme.sidebarBorder} ${theme.sidebarBg} h-full p-4
           flex flex-col justify-between shrink-0 overflow-y-auto select-none
           transition-transform duration-200 ease-in-out
           ${isOpenOnMobile ? 'translate-x-0 shadow-2xl' : '-translate-x-full lg:translate-x-0'}
@@ -89,53 +91,58 @@ export const Sidebar: React.FC<SidebarProps> = ({
       >
         <div className="space-y-1">
           {/* Mobile Header with Close Button */}
-          <div className="flex items-center justify-between pb-3 mb-2 border-b border-[#4E342E] lg:hidden">
+          <div className="flex items-center justify-between pb-3 mb-2 border-b border-white/10 lg:hidden">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-[#6D4C41] to-[#8D6E63] flex items-center justify-center font-black text-sm text-white shadow-sm">
+              <div className="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center font-black text-sm text-white shadow-sm">
                 T
               </div>
               <span className="font-extrabold text-sm tracking-tight text-white">TuitionOS</span>
             </div>
             <button
               onClick={onCloseMobile}
-              className="p-1.5 rounded-lg text-[#D7CCC8] hover:text-white hover:bg-[#4E342E]/75 transition-colors focus:outline-none"
+              className="p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors focus:outline-none"
               aria-label="Close navigation drawer"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[#BCAAA4] px-3 py-2">
+          <div className={`text-[11px] font-bold uppercase tracking-wider ${theme.sidebarTextMuted} px-3 py-2`}>
             Navigation Menu
           </div>
 
-          {/* Super Admin Nav Items */}
+          {/* Super Admin Nav Items (Platform & Institute Governance) */}
           {role === 'SUPER_ADMIN' && (
             <>
               <button
                 onClick={() => handleItemClick('super_admin_dashboard')}
                 className={navItemClass('super_admin_dashboard')}
               >
-                <LayoutDashboard className="w-4 h-4" /> Platform Overview
+                <LayoutDashboard className="w-4 h-4" /> Institutes &amp; Growth
               </button>
               <button
-                onClick={() => handleItemClick('staff_attendance')}
-                className={navItemClass('staff_attendance')}
+                onClick={() => handleItemClick('super_admin_subscriptions')}
+                className={navItemClass('super_admin_subscriptions')}
               >
-                <Calendar className="w-4 h-4" /> Staff Attendance
-              </button>
-
-              <button
-                onClick={() => handleItemClick('attendance')}
-                className={navItemClass('attendance')}
-              >
-                <Calendar className="w-4 h-4" /> Student Attendance
+                <CreditCard className="w-4 h-4" /> Subscriptions &amp; Quotas
               </button>
               <button
-                onClick={() => handleItemClick('payroll')}
-                className={navItemClass('payroll')}
+                onClick={() => handleItemClick('super_admin_ai')}
+                className={navItemClass('super_admin_ai')}
               >
-                <Banknote className="w-4 h-4" /> Staff Payroll
+                <Sparkles className="w-4 h-4" /> AI Governance
+              </button>
+              <button
+                onClick={() => handleItemClick('super_admin_audit')}
+                className={navItemClass('super_admin_audit')}
+              >
+                <FileText className="w-4 h-4" /> Audit &amp; Security Logs
+              </button>
+              <button
+                onClick={() => handleItemClick('super_admin_health')}
+                className={navItemClass('super_admin_health')}
+              >
+                <Bell className="w-4 h-4" /> System Health &amp; Broadcasts
               </button>
               <button
                 onClick={() => handleItemClick('branches')}

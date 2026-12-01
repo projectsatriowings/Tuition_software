@@ -710,22 +710,22 @@ export const AttendanceManagement: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#EFEBE9]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-100">
         <div>
-          <h1 className="text-2xl font-extrabold text-[#2D1E18] tracking-tight">Attendance Management</h1>
-          <p className="text-sm text-[#6D4C41] mt-1">
+          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">Attendance Management</h1>
+          <p className="text-sm text-slate-500 mt-1">
             Voice-based attendance, rapid speech recognition, daily roster, and guardian in-app alerts
           </p>
         </div>
 
         {/* View Tabs */}
-        <div className="flex items-center gap-1.5 p-1 bg-white border border-[#D7CCC8] rounded-xl shadow-sm overflow-x-auto max-w-full pb-1">
+        <div className="flex items-center gap-1.5 p-1 bg-white border border-slate-200 rounded-xl shadow-sm overflow-x-auto max-w-full pb-1">
           <button
             onClick={() => setViewTab('voice')}
             className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${
               viewTab === 'voice'
-                ? 'bg-[#4E342E] text-white shadow-sm'
-                : 'text-[#6D4C41] hover:text-[#2D1E18] hover:bg-[#F7F2EF]'
+                ? 'bg-teal-600 text-white shadow-sm'
+                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
             }`}
           >
             <Mic className="w-3.5 h-3.5" />
@@ -735,8 +735,8 @@ export const AttendanceManagement: React.FC = () => {
             onClick={() => setViewTab('daily')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
               viewTab === 'daily'
-                ? 'bg-[#4E342E] text-white shadow-sm font-bold'
-                : 'text-[#6D4C41] hover:text-[#2D1E18] hover:bg-[#F7F2EF]'
+                ? 'bg-teal-600 text-white shadow-sm font-bold'
+                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
             }`}
           >
             Daily Sheet
@@ -745,8 +745,8 @@ export const AttendanceManagement: React.FC = () => {
             onClick={() => setViewTab('reports')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
               viewTab === 'reports'
-                ? 'bg-[#4E342E] text-white shadow-sm font-bold'
-                : 'text-[#6D4C41] hover:text-[#2D1E18] hover:bg-[#F7F2EF]'
+                ? 'bg-teal-600 text-white shadow-sm font-bold'
+                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
             }`}
           >
             Reports
@@ -755,8 +755,8 @@ export const AttendanceManagement: React.FC = () => {
             onClick={() => setViewTab('sms_logs')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
               viewTab === 'sms_logs'
-                ? 'bg-[#4E342E] text-white shadow-sm font-bold'
-                : 'text-[#6D4C41] hover:text-[#2D1E18] hover:bg-[#F7F2EF]'
+                ? 'bg-teal-600 text-white shadow-sm font-bold'
+                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
             }`}
           >
             Notification Logs
@@ -790,17 +790,17 @@ export const AttendanceManagement: React.FC = () => {
               )}
             </div>
           </div>
-          <button onClick={() => setFeedback(null)} className="p-1 text-[#6D4C41] hover:text-[#2D1E18]">
+          <button onClick={() => setFeedback(null)} className="p-1 text-slate-500 hover:text-slate-900">
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
       )}
 
       {/* Controls Bar: Batch & Date Picker */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 p-3.5 sm:p-4 rounded-2xl bg-white border border-[#D7CCC8] shadow-sm w-full min-w-0">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 p-3.5 sm:p-4 rounded-2xl bg-white border border-slate-200 shadow-sm w-full min-w-0">
         <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-3 w-full xl:w-auto min-w-0">
           <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 w-full sm:w-auto min-w-0">
-            <span className="text-xs font-bold text-[#4E342E] shrink-0">Class Batch:</span>
+            <span className="text-xs font-bold text-teal-600 shrink-0">Class Batch:</span>
             <select
               value={selectedBatchId}
               disabled={batchLoading}
@@ -810,7 +810,7 @@ export const AttendanceManagement: React.FC = () => {
                 setCandidateOptions([]);
                 resetTranscript();
               }}
-              className="w-full sm:w-auto sm:max-w-[260px] min-w-0 truncate bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] font-semibold focus:outline-none focus:ring-2 focus:ring-[#8D6E63] disabled:opacity-60"
+              className="w-full sm:w-auto sm:max-w-[260px] min-w-0 truncate bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 font-semibold focus:outline-none focus:ring-2 focus:ring-slate-400 disabled:opacity-60"
             >
               {batchLoading ? (
                 <option value="">Loading batches...</option>
@@ -830,11 +830,11 @@ export const AttendanceManagement: React.FC = () => {
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 w-full sm:w-auto min-w-0">
-            <span className="text-xs font-bold text-[#4E342E] shrink-0">Timing Period:</span>
+            <span className="text-xs font-bold text-teal-600 shrink-0">Timing Period:</span>
             <select
               value={timingFilter}
               onChange={(e) => setTimingFilter(e.target.value)}
-              className="w-full sm:w-auto sm:max-w-[220px] min-w-0 truncate bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl px-2.5 py-2 text-xs text-[#2D1E18] font-semibold focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+              className="w-full sm:w-auto sm:max-w-[220px] min-w-0 truncate bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-slate-900 font-semibold focus:outline-none focus:ring-2 focus:ring-slate-400"
               title="Filter students by class timing period"
             >
               <option value="ALL">All Timings</option>
@@ -848,7 +848,7 @@ export const AttendanceManagement: React.FC = () => {
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 w-full sm:w-auto min-w-0">
-            <span className="text-xs font-bold text-[#4E342E] shrink-0">Subject:</span>
+            <span className="text-xs font-bold text-teal-600 shrink-0">Subject:</span>
             <select
               value={selectedSubjectId}
               disabled={batchLoading}
@@ -858,7 +858,7 @@ export const AttendanceManagement: React.FC = () => {
                 setCandidateOptions([]);
                 resetTranscript();
               }}
-              className="w-full sm:w-auto min-w-0 truncate bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] font-semibold focus:outline-none focus:ring-2 focus:ring-[#8D6E63] disabled:opacity-60"
+              className="w-full sm:w-auto min-w-0 truncate bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 font-semibold focus:outline-none focus:ring-2 focus:ring-slate-400 disabled:opacity-60"
             >
               <option value="">All Assigned Subjects</option>
               {availableSubjects.map((bs: any) => (
@@ -870,15 +870,15 @@ export const AttendanceManagement: React.FC = () => {
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 w-full sm:w-auto min-w-0">
-            <span className="text-xs font-bold text-[#4E342E] shrink-0">Attendance Date:</span>
-            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#F7F2EF] border border-[#D7CCC8] text-xs font-bold text-[#2D1E18] w-full sm:w-auto min-w-0">
-              <Calendar className="w-3.5 h-3.5 text-[#8D6E63] shrink-0" />
+            <span className="text-xs font-bold text-teal-600 shrink-0">Attendance Date:</span>
+            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 w-full sm:w-auto min-w-0">
+              <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
               <span className="truncate">{attendanceData?.formattedDate || new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })} (Today)</span>
             </div>
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 w-full sm:w-auto min-w-0">
-            <span className="text-xs font-bold text-[#4E342E] shrink-0">Min Class Time:</span>
+            <span className="text-xs font-bold text-teal-600 shrink-0">Min Class Time:</span>
             <select
               value={[15, 30, 45, 60, 90].includes(minDurationMinutes) ? minDurationMinutes : 'custom'}
               onChange={(e) => {
@@ -886,7 +886,7 @@ export const AttendanceManagement: React.FC = () => {
                   setMinDurationMinutes(Number(e.target.value));
                 }
               }}
-              className="w-full sm:w-auto min-w-0 bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl px-2.5 py-2 text-xs text-[#2D1E18] font-semibold focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+              className="w-full sm:w-auto min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-slate-900 font-semibold focus:outline-none focus:ring-2 focus:ring-slate-400"
               title="Minimum class duration for valid checkout attendance (shorter exits count as Leave)"
             >
               <option value={15}>15 mins</option>
@@ -900,8 +900,8 @@ export const AttendanceManagement: React.FC = () => {
 
         {/* Live Attendance KPIs Pill — Responsive 2-col grid on mobile, inline flex on desktop */}
         <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 text-xs font-semibold w-full xl:w-auto py-0.5">
-          <span className="text-[#4E342E] bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-200 flex items-center gap-1">
-            <Users className="w-3.5 h-3.5 text-[#8D6E63] shrink-0" />
+          <span className="text-teal-600 bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-200 flex items-center gap-1">
+            <Users className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             <span>Total: <strong>{counts.totalStudents}</strong></span>
           </span>
           <span className="text-emerald-900 bg-emerald-50 px-2.5 py-1.5 rounded-lg border border-emerald-300">
@@ -910,7 +910,7 @@ export const AttendanceManagement: React.FC = () => {
           <span className="text-teal-900 bg-teal-50 px-2.5 py-1.5 rounded-lg border border-teal-300">
             In Class: <strong>{counts.checkedInCount}</strong>
           </span>
-          <span className="text-[#4E342E] bg-[#EFEBE9] px-2.5 py-1.5 rounded-lg border border-[#D7CCC8]">
+          <span className="text-teal-600 bg-slate-100 px-2.5 py-1.5 rounded-lg border border-slate-200">
             Checked Out: <strong>{counts.checkedOutCount}</strong>
           </span>
           <span className="text-amber-900 bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-300">
@@ -920,7 +920,7 @@ export const AttendanceManagement: React.FC = () => {
             Absent: <strong>{counts.absentCount}</strong>
           </span>
           {loading && (
-            <RefreshCw className="w-3.5 h-3.5 text-[#8D6E63] animate-spin ml-1 shrink-0" />
+            <RefreshCw className="w-3.5 h-3.5 text-slate-400 animate-spin ml-1 shrink-0" />
           )}
         </div>
       </div>
@@ -929,13 +929,13 @@ export const AttendanceManagement: React.FC = () => {
       {viewTab === 'voice' && (
         <div className="space-y-6">
           {/* Main Voice Panel */}
-          <div className="p-6 rounded-3xl bg-white border border-[#D7CCC8] shadow-sm space-y-6">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#EFEBE9]">
+          <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-6">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
               <div>
-                <h2 className="text-lg font-bold text-[#2D1E18] flex items-center gap-2">
-                  <Mic className="w-5 h-5 text-[#4E342E]" /> Voice Attendance Assistant
+                <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                  <Mic className="w-5 h-5 text-teal-600" /> Voice Attendance Assistant
                 </h2>
-                <p className="text-xs text-[#6D4C41] mt-0.5">
+                <p className="text-xs text-slate-500 mt-0.5">
                   Tap "Start Listening", call out the student's name, review match, and confirm check-in.
                 </p>
               </div>
@@ -952,7 +952,7 @@ export const AttendanceManagement: React.FC = () => {
                 ) : (
                   <button
                     onClick={startListening}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-bold shadow-md transition"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-md transition"
                   >
                     <Mic className="w-4 h-4 text-amber-200" /> Start Listening
                   </button>
@@ -966,7 +966,7 @@ export const AttendanceManagement: React.FC = () => {
                     setManualVoiceInput('');
                   }}
                   title="Clear Speech & Matches"
-                  className="p-2.5 text-[#6D4C41] hover:text-[#2D1E18] hover:bg-[#FAF7F2] rounded-xl border border-[#D7CCC8] transition"
+                  className="p-2.5 text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-xl border border-slate-200 transition"
                 >
                   <RefreshCw className="w-4 h-4" />
                 </button>
@@ -994,36 +994,36 @@ export const AttendanceManagement: React.FC = () => {
             {/* Status Indicator */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
               <div className="flex flex-wrap items-center gap-2 font-semibold">
-                <span className="text-[#6D4C41] shrink-0">Microphone Status:</span>
+                <span className="text-slate-500 shrink-0">Microphone Status:</span>
                 {isListening ? (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-300">
                     <span className="w-2 h-2 rounded-full bg-emerald-600 animate-ping shrink-0" />
                     <span>Listening (en-IN)</span>
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-[11px] font-semibold bg-[#FAF7F2] text-[#6D4C41] border border-[#D7CCC8]">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-50 text-slate-500 border border-slate-200">
                     Idle (Tap &quot;Start Listening&quot;)
                   </span>
                 )}
               </div>
-              <span className="text-[11px] text-[#8D6E63]">
+              <span className="text-[11px] text-slate-400">
                 {enrolledCandidates.length} students enrolled in batch
               </span>
             </div>
 
             {/* Live Transcript Box */}
-            <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#D7CCC8] space-y-1.5">
-              <span className="text-[11px] font-bold text-[#6D4C41] uppercase tracking-wider">
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                 Recognized Speech:
               </span>
-              <div className="min-h-[48px] text-sm text-[#2D1E18] font-medium flex items-center">
+              <div className="min-h-[48px] text-sm text-slate-900 font-medium flex items-center">
                 {transcript || interimTranscript ? (
                   <div className="space-x-1.5">
-                    <span className="font-bold text-[#2D1E18]">{transcript}</span>
-                    <span className="italic text-[#8D6E63]">{interimTranscript}</span>
+                    <span className="font-bold text-slate-900">{transcript}</span>
+                    <span className="italic text-slate-400">{interimTranscript}</span>
                   </div>
                 ) : (
-                  <span className="text-[#A1887F] italic text-xs">
+                  <span className="text-slate-400 italic text-xs">
                     {isListening
                       ? 'Listening... say a student name (e.g. "Aarav Sharma" or "Priya present")'
                       : 'No speech captured yet. Click "Start Listening" above or type a name below.'}
@@ -1034,24 +1034,24 @@ export const AttendanceManagement: React.FC = () => {
 
             {/* Manual Name Search / Voice Typing Fallback Form */}
             <form onSubmit={handleManualVoiceSubmit} className="space-y-1.5">
-              <label className="block text-xs font-bold text-[#4E342E]">
+              <label className="block text-xs font-bold text-teal-600">
                 Manual Speech Fallback / Type Student Name:
               </label>
               <div className="flex items-center gap-2">
                 <div className="relative flex-1">
-                  <Search className="w-4 h-4 text-[#8D6E63] absolute left-3.5 top-2.5" />
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5" />
                   <input
                     type="text"
                     value={manualVoiceInput}
                     onChange={(e) => handleManualVoiceMatch(e.target.value)}
                     placeholder="Type student name to search authorized batch/subject roster..."
-                    className="w-full bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl pl-10 pr-4 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={voiceSearching || !manualVoiceInput.trim()}
-                  className="px-4 py-2 rounded-xl bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-bold disabled:opacity-50 transition flex items-center gap-1.5 shrink-0"
+                  className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold disabled:opacity-50 transition flex items-center gap-1.5 shrink-0"
                 >
                   {voiceSearching ? (
                     <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -1066,7 +1066,7 @@ export const AttendanceManagement: React.FC = () => {
             {/* Voice Searching Progress Indicator */}
             {voiceSearching && (
               <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-center gap-2.5 animate-pulse">
-                <RefreshCw className="w-4 h-4 text-[#8D6E63] animate-spin shrink-0" />
+                <RefreshCw className="w-4 h-4 text-slate-400 animate-spin shrink-0" />
                 <span className="font-semibold">
                   Searching authorized batch and subject roster for spoken name...
                 </span>
@@ -1149,7 +1149,7 @@ export const AttendanceManagement: React.FC = () => {
                     />
                     <div>
                       <div className="flex items-center gap-2">
-                        <h4 className="text-sm font-bold text-[#2D1E18]">
+                        <h4 className="text-sm font-bold text-slate-900">
                           {alreadyCheckedInNotice.student.firstName} {alreadyCheckedInNotice.student.lastName}
                         </h4>
                         <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 border border-amber-300">
@@ -1179,7 +1179,7 @@ export const AttendanceManagement: React.FC = () => {
                   <AlertCircle className="w-4 h-4 text-amber-700 shrink-0" />
                   <div>
                     <span className="font-bold">No enrolled student in this batch matched speech '{noMatchPhrase}'.</span>
-                    <span className="ml-1 text-[#6D4C41]">Please call out the student's name clearly, or select them from the roster below.</span>
+                    <span className="ml-1 text-slate-500">Please call out the student's name clearly, or select them from the roster below.</span>
                   </div>
                 </div>
                 <button
@@ -1197,7 +1197,7 @@ export const AttendanceManagement: React.FC = () => {
 
             {/* Low-Confidence Match (Requires Staff Confirmation) */}
             {pendingVoiceCandidate && (
-              <div className="p-5 rounded-2xl bg-[#FAF7F2] border-2 border-[#4E342E] shadow-md animate-in fade-in space-y-4">
+              <div className="p-5 rounded-2xl bg-slate-50 border-2 border-teal-600 shadow-md animate-in fade-in space-y-4">
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3">
                     <StudentAvatar
@@ -1208,33 +1208,33 @@ export const AttendanceManagement: React.FC = () => {
                     />
                     <div>
                       <div className="flex items-center gap-2">
-                        <h3 className="text-base font-extrabold text-[#2D1E18]">
+                        <h3 className="text-base font-extrabold text-slate-900">
                           {pendingVoiceCandidate.firstName} {pendingVoiceCandidate.lastName}
                         </h3>
                         <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
                           Low-Confidence Voice Match
                         </span>
                       </div>
-                      <div className="text-xs text-[#6D4C41] mt-0.5 font-mono">
+                      <div className="text-xs text-slate-500 mt-0.5 font-mono">
                         Admission No: {pendingVoiceCandidate.admissionNumber}
                         {pendingVoiceCandidate.phone && ` | Phone: ${pendingVoiceCandidate.phone}`}
                       </div>
                     </div>
                   </div>
 
-                  <span className="text-xs text-[#8D6E63] font-semibold bg-white px-2.5 py-1 rounded-lg border border-[#D7CCC8]">
+                  <span className="text-xs text-slate-400 font-semibold bg-white px-2.5 py-1 rounded-lg border border-slate-200">
                     Requires Staff Confirmation
                   </span>
                 </div>
 
-                <div className="pt-3 border-t border-[#D7CCC8] flex items-center justify-between gap-3">
+                <div className="pt-3 border-t border-slate-200 flex items-center justify-between gap-3">
                   <button
                     onClick={() => {
                       setPendingVoiceCandidate(null);
                       resetTranscript();
                       setManualVoiceInput('');
                     }}
-                    className="px-4 py-2 text-xs font-semibold text-[#6D4C41] hover:text-[#2D1E18]"
+                    className="px-4 py-2 text-xs font-semibold text-slate-500 hover:text-slate-900"
                   >
                     Cancel / Skip
                   </button>
@@ -1244,7 +1244,7 @@ export const AttendanceManagement: React.FC = () => {
                     disabled={actionLoading === pendingVoiceCandidate.id}
                     className={`inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-white text-xs font-bold shadow-md transition disabled:opacity-50 ${
                       pendingVoiceCandidate.recommendedAction === 'CHECK_OUT' || pendingVoiceCandidate.alreadyCheckedIn
-                        ? 'bg-[#4E342E] hover:bg-[#3E2723]'
+                        ? 'bg-teal-600 hover:bg-teal-700'
                         : 'bg-emerald-700 hover:bg-emerald-800'
                     }`}
                   >
@@ -1291,7 +1291,7 @@ export const AttendanceManagement: React.FC = () => {
                     return (
                       <div
                         key={candidate.id}
-                        className="p-3.5 rounded-xl bg-white border border-amber-200 hover:border-[#4E342E] shadow-sm flex items-center justify-between gap-3"
+                        className="p-3.5 rounded-xl bg-white border border-amber-200 hover:border-teal-600 shadow-sm flex items-center justify-between gap-3"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           <StudentAvatar
@@ -1301,14 +1301,14 @@ export const AttendanceManagement: React.FC = () => {
                             size="md"
                           />
                           <div className="min-w-0">
-                            <div className="font-bold text-xs text-[#2D1E18] truncate">
+                            <div className="font-bold text-xs text-slate-900 truncate">
                               {candidate.firstName} {candidate.lastName}
                             </div>
-                            <div className="text-[11px] font-mono text-[#6D4C41]">
+                            <div className="text-[11px] font-mono text-slate-500">
                               Adm: {candidate.admissionNumber}
                             </div>
                             {candidate.batchName && (
-                              <div className="text-[10px] text-[#8D6E63] truncate">
+                              <div className="text-[10px] text-slate-400 truncate">
                                 {candidate.batchName} {candidate.subjectName ? `• ${candidate.subjectName}` : ''}
                               </div>
                             )}
@@ -1316,14 +1316,14 @@ export const AttendanceManagement: React.FC = () => {
                         </div>
 
                         {isCheckedOut ? (
-                          <span className="text-[11px] font-bold text-[#4E342E] bg-[#EFEBE9] px-2.5 py-1 rounded-lg border border-[#D7CCC8] shrink-0">
+                          <span className="text-[11px] font-bold text-teal-600 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200 shrink-0">
                             Checked Out {candidate.checkOutTimeFormatted ? `(${candidate.checkOutTimeFormatted})` : ''}
                           </span>
                         ) : isCheckedIn ? (
                           <button
                             onClick={() => openActionConfirmation(candidate, 'CHECK_OUT', 'VOICE_CONFIRMED', false)}
                             disabled={actionLoading === candidate.id}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-bold shadow-sm transition disabled:opacity-50 shrink-0"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition disabled:opacity-50 shrink-0"
                           >
                             <Clock className="w-3.5 h-3.5" />
                             <span>{actionLoading === candidate.id ? 'Checking Out...' : 'Check Out'}</span>
@@ -1347,27 +1347,27 @@ export const AttendanceManagement: React.FC = () => {
           </div>
 
           {/* Quick Roster Snapshot with Manual Attendance Fallback */}
-          <div className="p-6 rounded-3xl bg-white border border-[#D7CCC8] shadow-sm space-y-4">
+          <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold text-[#2D1E18]">Today's Batch Roster & Fallback</h3>
-                <p className="text-xs text-[#6D4C41]">
+                <h3 className="text-sm font-bold text-slate-900">Today's Batch Roster & Fallback</h3>
+                <p className="text-xs text-slate-500">
                   Direct check-in/out buttons available if voice recognition is unavailable
                 </p>
               </div>
 
               <button
                 onClick={handleRefreshRoster}
-                className="inline-flex items-center gap-1.5 text-xs text-[#4E342E] font-semibold hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs text-teal-600 font-semibold hover:underline"
               >
                 <RefreshCw className="w-3.5 h-3.5" /> Refresh Roster
               </button>
             </div>
 
             {/* Mobile Card View (< md) for Roster Fallback */}
-            <div className="md:hidden border border-[#EFEBE9] rounded-2xl divide-y divide-[#EFEBE9] overflow-hidden">
+            <div className="md:hidden border border-slate-100 rounded-2xl divide-y divide-slate-100 overflow-hidden">
               {filteredRecords.length === 0 ? (
-                <div className="p-6 text-center text-xs text-[#6D4C41]">
+                <div className="p-6 text-center text-xs text-slate-500">
                   {loading ? 'Loading batch students...' : 'No students match the selected filter.'}
                 </div>
               ) : (
@@ -1383,11 +1383,11 @@ export const AttendanceManagement: React.FC = () => {
                         >
                           <StudentAvatar studentId={student.id} photoUrl={student.photoUrl} name={student.name} size="sm" />
                           <div className="min-w-0">
-                            <div className="font-bold text-xs text-[#2D1E18] truncate">{student.name}</div>
-                            <div className="text-[10px] font-mono text-[#6D4C41]">{student.admissionNumber}</div>
+                            <div className="font-bold text-xs text-slate-900 truncate">{student.name}</div>
+                            <div className="text-[10px] font-mono text-slate-500">{student.admissionNumber}</div>
                             {student.batchSchedule && (
-                              <div className="text-[10px] text-[#6D4C41] flex items-center gap-1 mt-0.5 flex-wrap">
-                                <Clock className="w-2.5 h-2.5 text-[#8D6E63] shrink-0" />
+                              <div className="text-[10px] text-slate-500 flex items-center gap-1 mt-0.5 flex-wrap">
+                                <Clock className="w-2.5 h-2.5 text-slate-400 shrink-0" />
                                 <span className="truncate">{student.batchSchedule}</span>
                                 {isScheduleLiveNow(student.batchSchedule) && (
                                   <span className="px-1 py-0.2 rounded bg-emerald-100 text-emerald-800 font-bold text-[9px]">
@@ -1409,7 +1409,7 @@ export const AttendanceManagement: React.FC = () => {
                               Leave {typeof item.durationMinutes === 'number' ? `(${item.durationMinutes}m)` : ''}
                             </span>
                           ) : item.status === 'CHECKED_OUT' ? (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EFEBE9] text-[#4E342E] border border-[#D7CCC8]">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-teal-600 border border-slate-200">
                               Out {typeof item.durationMinutes === 'number' ? `(${item.durationMinutes}m)` : ''}
                             </span>
                           ) : (
@@ -1420,13 +1420,13 @@ export const AttendanceManagement: React.FC = () => {
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-end gap-2 pt-1 border-t border-[#F7F2EF]">
+                      <div className="flex items-center justify-end gap-2 pt-1 border-t border-slate-50">
                         {item.status === 'ABSENT' && (
                           <>
                             <button
                               onClick={() => handleCheckIn(student.id, false)}
                               disabled={actionLoading === student.id}
-                              className="flex-1 py-1.5 text-[11px] font-semibold rounded-lg bg-[#4E342E] hover:bg-[#3E2723] text-white transition shadow-sm disabled:opacity-50"
+                              className="flex-1 py-1.5 text-[11px] font-semibold rounded-lg bg-teal-600 hover:bg-teal-700 text-white transition shadow-sm disabled:opacity-50"
                             >
                               Check In
                             </button>
@@ -1443,7 +1443,7 @@ export const AttendanceManagement: React.FC = () => {
                           <button
                             onClick={() => handleCheckOut(student.id)}
                             disabled={actionLoading === student.id}
-                            className="flex-1 py-1.5 text-[11px] font-semibold rounded-lg bg-[#6D4C41] hover:bg-[#4E342E] text-white transition shadow-sm disabled:opacity-50"
+                            className="flex-1 py-1.5 text-[11px] font-semibold rounded-lg bg-slate-500 hover:bg-teal-600 text-white transition shadow-sm disabled:opacity-50"
                           >
                             Check Out
                           </button>
@@ -1451,7 +1451,7 @@ export const AttendanceManagement: React.FC = () => {
                           <button
                             onClick={() => handleCheckIn(student.id, false)}
                             disabled={actionLoading === student.id}
-                            className="flex-1 py-1.5 text-[11px] font-semibold rounded-lg bg-[#4E342E] hover:bg-[#3E2723] text-white transition shadow-sm disabled:opacity-50"
+                            className="flex-1 py-1.5 text-[11px] font-semibold rounded-lg bg-teal-600 hover:bg-teal-700 text-white transition shadow-sm disabled:opacity-50"
                           >
                             Re-Check In
                           </button>
@@ -1472,7 +1472,7 @@ export const AttendanceManagement: React.FC = () => {
                                 );
                                 setCorrectionReason('');
                               }}
-                              className="p-1.5 rounded-lg border border-[#D7CCC8] text-[#6D4C41] hover:bg-[#F7F2EF]"
+                              className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50"
                               title="Edit Attendance Log"
                             >
                               <Edit2 className="w-3.5 h-3.5" />
@@ -1500,24 +1500,24 @@ export const AttendanceManagement: React.FC = () => {
               )}
             </div>
 
-            <div className="hidden md:block border border-[#EFEBE9] rounded-2xl overflow-hidden">
+            <div className="hidden md:block border border-slate-100 rounded-2xl overflow-hidden">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="bg-[#FAF7F2] border-b border-[#EFEBE9] text-[#6D4C41]">
+                  <tr className="bg-slate-50 border-b border-slate-100 text-slate-500">
                     <th className="py-2.5 px-3 font-bold">Student</th>
                     <th className="py-2.5 px-3 font-bold">Admission No</th>
                     <th className="py-2.5 px-3 font-bold">Status</th>
                     <th className="py-2.5 px-3 font-bold text-right">Quick Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EFEBE9]">
+                <tbody className="divide-y divide-slate-100">
                   {batchError ? (
                     <tr>
                       <td colSpan={4} className="py-6 text-center text-rose-700 space-y-2">
                         <div>Failed to load academic batches: {batchError}</div>
                         <button
                           onClick={loadBatches}
-                          className="px-3 py-1 bg-[#4E342E] text-white rounded-lg text-xs font-semibold"
+                          className="px-3 py-1 bg-teal-600 text-white rounded-lg text-xs font-semibold"
                         >
                           Retry Loading Batches
                         </button>
@@ -1525,20 +1525,20 @@ export const AttendanceManagement: React.FC = () => {
                     </tr>
                   ) : batchLoading ? (
                     <tr>
-                      <td colSpan={4} className="py-6 text-center text-[#6D4C41]">
+                      <td colSpan={4} className="py-6 text-center text-slate-500">
                         <div className="flex items-center justify-center gap-2">
-                          <RefreshCw className="w-4 h-4 animate-spin text-[#4E342E]" />
+                          <RefreshCw className="w-4 h-4 animate-spin text-teal-600" />
                           <span>Loading academic batches...</span>
                         </div>
                       </td>
                     </tr>
                   ) : batches.length === 0 ? (
                     <tr>
-                      <td colSpan={4} className="py-6 text-center text-[#6D4C41] space-y-2">
+                      <td colSpan={4} className="py-6 text-center text-slate-500 space-y-2">
                         <div>No academic batches found in your institute. Please create a batch first.</div>
                         <button
                           onClick={loadBatches}
-                          className="px-3 py-1 bg-[#FAF7F2] border border-[#D7CCC8] text-[#4E342E] rounded-lg text-xs font-semibold hover:bg-[#F0EAE1]"
+                          className="px-3 py-1 bg-slate-50 border border-slate-200 text-teal-600 rounded-lg text-xs font-semibold hover:bg-slate-100"
                         >
                           Refresh Batches
                         </button>
@@ -1550,7 +1550,7 @@ export const AttendanceManagement: React.FC = () => {
                         <div>Failed to load batch roster: {fetchError}</div>
                         <button
                           onClick={fetchSummary}
-                          className="px-3 py-1 bg-[#4E342E] text-white rounded-lg text-xs font-semibold"
+                          className="px-3 py-1 bg-teal-600 text-white rounded-lg text-xs font-semibold"
                         >
                           Retry
                         </button>
@@ -1558,16 +1558,16 @@ export const AttendanceManagement: React.FC = () => {
                     </tr>
                   ) : loading ? (
                     <tr>
-                      <td colSpan={4} className="py-6 text-center text-[#6D4C41]">
+                      <td colSpan={4} className="py-6 text-center text-slate-500">
                         <div className="flex items-center justify-center gap-2">
-                          <RefreshCw className="w-4 h-4 animate-spin text-[#4E342E]" />
+                          <RefreshCw className="w-4 h-4 animate-spin text-teal-600" />
                           <span>Loading batch students...</span>
                         </div>
                       </td>
                     </tr>
                   ) : filteredRecords.length === 0 ? (
                     <tr>
-                      <td colSpan={4} className="py-6 text-center text-[#6D4C41]">
+                      <td colSpan={4} className="py-6 text-center text-slate-500">
                         No students are enrolled in this batch yet.
                       </td>
                     </tr>
@@ -1575,8 +1575,8 @@ export const AttendanceManagement: React.FC = () => {
                     filteredRecords.map((item: any) => {
                       const student = item.student;
                       return (
-                        <tr key={student.id} className="hover:bg-[#FDFBF7]">
-                          <td className="py-2.5 px-3 font-bold text-[#2D1E18]">
+                        <tr key={student.id} className="hover:bg-slate-50">
+                          <td className="py-2.5 px-3 font-bold text-slate-900">
                             <button
                               type="button"
                               onClick={() => setProfileStudentId(student.id)}
@@ -1585,12 +1585,12 @@ export const AttendanceManagement: React.FC = () => {
                             >
                               <StudentAvatar studentId={student.id} photoUrl={student.photoUrl} name={student.name} size="xs" />
                               <div>
-                                <span className="group-hover:underline group-hover:text-[#4E342E] block">
+                                <span className="group-hover:underline group-hover:text-teal-600 block">
                                   {student.name}
                                 </span>
                                 {student.batchSchedule && (
-                                  <span className="text-[10px] font-normal text-[#6D4C41] flex items-center gap-1">
-                                    <Clock className="w-2.5 h-2.5 text-[#8D6E63]" />
+                                  <span className="text-[10px] font-normal text-slate-500 flex items-center gap-1">
+                                    <Clock className="w-2.5 h-2.5 text-slate-400" />
                                     {student.batchSchedule}
                                     {isScheduleLiveNow(student.batchSchedule) && (
                                       <span className="px-1 py-0.2 rounded bg-emerald-100 text-emerald-800 font-bold text-[9px]">
@@ -1602,7 +1602,7 @@ export const AttendanceManagement: React.FC = () => {
                               </div>
                             </button>
                           </td>
-                          <td className="py-2.5 px-3 font-mono text-[#6D4C41]">
+                          <td className="py-2.5 px-3 font-mono text-slate-500">
                             {student.admissionNumber}
                           </td>
                           <td className="py-2.5 px-3">
@@ -1615,7 +1615,7 @@ export const AttendanceManagement: React.FC = () => {
                                 Leave {typeof item.durationMinutes === 'number' ? `(${item.durationMinutes}m)` : ''}
                               </span>
                             ) : item.status === 'CHECKED_OUT' ? (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EFEBE9] text-[#4E342E] border border-[#D7CCC8]">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-teal-600 border border-slate-200">
                                 Checked Out
                               </span>
                             ) : (
@@ -1630,7 +1630,7 @@ export const AttendanceManagement: React.FC = () => {
                                 <button
                                   onClick={() => handleCheckIn(student.id, false)}
                                   disabled={actionLoading === student.id}
-                                  className="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-[#4E342E] hover:bg-[#3E2723] text-white transition shadow-sm disabled:opacity-50 cursor-pointer"
+                                  className="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-teal-600 hover:bg-teal-700 text-white transition shadow-sm disabled:opacity-50 cursor-pointer"
                                 >
                                   Check In
                                 </button>
@@ -1639,7 +1639,7 @@ export const AttendanceManagement: React.FC = () => {
                                 <button
                                   onClick={() => handleCheckOut(student.id)}
                                   disabled={actionLoading === student.id}
-                                  className="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-[#6D4C41] hover:bg-[#4E342E] text-white transition shadow-sm disabled:opacity-50 cursor-pointer"
+                                  className="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-slate-500 hover:bg-teal-600 text-white transition shadow-sm disabled:opacity-50 cursor-pointer"
                                 >
                                   Check Out
                                 </button>
@@ -1647,7 +1647,7 @@ export const AttendanceManagement: React.FC = () => {
                                 <button
                                   onClick={() => handleCheckIn(student.id, false)}
                                   disabled={actionLoading === student.id}
-                                  className="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-[#4E342E] hover:bg-[#3E2723] text-white transition shadow-sm disabled:opacity-50 cursor-pointer"
+                                  className="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-teal-600 hover:bg-teal-700 text-white transition shadow-sm disabled:opacity-50 cursor-pointer"
                                 >
                                   Re-Check In
                                 </button>
@@ -1668,7 +1668,7 @@ export const AttendanceManagement: React.FC = () => {
                                     setCorrectionReason('');
                                   }}
                                   title="Edit / Correct Attendance Log"
-                                  className="p-1 rounded-lg text-[#6D4C41] hover:text-[#2D1E18] hover:bg-[#F7F2EF] transition cursor-pointer"
+                                  className="p-1 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition cursor-pointer"
                                 >
                                   <Edit2 className="w-3.5 h-3.5" />
                                 </button>
@@ -1707,22 +1707,22 @@ export const AttendanceManagement: React.FC = () => {
         <div className="space-y-6">
           {/* Search bar */}
           <div className="w-full sm:w-72 relative">
-            <Search className="w-4 h-4 text-[#8D6E63] absolute left-3.5 top-3" />
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search student or admission no..."
-              className="w-full bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl pl-10 pr-4 py-2 text-xs text-[#2D1E18] placeholder-[#A1887F] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-400"
             />
           </div>
 
           {/* Records Table */}
-          <div className="rounded-2xl border border-[#D7CCC8] bg-white shadow-sm overflow-hidden">
+          <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="bg-[#FAF7F2] border-b border-[#EFEBE9] text-[#6D4C41]">
+                  <tr className="bg-slate-50 border-b border-slate-100 text-slate-500">
                     <th className="py-3 px-4 font-bold">Student</th>
                     <th className="py-3 px-4 font-bold">Roll / Adm</th>
                     <th className="py-3 px-4 font-bold">Class Batch</th>
@@ -1732,20 +1732,20 @@ export const AttendanceManagement: React.FC = () => {
                     <th className="py-3 px-4 font-bold text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EFEBE9]">
+                <tbody className="divide-y divide-slate-100">
                   {batchLoading || loading ? (
                     <tr>
-                      <td colSpan={7} className="py-8 text-center text-[#6D4C41]">
+                      <td colSpan={7} className="py-8 text-center text-slate-500">
                         Loading attendance data...
                       </td>
                     </tr>
                   ) : batches.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="py-8 text-center text-[#6D4C41] space-y-2">
+                      <td colSpan={7} className="py-8 text-center text-slate-500 space-y-2">
                         <div>No academic batches found. Please create or assign a batch first.</div>
                         <button
                           onClick={loadBatches}
-                          className="px-3 py-1 bg-[#FAF7F2] border border-[#D7CCC8] text-[#4E342E] rounded-lg text-xs font-semibold hover:bg-[#F0EAE1]"
+                          className="px-3 py-1 bg-slate-50 border border-slate-200 text-teal-600 rounded-lg text-xs font-semibold hover:bg-slate-100"
                         >
                           Refresh Batches
                         </button>
@@ -1753,7 +1753,7 @@ export const AttendanceManagement: React.FC = () => {
                     </tr>
                   ) : filteredRecords.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="py-8 text-center text-[#6D4C41]">
+                      <td colSpan={7} className="py-8 text-center text-slate-500">
                         No students found for this batch.
                       </td>
                     </tr>
@@ -1761,18 +1761,18 @@ export const AttendanceManagement: React.FC = () => {
                     filteredRecords.map((item: any) => {
                       const student = item.student;
                       return (
-                        <tr key={student.id} className="hover:bg-[#FDFBF7] transition-colors">
-                          <td className="py-3.5 px-4 font-bold text-[#2D1E18] text-sm">
+                        <tr key={student.id} className="hover:bg-slate-50 transition-colors">
+                          <td className="py-3.5 px-4 font-bold text-slate-900 text-sm">
                             {student.name}
-                            <div className="text-[11px] font-mono text-[#6D4C41] font-normal">
+                            <div className="text-[11px] font-mono text-slate-500 font-normal">
                               {student.admissionNumber}
                             </div>
                           </td>
-                          <td className="py-3.5 px-4 font-mono text-[#5D4037]">
+                          <td className="py-3.5 px-4 font-mono text-slate-700">
                             {student.rollNumber || student.admissionNumber}
                           </td>
-                          <td className="py-3.5 px-4 text-[#5D4037]">{student.batchName}</td>
-                          <td className="py-3.5 px-4 text-[#5D4037]">
+                          <td className="py-3.5 px-4 text-slate-700">{student.batchName}</td>
+                          <td className="py-3.5 px-4 text-slate-700">
                             {item.checkInTime ? (
                               <div>
                                 <span className="font-mono text-emerald-800 font-bold">
@@ -1788,19 +1788,19 @@ export const AttendanceManagement: React.FC = () => {
                                 )}
                               </div>
                             ) : (
-                              <span className="text-[#A1887F] italic">—</span>
+                              <span className="text-slate-400 italic">—</span>
                             )}
                           </td>
-                          <td className="py-3.5 px-4 text-[#5D4037]">
+                          <td className="py-3.5 px-4 text-slate-700">
                             {item.checkOutTime ? (
-                              <span className="font-mono text-[#4E342E] font-bold">
+                              <span className="font-mono text-teal-600 font-bold">
                                 {new Date(item.checkOutTime).toLocaleTimeString('en-IN', {
                                     hour: '2-digit',
                                     minute: '2-digit',
                                   })}
                               </span>
                             ) : (
-                              <span className="text-[#A1887F] italic">—</span>
+                              <span className="text-slate-400 italic">—</span>
                             )}
                           </td>
                           <td className="py-3.5 px-4">
@@ -1831,7 +1831,7 @@ export const AttendanceManagement: React.FC = () => {
                                 Leave {typeof item.durationMinutes === 'number' ? `(${item.durationMinutes}m)` : ''}
                               </span>
                             ) : item.status === 'CHECKED_OUT' ? (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#EFEBE9] text-[#4E342E] border border-[#D7CCC8]">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-teal-600 border border-slate-200">
                                 Checked Out {typeof item.durationMinutes === 'number' ? `(${item.durationMinutes}m)` : ''}
                               </span>
                             ) : (
@@ -1847,7 +1847,7 @@ export const AttendanceManagement: React.FC = () => {
                                   <button
                                     onClick={() => handleCheckIn(student.id, false)}
                                     disabled={actionLoading === student.id}
-                                    className="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-[#4E342E] hover:bg-[#3E2723] text-white transition shadow-sm disabled:opacity-50"
+                                    className="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-teal-600 hover:bg-teal-700 text-white transition shadow-sm disabled:opacity-50"
                                   >
                                     Check In
                                   </button>
@@ -1865,7 +1865,7 @@ export const AttendanceManagement: React.FC = () => {
                                 <button
                                   onClick={() => handleCheckOut(student.id)}
                                   disabled={actionLoading === student.id}
-                                  className="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-[#6D4C41] hover:bg-[#4E342E] text-white transition shadow-sm disabled:opacity-50"
+                                  className="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-slate-500 hover:bg-teal-600 text-white transition shadow-sm disabled:opacity-50"
                                 >
                                   Check Out
                                 </button>
@@ -1873,7 +1873,7 @@ export const AttendanceManagement: React.FC = () => {
                                 <button
                                   onClick={() => handleCheckIn(student.id, false)}
                                   disabled={actionLoading === student.id}
-                                  className="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-[#4E342E] hover:bg-[#3E2723] text-white transition shadow-sm disabled:opacity-50"
+                                  className="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-teal-600 hover:bg-teal-700 text-white transition shadow-sm disabled:opacity-50"
                                 >
                                   Re-Check In
                                 </button>
@@ -1894,7 +1894,7 @@ export const AttendanceManagement: React.FC = () => {
                                     setCorrectionReason('');
                                   }}
                                   title="Edit / Correct Attendance Log"
-                                  className="p-1 rounded-lg text-[#6D4C41] hover:text-[#2D1E18] hover:bg-[#F7F2EF] transition cursor-pointer"
+                                  className="p-1 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition cursor-pointer"
                                 >
                                   <Edit2 className="w-3.5 h-3.5" />
                                 </button>
@@ -1931,31 +1931,31 @@ export const AttendanceManagement: React.FC = () => {
       {/* VIEW: REPORTS */}
       {viewTab === 'reports' && (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center gap-3 p-4 rounded-2xl bg-white border border-[#D7CCC8] shadow-sm">
+          <div className="flex flex-wrap items-center gap-3 p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
             <div className="flex items-center gap-2 text-xs">
-              <span className="font-bold text-[#4E342E]">From:</span>
+              <span className="font-bold text-teal-600">From:</span>
               <input
                 type="date"
                 value={reportStartDate}
                 onChange={(e) => setReportStartDate(e.target.value)}
-                className="bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl px-3 py-1.5 text-xs text-[#2D1E18]"
+                className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-900"
               />
             </div>
             <div className="flex items-center gap-2 text-xs">
-              <span className="font-bold text-[#4E342E]">To:</span>
+              <span className="font-bold text-teal-600">To:</span>
               <input
                 type="date"
                 value={reportEndDate}
                 onChange={(e) => setReportEndDate(e.target.value)}
-                className="bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl px-3 py-1.5 text-xs text-[#2D1E18]"
+                className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-900"
               />
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#D7CCC8] bg-white shadow-sm overflow-hidden">
+          <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="bg-[#FAF7F2] border-b border-[#EFEBE9] text-[#6D4C41]">
+                <tr className="bg-slate-50 border-b border-slate-100 text-slate-500">
                   <th className="py-3 px-4 font-bold">Date</th>
                   <th className="py-3 px-4 font-bold">Student Name</th>
                   <th className="py-3 px-4 font-bold">Event Type</th>
@@ -1964,20 +1964,20 @@ export const AttendanceManagement: React.FC = () => {
                   {isAdmin && <th className="py-3 px-4 font-bold text-right">Actions</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EFEBE9]">
+              <tbody className="divide-y divide-slate-100">
                 {reportsData.length === 0 ? (
                   <tr>
-                    <td colSpan={isAdmin ? 6 : 5} className="py-8 text-center text-[#6D4C41]">
+                    <td colSpan={isAdmin ? 6 : 5} className="py-8 text-center text-slate-500">
                       No events found for selected date range.
                     </td>
                   </tr>
                 ) : (
                   reportsData.map((ev: any) => (
-                    <tr key={ev.id} className="hover:bg-[#FDFBF7]">
+                    <tr key={ev.id} className="hover:bg-slate-50">
                       <td className="py-3 px-4 font-mono">
                         {new Date(ev.eventDate).toLocaleDateString('en-IN')}
                       </td>
-                      <td className="py-3 px-4 font-bold text-[#2D1E18]">
+                      <td className="py-3 px-4 font-bold text-slate-900">
                         {ev.student?.firstName} {ev.student?.lastName}
                       </td>
                       <td className="py-3 px-4">
@@ -1991,10 +1991,10 @@ export const AttendanceManagement: React.FC = () => {
                           {ev.eventType}
                         </span>
                       </td>
-                      <td className="py-3 px-4 font-mono font-semibold text-[#4E342E]">
+                      <td className="py-3 px-4 font-mono font-semibold text-teal-600">
                         {ev.method}
                       </td>
-                      <td className="py-3 px-4 font-mono text-[#6D4C41]">
+                      <td className="py-3 px-4 font-mono text-slate-500">
                         {new Date(ev.eventTime).toLocaleTimeString('en-IN')}
                       </td>
                       {isAdmin && (
@@ -2020,7 +2020,7 @@ export const AttendanceManagement: React.FC = () => {
                                 setCorrectionReason(ev.correctionNote || '');
                               }}
                               title="Edit Attendance Log"
-                              className="p-1.5 rounded-lg text-[#6D4C41] hover:text-[#2D1E18] hover:bg-[#F7F2EF] transition cursor-pointer"
+                              className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition cursor-pointer"
                             >
                               <Edit2 className="w-3.5 h-3.5" />
                             </button>
@@ -2053,9 +2053,9 @@ export const AttendanceManagement: React.FC = () => {
       {/* VIEW: SMS ALERTS */}
       {viewTab === 'sms_logs' && (
         <div className="space-y-4">
-          <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#D7CCC8] text-xs text-[#6D4C41] flex items-center justify-between">
+          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-500 flex items-center justify-between">
             <div>
-              <span className="font-bold text-[#4E342E]">Parent Notification Outbox:</span> Shows real-time
+              <span className="font-bold text-teal-600">Parent Notification Outbox:</span> Shows real-time
               attendance SMS status dispatched to eligible guardians.
             </div>
             <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300">
@@ -2063,10 +2063,10 @@ export const AttendanceManagement: React.FC = () => {
             </span>
           </div>
 
-          <div className="rounded-2xl border border-[#D7CCC8] bg-white shadow-sm overflow-hidden">
+          <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="bg-[#FAF7F2] border-b border-[#EFEBE9] text-[#6D4C41]">
+                <tr className="bg-slate-50 border-b border-slate-100 text-slate-500">
                   <th className="py-3 px-4 font-bold">Recipient Phone</th>
                   <th className="py-3 px-4 font-bold">Message Content</th>
                   <th className="py-3 px-4 font-bold">Template</th>
@@ -2074,23 +2074,23 @@ export const AttendanceManagement: React.FC = () => {
                   <th className="py-3 px-4 font-bold">Dispatched At</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EFEBE9]">
+              <tbody className="divide-y divide-slate-100">
                 {smsLogs.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-[#6D4C41]">
+                    <td colSpan={5} className="py-8 text-center text-slate-500">
                       No notification events found in outbox.
                     </td>
                   </tr>
                 ) : (
                   smsLogs.map((log: any) => (
-                    <tr key={log.id} className="hover:bg-[#FDFBF7]">
-                      <td className="py-3 px-4 font-mono text-[#2D1E18]">
+                    <tr key={log.id} className="hover:bg-slate-50">
+                      <td className="py-3 px-4 font-mono text-slate-900">
                         {log.phoneNumber}
                       </td>
-                      <td className="py-3 px-4 max-w-sm truncate text-[#4E342E]">
+                      <td className="py-3 px-4 max-w-sm truncate text-teal-600">
                         {log.messageBody}
                       </td>
-                      <td className="py-3 px-4 font-mono text-[11px] text-[#8D6E63]">
+                      <td className="py-3 px-4 font-mono text-[11px] text-slate-400">
                         {log.templateName}
                       </td>
                       <td className="py-3 px-4">
@@ -2106,7 +2106,7 @@ export const AttendanceManagement: React.FC = () => {
                           {log.status === 'SENT' ? 'Simulated Sent' : log.status}
                         </span>
                       </td>
-                      <td className="py-3 px-4 font-mono text-[11px] text-[#8D6E63]">
+                      <td className="py-3 px-4 font-mono text-[11px] text-slate-400">
                         {new Date(log.createdAt).toLocaleTimeString('en-IN')}
                       </td>
                     </tr>
@@ -2121,12 +2121,12 @@ export const AttendanceManagement: React.FC = () => {
       {/* CORRECTION MODAL */}
       {correctionTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white border border-[#D7CCC8] rounded-3xl w-full max-w-md p-6 shadow-2xl text-[#2D1E18]">
-            <div className="flex items-center justify-between pb-3 border-b border-[#EFEBE9]">
-              <h2 className="text-lg font-bold text-[#2D1E18]">Correct Attendance Record</h2>
+          <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-md p-6 shadow-2xl text-slate-900">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h2 className="text-lg font-bold text-slate-900">Correct Attendance Record</h2>
               <button
                 onClick={() => setCorrectionTarget(null)}
-                className="text-[#8D6E63] hover:text-[#2D1E18] p-1 rounded-lg"
+                className="text-slate-400 hover:text-slate-900 p-1 rounded-lg"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -2134,17 +2134,17 @@ export const AttendanceManagement: React.FC = () => {
 
             <div className="space-y-4 mt-4 text-xs">
               <div>
-                <span className="font-semibold text-[#6D4C41]">Student:</span>{' '}
-                <span className="font-bold text-[#2D1E18]">{correctionTarget.student.name}</span>
+                <span className="font-semibold text-slate-500">Student:</span>{' '}
+                <span className="font-bold text-slate-900">{correctionTarget.student.name}</span>
               </div>
 
               <div>
-                <label className="flex items-center gap-2 cursor-pointer font-semibold text-[#4E342E]">
+                <label className="flex items-center gap-2 cursor-pointer font-semibold text-teal-600">
                   <input
                     type="checkbox"
                     checked={correctionIsLate}
                     onChange={(e) => setCorrectionIsLate(e.target.checked)}
-                    className="rounded text-[#4E342E] focus:ring-[#8D6E63]"
+                    className="rounded text-teal-600 focus:ring-slate-400"
                   />
                   <span>Mark as Late Arrival</span>
                 </label>
@@ -2152,20 +2152,20 @@ export const AttendanceManagement: React.FC = () => {
 
               {isAdmin && (
                 <div>
-                  <label className="block font-bold text-[#4E342E] mb-1">
+                  <label className="block font-bold text-teal-600 mb-1">
                     Log Timestamp
                   </label>
                   <input
                     type="datetime-local"
                     value={correctionEventTime}
                     onChange={(e) => setCorrectionEventTime(e.target.value)}
-                    className="w-full bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs font-mono text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                   />
                 </div>
               )}
 
               <div>
-                <label className="block font-bold text-[#4E342E] mb-1">
+                <label className="block font-bold text-teal-600 mb-1">
                   Reason for Correction *
                 </label>
                 <textarea
@@ -2174,15 +2174,15 @@ export const AttendanceManagement: React.FC = () => {
                   value={correctionReason}
                   onChange={(e) => setCorrectionReason(e.target.value)}
                   placeholder="e.g. Teacher verified voice error or biometric scan issue..."
-                  className="w-full bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl p-3 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                 />
               </div>
 
-              <div className="pt-3 flex justify-end gap-3 border-t border-[#EFEBE9]">
+              <div className="pt-3 flex justify-end gap-3 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => setCorrectionTarget(null)}
-                  className="px-4 py-2 font-semibold text-[#6D4C41] hover:text-[#2D1E18]"
+                  className="px-4 py-2 font-semibold text-slate-500 hover:text-slate-900"
                 >
                   Cancel
                 </button>
@@ -2190,7 +2190,7 @@ export const AttendanceManagement: React.FC = () => {
                   type="button"
                   onClick={handleSaveCorrection}
                   disabled={!correctionReason.trim()}
-                  className="bg-[#4E342E] hover:bg-[#3E2723] text-white font-bold px-4 py-2 rounded-xl shadow-md transition disabled:opacity-50"
+                  className="bg-teal-600 hover:bg-teal-700 text-white font-bold px-4 py-2 rounded-xl shadow-md transition disabled:opacity-50"
                 >
                   Save Correction
                 </button>
@@ -2203,8 +2203,8 @@ export const AttendanceManagement: React.FC = () => {
       {pendingActionConfirm &&
         createPortal(
           <div className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/55 backdrop-blur-sm animate-in fade-in duration-150">
-            <div className="bg-white border border-[#D7CCC8] rounded-3xl w-full max-w-md p-6 shadow-2xl text-[#2D1E18] space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-[#EFEBE9]">
+            <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-md p-6 shadow-2xl text-slate-900 space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div className="flex items-center gap-3">
                   <StudentAvatar
                     studentId={pendingActionConfirm.candidate.id}
@@ -2213,14 +2213,14 @@ export const AttendanceManagement: React.FC = () => {
                     size="md"
                   />
                   <div>
-                    <h3 className="text-base font-bold text-[#2D1E18]">
+                    <h3 className="text-base font-bold text-slate-900">
                       {pendingActionConfirm.action === 'CHECK_OUT'
                         ? 'Confirm Student Check-Out'
                         : pendingActionConfirm.isLate
                         ? 'Confirm Late Check-In'
                         : 'Confirm Student Check-In'}
                     </h3>
-                    <p className="text-xs text-[#6D4C41]">
+                    <p className="text-xs text-slate-500">
                       {pendingActionConfirm.candidate.firstName} {pendingActionConfirm.candidate.lastName}
                       {pendingActionConfirm.candidate.admissionNumber
                         ? ` (${pendingActionConfirm.candidate.admissionNumber})`
@@ -2231,7 +2231,7 @@ export const AttendanceManagement: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setPendingActionConfirm(null)}
-                  className="text-[#8D6E63] hover:text-[#2D1E18] p-1 rounded-lg cursor-pointer"
+                  className="text-slate-400 hover:text-slate-900 p-1 rounded-lg cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -2240,15 +2240,15 @@ export const AttendanceManagement: React.FC = () => {
               {pendingActionConfirm.action === 'CHECK_OUT' && (
                 <div className="space-y-3">
                   <div className="grid grid-cols-2 gap-2.5 text-xs">
-                    <div className="p-3 rounded-xl bg-[#F7F2EF] border border-[#D7CCC8]">
-                      <span className="text-[#6D4C41] block">Class Duration</span>
-                      <span className="text-base font-extrabold text-[#2D1E18] font-mono">
+                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                      <span className="text-slate-500 block">Class Duration</span>
+                      <span className="text-base font-extrabold text-slate-900 font-mono">
                         {pendingActionConfirm.elapsedMinutes ?? 0} mins
                       </span>
                     </div>
-                    <div className="p-3 rounded-xl bg-[#F7F2EF] border border-[#D7CCC8]">
-                      <span className="text-[#6D4C41] block">Minimum Required</span>
-                      <span className="text-base font-extrabold text-[#4E342E] font-mono">
+                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                      <span className="text-slate-500 block">Minimum Required</span>
+                      <span className="text-base font-extrabold text-teal-600 font-mono">
                         {minDurationMinutes} mins
                       </span>
                     </div>
@@ -2280,7 +2280,7 @@ export const AttendanceManagement: React.FC = () => {
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-[#4E342E] mb-1">
+                <label className="block text-xs font-semibold text-teal-600 mb-1">
                   Remarks (Optional)
                 </label>
                 <input
@@ -2288,15 +2288,15 @@ export const AttendanceManagement: React.FC = () => {
                   value={confirmRemarks}
                   onChange={(e) => setConfirmRemarks(e.target.value)}
                   placeholder="Optional note (e.g. parent pickup, early leave)..."
-                  className="w-full bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                 />
               </div>
 
-              <div className="pt-3 flex justify-end gap-2.5 border-t border-[#EFEBE9]">
+              <div className="pt-3 flex justify-end gap-2.5 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => setPendingActionConfirm(null)}
-                  className="px-4 py-2 text-xs font-semibold text-[#6D4C41] hover:text-[#2D1E18] cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-slate-500 hover:text-slate-900 cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -2319,7 +2319,7 @@ export const AttendanceManagement: React.FC = () => {
                     pendingActionConfirm.action === 'CHECK_OUT' &&
                     (pendingActionConfirm.elapsedMinutes ?? 0) < minDurationMinutes
                       ? 'bg-amber-700 hover:bg-amber-800'
-                      : 'bg-[#4E342E] hover:bg-[#3E2723]'
+                      : 'bg-teal-600 hover:bg-teal-700'
                   }`}
                 >
                   {pendingActionConfirm.action === 'CHECK_OUT'
@@ -2340,7 +2340,7 @@ export const AttendanceManagement: React.FC = () => {
       {deleteTarget &&
         createPortal(
           <div className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/55 backdrop-blur-sm animate-in fade-in duration-150">
-            <div className="bg-white border border-rose-200 rounded-3xl w-full max-w-sm p-6 shadow-2xl text-[#2D1E18] space-y-4">
+            <div className="bg-white border border-rose-200 rounded-3xl w-full max-w-sm p-6 shadow-2xl text-slate-900 space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-rose-100">
                 <h3 className="text-base font-bold text-rose-900 flex items-center gap-2">
                   <Trash2 className="w-4 h-4 text-rose-600" /> Delete Attendance Log
@@ -2348,21 +2348,21 @@ export const AttendanceManagement: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setDeleteTarget(null)}
-                  className="text-[#8D6E63] hover:text-[#2D1E18] p-1 rounded-lg cursor-pointer"
+                  className="text-slate-400 hover:text-slate-900 p-1 rounded-lg cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
-              <p className="text-xs text-[#5D4037] leading-relaxed">
+              <p className="text-xs text-slate-700 leading-relaxed">
                 Are you sure you want to permanently delete the{' '}
                 <strong className="font-mono">{deleteTarget.eventType}</strong> log for{' '}
                 <strong>{deleteTarget.studentName}</strong>? This action will be recorded in the audit trail.
               </p>
-              <div className="pt-2 flex justify-end gap-2.5 border-t border-[#EFEBE9]">
+              <div className="pt-2 flex justify-end gap-2.5 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => setDeleteTarget(null)}
-                  className="px-4 py-2 text-xs font-semibold text-[#6D4C41] hover:text-[#2D1E18] cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-slate-500 hover:text-slate-900 cursor-pointer"
                 >
                   Cancel
                 </button>

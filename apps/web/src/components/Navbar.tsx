@@ -3,6 +3,7 @@ import { useAuth } from '../context/useAuth';
 import { LogOut, Building, ShieldCheck, User as UserIcon, Building2, ChevronDown, Menu, X } from 'lucide-react';
 import { NotificationBell } from './NotificationBell';
 import { apiFetch, getActiveBranchId, setActiveBranchId } from '../services/api';
+import { getRoleTheme } from '../utils/roleTheme';
 
 interface NavbarProps {
   onToggleMobileMenu?: () => void;
@@ -14,8 +15,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileMenu, isMobileMenu
   const [branches, setBranches] = useState<any[]>([]);
   const [selectedBranchId, setSelectedBranchId] = useState<string>(() => getActiveBranchId() || 'all');
 
+  const theme = getRoleTheme(user?.role);
+
   useEffect(() => {
-    if (!activeInstitute?.id) return;
+    if (!activeInstitute?.id || user?.role === 'STUDENT' || user?.role === 'PARENT') return;
     apiFetch('/branches')
       .then((res) => {
         if (res.success && Array.isArray(res.data)) {
@@ -43,15 +46,15 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileMenu, isMobileMenu
   const getRoleBadge = (role?: string) => {
     switch (role) {
       case 'SUPER_ADMIN':
-        return <span className="px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-[#3E2723] text-white border border-[#3E2723]">Super Admin</span>;
+        return <span className="px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-indigo-600 text-white shadow-xs">Super Admin</span>;
       case 'ACADEMIC_ADMIN':
-        return <span className="px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-[#4E342E]/10 text-[#4E342E] border border-[#6D4C41]/30">Academic Admin</span>;
+        return <span className="px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">Academic Admin</span>;
       case 'STAFF':
-        return <span className="px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-300">Staff</span>;
+        return <span className="px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-teal-50 text-teal-800 border border-teal-200">Staff</span>;
       case 'PARENT':
-        return <span className="px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-sky-50 text-sky-800 border border-sky-300">Parent</span>;
+        return <span className="px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">Parent</span>;
       case 'STUDENT':
-        return <span className="px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-[#BCAAA4]/40 text-[#4E342E] border border-[#BCAAA4]">Student</span>;
+        return <span className="px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-violet-50 text-violet-800 border border-violet-200">Student</span>;
       default:
         return null;
     }
@@ -60,35 +63,35 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileMenu, isMobileMenu
   const defaultBranch = branches.find((b) => b.isDefault) || branches[0];
 
   return (
-    <header className="h-16 border-b border-[#D7CCC8] bg-white sticky top-0 z-40 px-3 sm:px-6 flex items-center justify-between text-[#2D1E18] shadow-sm">
+    <header className="h-16 border-b border-slate-200/80 bg-white/95 backdrop-blur-md sticky top-0 z-40 px-3 sm:px-6 flex items-center justify-between text-slate-900 shadow-xs">
       <div className="flex items-center gap-2 sm:gap-3">
         {onToggleMobileMenu && (
           <button
             onClick={onToggleMobileMenu}
-            className="lg:hidden p-2 rounded-xl text-[#4E342E] hover:bg-[#F7F2EF] active:bg-[#D7CCC8]/40 border border-[#D7CCC8]/70 transition-colors focus:outline-none focus:ring-2 focus:ring-[#6D4C41]"
+            className="lg:hidden p-2 rounded-xl text-slate-700 hover:bg-slate-100 border border-slate-200 transition-colors focus:outline-none"
             aria-label={isMobileMenuOpen ? 'Close navigation drawer' : 'Open navigation drawer'}
             aria-expanded={isMobileMenuOpen}
           >
             {isMobileMenuOpen ? (
-              <X className="w-5 h-5 text-[#3E2723]" />
+              <X className="w-5 h-5" />
             ) : (
-              <Menu className="w-5 h-5 text-[#3E2723]" />
+              <Menu className="w-5 h-5" />
             )}
           </button>
         )}
 
-        <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#3E2723] to-[#6D4C41] flex items-center justify-center font-black text-lg text-white shadow-md shadow-[#3E2723]/20 shrink-0">
+        <div className={`w-9 h-9 rounded-xl bg-gradient-to-tr ${theme.darkBgGradient} flex items-center justify-center font-black text-lg text-white shadow-md shrink-0`}>
           T
         </div>
 
         <div className="flex items-center gap-2 min-w-0">
-          <span className="font-extrabold text-base tracking-tight text-[#2D1E18]">TuitionOS</span>
+          <span className="font-extrabold text-base tracking-tight text-slate-900">TuitionOS</span>
 
           {activeInstitute && (
-            <span className="hidden sm:inline-flex items-center gap-1.5 ml-1 text-xs text-[#4E342E] bg-[#F7F2EF] px-2.5 py-0.5 rounded-md border border-[#D7CCC8] font-medium truncate max-w-[180px] md:max-w-[260px]">
-              <Building className="w-3.5 h-3.5 text-[#6D4C41] shrink-0" />
+            <span className="hidden sm:inline-flex items-center gap-1.5 ml-1 text-xs text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-md border border-slate-200 font-medium truncate max-w-[180px] md:max-w-[260px]">
+              <Building className="w-3.5 h-3.5 text-slate-500 shrink-0" />
               <span className="truncate">{activeInstitute.name}</span>
-              <span className="text-[#8D6E63] font-mono shrink-0">({activeInstitute.code})</span>
+              <span className="text-slate-400 font-mono shrink-0">({activeInstitute.code})</span>
             </span>
           )}
 

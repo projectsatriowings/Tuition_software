@@ -423,15 +423,15 @@ export const EvaluateAiPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-[#D7CCC8] rounded-2xl p-5 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#4E342E] text-white flex items-center justify-center shadow-sm">
+            <div className="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-sm">
               <FileCheck className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-xl font-extrabold text-[#2D1E18] tracking-tight">Evaluate AI (MarkWise)</h1>
-              <p className="text-xs text-[#6D4C41]">AI-assisted rubric grading, digital red-pen review, and class gradebook</p>
+              <h1 className="text-xl font-extrabold text-slate-900 tracking-tight">Evaluate AI (MarkWise)</h1>
+              <p className="text-xs text-slate-500">AI-assisted rubric grading, digital red-pen review, and class gradebook</p>
             </div>
           </div>
         </div>
@@ -444,8 +444,8 @@ export const EvaluateAiPage: React.FC = () => {
               disabled={tab === 'review' && !currentEval}
               className={`px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer disabled:opacity-40 ${
                 activeTab === tab
-                  ? 'bg-[#4E342E] text-white shadow-sm'
-                  : 'bg-[#FAF7F2] text-[#4E342E] border border-[#D7CCC8] hover:bg-[#EFEBE9]'
+                  ? 'bg-teal-600 text-white shadow-sm'
+                  : 'bg-slate-50 text-teal-600 border border-slate-200 hover:bg-slate-100'
               }`}
             >
               {tab === 'dashboard'
@@ -478,47 +478,47 @@ export const EvaluateAiPage: React.FC = () => {
       {/* TAB 1: DASHBOARD */}
       {activeTab === 'dashboard' && (
         <div className="space-y-6">
-          <div className="bg-gradient-to-r from-[#3E2723] to-[#6D4C41] text-white rounded-2xl p-6 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="bg-gradient-to-r from-teal-700 to-slate-500 text-white rounded-2xl p-6 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1.5">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/15">
                 <Sparkles className="w-3.5 h-3.5" />
                 {health?.gemini_api_key_configured ? 'Gemini Multimodal AI Active' : 'Deterministic Rubric Engine Active'}
               </span>
               <h2 className="text-2xl font-black tracking-tight">Grade Answer Sheets in Seconds</h2>
-              <p className="text-xs text-[#EFEBE9] max-w-xl">
+              <p className="text-xs text-slate-100 max-w-xl">
                 Upload question papers & student answer scripts (single or batch ZIP), review AI step-marks with digital red-pen tools, and share verified reports.
               </p>
             </div>
             <button
               onClick={() => setActiveTab('wizard')}
-              className="px-5 py-3 rounded-xl bg-white text-[#3E2723] font-extrabold text-xs hover:bg-[#FAF7F2] transition shadow-sm shrink-0 cursor-pointer"
+              className="px-5 py-3 rounded-xl bg-white text-teal-700 font-extrabold text-xs hover:bg-slate-50 transition shadow-sm shrink-0 cursor-pointer"
             >
               + Evaluate Paper Now
             </button>
           </div>
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white border border-[#D7CCC8] rounded-2xl p-4">
-              <div className="text-[11px] font-bold uppercase text-[#8D6E63]">Total Exams</div>
-              <div className="text-2xl font-black text-[#2D1E18] mt-1">{exams.length}</div>
+            <div className="bg-white border border-slate-200 rounded-2xl p-4">
+              <div className="text-[11px] font-bold uppercase text-slate-400">Total Exams</div>
+              <div className="text-2xl font-black text-slate-900 mt-1">{exams.length}</div>
             </div>
-            <div className="bg-white border border-[#D7CCC8] rounded-2xl p-4">
-              <div className="text-[11px] font-bold uppercase text-[#8D6E63]">Languages</div>
-              <div className="text-2xl font-black text-[#2D1E18] mt-1">EN / TA / HI / JA</div>
+            <div className="bg-white border border-slate-200 rounded-2xl p-4">
+              <div className="text-[11px] font-bold uppercase text-slate-400">Languages</div>
+              <div className="text-2xl font-black text-slate-900 mt-1">EN / TA / HI / JA</div>
             </div>
-            <div className="bg-white border border-[#D7CCC8] rounded-2xl p-4">
-              <div className="text-[11px] font-bold uppercase text-[#8D6E63]">Pipeline</div>
-              <div className="text-2xl font-black text-[#2D1E18] mt-1">6-Step Rubric</div>
+            <div className="bg-white border border-slate-200 rounded-2xl p-4">
+              <div className="text-[11px] font-bold uppercase text-slate-400">Pipeline</div>
+              <div className="text-2xl font-black text-slate-900 mt-1">6-Step Rubric</div>
             </div>
-            <div className="bg-white border border-[#D7CCC8] rounded-2xl p-4">
-              <div className="text-[11px] font-bold uppercase text-[#8D6E63]">Audit Trail</div>
+            <div className="bg-white border border-slate-200 rounded-2xl p-4">
+              <div className="text-[11px] font-bold uppercase text-slate-400">Audit Trail</div>
               <div className="text-2xl font-black text-emerald-700 mt-1">Active</div>
             </div>
           </div>
 
           {/* One-Click Sample Demos */}
-          <div className="bg-white border border-[#D7CCC8] rounded-2xl p-5 space-y-3">
-            <h3 className="text-sm font-extrabold text-[#2D1E18]">One-Click Sample Evaluations</h3>
+          <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
+            <h3 className="text-sm font-extrabold text-slate-900">One-Click Sample Evaluations</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {[
                 { key: 'cbse_maths' as const, title: 'CBSE Class 10 Maths', desc: 'Quadratic equations & Pythagoras proof sample' },
@@ -529,10 +529,10 @@ export const EvaluateAiPage: React.FC = () => {
                   key={s.key}
                   onClick={() => handleSampleDemo(s.key)}
                   disabled={loading}
-                  className="p-4 rounded-xl border border-[#D7CCC8] bg-[#FAF7F2] hover:bg-[#EFEBE9] text-left transition cursor-pointer disabled:opacity-50"
+                  className="p-4 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-left transition cursor-pointer disabled:opacity-50"
                 >
-                  <div className="font-bold text-xs text-[#3E2723]">{s.title}</div>
-                  <div className="text-[11px] text-[#6D4C41] mt-1">{s.desc}</div>
+                  <div className="font-bold text-xs text-teal-700">{s.title}</div>
+                  <div className="text-[11px] text-slate-500 mt-1">{s.desc}</div>
                 </button>
               ))}
             </div>
@@ -540,14 +540,14 @@ export const EvaluateAiPage: React.FC = () => {
 
           {/* Recent Exams */}
           {exams.length > 0 && (
-            <div className="bg-white border border-[#D7CCC8] rounded-2xl p-5 space-y-3">
-              <h3 className="text-sm font-extrabold text-[#2D1E18]">Recent Evaluation Exams</h3>
-              <div className="divide-y divide-[#EFEBE9]">
+            <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
+              <h3 className="text-sm font-extrabold text-slate-900">Recent Evaluation Exams</h3>
+              <div className="divide-y divide-slate-100">
                 {exams.slice(0, 6).map((ex) => (
                   <div key={ex.id} className="py-3 flex items-center justify-between gap-3">
                     <div>
-                      <div className="font-bold text-xs text-[#2D1E18]">{ex.title}</div>
-                      <div className="text-[11px] text-[#6D4C41]">
+                      <div className="font-bold text-xs text-slate-900">{ex.title}</div>
+                      <div className="text-[11px] text-slate-500">
                         {ex.board} • {ex.class_name} • {ex.subject} • {ex.total_marks} Marks
                       </div>
                     </div>
@@ -556,7 +556,7 @@ export const EvaluateAiPage: React.FC = () => {
                         setGbExamId(ex.id);
                         setActiveTab('gradebook');
                       }}
-                      className="px-3 py-1.5 rounded-lg bg-[#4E342E] text-white text-xs font-semibold hover:bg-[#3E2723] cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-semibold hover:bg-teal-700 cursor-pointer"
                     >
                       Open Gradebook
                     </button>
@@ -570,13 +570,13 @@ export const EvaluateAiPage: React.FC = () => {
 
       {/* TAB 2: WIZARD */}
       {activeTab === 'wizard' && (
-        <form onSubmit={handleWizardSubmit} className="bg-white border border-[#D7CCC8] rounded-2xl p-6 space-y-5 shadow-sm">
+        <form onSubmit={handleWizardSubmit} className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5 shadow-sm">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-extrabold text-[#2D1E18]">New Evaluation Wizard</h2>
+            <h2 className="text-base font-extrabold text-slate-900">New Evaluation Wizard</h2>
             <button
               type="button"
               onClick={() => handleSampleDemo('cbse_maths')}
-              className="px-3 py-1.5 rounded-lg bg-[#FAF7F2] border border-[#D7CCC8] text-xs font-semibold text-[#4E342E] hover:bg-[#EFEBE9] cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-teal-600 hover:bg-slate-100 cursor-pointer"
             >
               Use Built-In Sample Files
             </button>
@@ -584,36 +584,36 @@ export const EvaluateAiPage: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[#4E342E] mb-1">Exam Title *</label>
+              <label className="block text-xs font-bold text-teal-600 mb-1">Exam Title *</label>
               <input
                 value={wizTitle}
                 onChange={(e) => setWizTitle(e.target.value)}
                 placeholder="e.g., Mid-Term Mathematics"
-                className="w-full px-3 py-2 rounded-xl border border-[#D7CCC8] bg-[#FDFBF7] text-xs"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs"
                 required
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#4E342E] mb-1">Board / Type</label>
-              <select value={wizBoard} onChange={(e) => setWizBoard(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-[#D7CCC8] bg-[#FDFBF7] text-xs">
+              <label className="block text-xs font-bold text-teal-600 mb-1">Board / Type</label>
+              <select value={wizBoard} onChange={(e) => setWizBoard(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs">
                 {['CBSE', 'State Board', 'ICSE', 'University/College', 'Language Test', 'Custom'].map((b) => (
                   <option key={b} value={b}>{b}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#4E342E] mb-1">Class / Subject</label>
+              <label className="block text-xs font-bold text-teal-600 mb-1">Class / Subject</label>
               <div className="grid grid-cols-2 gap-2">
-                <input value={wizClass} onChange={(e) => setWizClass(e.target.value)} placeholder="Class 10" className="px-3 py-2 rounded-xl border border-[#D7CCC8] bg-[#FDFBF7] text-xs" />
-                <input value={wizSubject} onChange={(e) => setWizSubject(e.target.value)} placeholder="Subject" className="px-3 py-2 rounded-xl border border-[#D7CCC8] bg-[#FDFBF7] text-xs" />
+                <input value={wizClass} onChange={(e) => setWizClass(e.target.value)} placeholder="Class 10" className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs" />
+                <input value={wizSubject} onChange={(e) => setWizSubject(e.target.value)} placeholder="Subject" className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs" />
               </div>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[#4E342E] mb-1">Paper Language</label>
-              <select value={wizPaperLang} onChange={(e) => setWizPaperLang(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-[#D7CCC8] bg-[#FDFBF7] text-xs">
+              <label className="block text-xs font-bold text-teal-600 mb-1">Paper Language</label>
+              <select value={wizPaperLang} onChange={(e) => setWizPaperLang(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs">
                 <option value="en">English (en)</option>
                 <option value="ta">Tamil (ta)</option>
                 <option value="hi">Hindi (hi)</option>
@@ -621,16 +621,16 @@ export const EvaluateAiPage: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#4E342E] mb-1">Report Language</label>
-              <select value={wizReportLang} onChange={(e) => setWizReportLang(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-[#D7CCC8] bg-[#FDFBF7] text-xs">
+              <label className="block text-xs font-bold text-teal-600 mb-1">Report Language</label>
+              <select value={wizReportLang} onChange={(e) => setWizReportLang(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs">
                 <option value="en">English (en)</option>
                 <option value="ta">Tamil (ta)</option>
                 <option value="hi">Hindi (hi)</option>
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#4E342E] mb-1">Strictness</label>
-              <select value={wizStrictness} onChange={(e) => setWizStrictness(e.target.value as any)} className="w-full px-3 py-2 rounded-xl border border-[#D7CCC8] bg-[#FDFBF7] text-xs">
+              <label className="block text-xs font-bold text-teal-600 mb-1">Strictness</label>
+              <select value={wizStrictness} onChange={(e) => setWizStrictness(e.target.value as any)} className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs">
                 <option value="standard">Standard</option>
                 <option value="lenient">Lenient</option>
                 <option value="strict">Strict</option>
@@ -639,19 +639,19 @@ export const EvaluateAiPage: React.FC = () => {
           </div>
 
           {/* Single vs Batch Toggle */}
-          <div className="p-4 rounded-xl bg-[#FAF7F2] border border-[#EFEBE9] space-y-3">
+          <div className="p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-3">
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setWizMode('single')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${wizMode === 'single' ? 'bg-[#4E342E] text-white' : 'bg-white border border-[#D7CCC8] text-[#4E342E]'}`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${wizMode === 'single' ? 'bg-teal-600 text-white' : 'bg-white border border-slate-200 text-teal-600'}`}
               >
                 Single Student Paper
               </button>
               <button
                 type="button"
                 onClick={() => setWizMode('batch')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${wizMode === 'batch' ? 'bg-[#4E342E] text-white' : 'bg-white border border-[#D7CCC8] text-[#4E342E]'}`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${wizMode === 'batch' ? 'bg-teal-600 text-white' : 'bg-white border border-slate-200 text-teal-600'}`}
               >
                 Batch Class Upload (ZIP / Multiple)
               </button>
@@ -659,12 +659,12 @@ export const EvaluateAiPage: React.FC = () => {
 
             {wizMode === 'single' ? (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <input value={wizStudentName} onChange={(e) => setWizStudentName(e.target.value)} placeholder="Student Name (e.g., Aarav Sharma)" className="px-3 py-2 rounded-xl border border-[#D7CCC8] bg-white text-xs" />
-                <input value={wizRollNo} onChange={(e) => setWizRollNo(e.target.value)} placeholder="Roll / Reg No" className="px-3 py-2 rounded-xl border border-[#D7CCC8] bg-white text-xs" />
-                <input value={wizClassSection} onChange={(e) => setWizClassSection(e.target.value)} placeholder="Class / Section (optional)" className="px-3 py-2 rounded-xl border border-[#D7CCC8] bg-white text-xs" />
+                <input value={wizStudentName} onChange={(e) => setWizStudentName(e.target.value)} placeholder="Student Name (e.g., Aarav Sharma)" className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                <input value={wizRollNo} onChange={(e) => setWizRollNo(e.target.value)} placeholder="Roll / Reg No" className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                <input value={wizClassSection} onChange={(e) => setWizClassSection(e.target.value)} placeholder="Class / Section (optional)" className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
               </div>
             ) : (
-              <label className="flex items-center gap-2 text-xs text-[#4E342E] font-semibold">
+              <label className="flex items-center gap-2 text-xs text-teal-600 font-semibold">
                 <input type="checkbox" checked={wizBatchAutoEval} onChange={(e) => setWizBatchAutoEval(e.target.checked)} />
                 Auto-evaluate all uploaded student sheets immediately (supports .zip, .pdf, images, .txt)
               </label>
@@ -672,15 +672,15 @@ export const EvaluateAiPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#4E342E] mb-1">Teacher Instructions (Optional)</label>
-            <textarea value={wizInstructions} onChange={(e) => setWizInstructions(e.target.value)} rows={2} placeholder="e.g., Award step marks for correct formula even if final arithmetic has a slip..." className="w-full px-3 py-2 rounded-xl border border-[#D7CCC8] bg-[#FDFBF7] text-xs" />
+            <label className="block text-xs font-bold text-teal-600 mb-1">Teacher Instructions (Optional)</label>
+            <textarea value={wizInstructions} onChange={(e) => setWizInstructions(e.target.value)} rows={2} placeholder="e.g., Award step marks for correct formula even if final arithmetic has a slip..." className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs" />
           </div>
 
           {/* File Uploads */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-4 rounded-xl border border-dashed border-[#BCAAA4] bg-[#FDFBF7] space-y-2">
-              <div className="text-xs font-bold text-[#2D1E18] flex items-center gap-1.5">
-                <Upload className="w-4 h-4 text-[#4E342E]" /> Question Paper Files *
+            <div className="p-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 space-y-2">
+              <div className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                <Upload className="w-4 h-4 text-teal-600" /> Question Paper Files *
               </div>
               <input
                 type="file"
@@ -690,20 +690,20 @@ export const EvaluateAiPage: React.FC = () => {
                 className="text-xs w-full"
               />
               {qpFiles.map((f, idx) => (
-                <div key={`${f.name}-${idx}`} className="flex items-center justify-between text-[11px] bg-white px-2.5 py-1.5 rounded-lg border border-[#EFEBE9]">
+                <div key={`${f.name}-${idx}`} className="flex items-center justify-between text-[11px] bg-white px-2.5 py-1.5 rounded-lg border border-slate-100">
                   <span className="truncate">{idx + 1}. {f.name} ({Math.round(f.size / 1024)} KB)</span>
                   <div className="flex items-center gap-1">
-                    <button type="button" onClick={() => moveFile(qpFiles, setQpFiles, idx, -1)} className="p-0.5 hover:bg-[#EFEBE9] rounded"><ArrowUp className="w-3 h-3" /></button>
-                    <button type="button" onClick={() => moveFile(qpFiles, setQpFiles, idx, 1)} className="p-0.5 hover:bg-[#EFEBE9] rounded"><ArrowDown className="w-3 h-3" /></button>
+                    <button type="button" onClick={() => moveFile(qpFiles, setQpFiles, idx, -1)} className="p-0.5 hover:bg-slate-100 rounded"><ArrowUp className="w-3 h-3" /></button>
+                    <button type="button" onClick={() => moveFile(qpFiles, setQpFiles, idx, 1)} className="p-0.5 hover:bg-slate-100 rounded"><ArrowDown className="w-3 h-3" /></button>
                     <button type="button" onClick={() => setQpFiles((p) => p.filter((_, i) => i !== idx))} className="p-0.5 text-rose-600"><X className="w-3 h-3" /></button>
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="p-4 rounded-xl border border-dashed border-[#BCAAA4] bg-[#FDFBF7] space-y-2">
-              <div className="text-xs font-bold text-[#2D1E18] flex items-center gap-1.5">
-                <Upload className="w-4 h-4 text-[#4E342E]" /> Student Answer Sheets *
+            <div className="p-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 space-y-2">
+              <div className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                <Upload className="w-4 h-4 text-teal-600" /> Student Answer Sheets *
               </div>
               <input
                 type="file"
@@ -713,11 +713,11 @@ export const EvaluateAiPage: React.FC = () => {
                 className="text-xs w-full"
               />
               {sheetFiles.map((f, idx) => (
-                <div key={`${f.name}-${idx}`} className="flex items-center justify-between text-[11px] bg-white px-2.5 py-1.5 rounded-lg border border-[#EFEBE9]">
+                <div key={`${f.name}-${idx}`} className="flex items-center justify-between text-[11px] bg-white px-2.5 py-1.5 rounded-lg border border-slate-100">
                   <span className="truncate">{idx + 1}. {f.name} ({Math.round(f.size / 1024)} KB)</span>
                   <div className="flex items-center gap-1">
-                    <button type="button" onClick={() => moveFile(sheetFiles, setSheetFiles, idx, -1)} className="p-0.5 hover:bg-[#EFEBE9] rounded"><ArrowUp className="w-3 h-3" /></button>
-                    <button type="button" onClick={() => moveFile(sheetFiles, setSheetFiles, idx, 1)} className="p-0.5 hover:bg-[#EFEBE9] rounded"><ArrowDown className="w-3 h-3" /></button>
+                    <button type="button" onClick={() => moveFile(sheetFiles, setSheetFiles, idx, -1)} className="p-0.5 hover:bg-slate-100 rounded"><ArrowUp className="w-3 h-3" /></button>
+                    <button type="button" onClick={() => moveFile(sheetFiles, setSheetFiles, idx, 1)} className="p-0.5 hover:bg-slate-100 rounded"><ArrowDown className="w-3 h-3" /></button>
                     <button type="button" onClick={() => setSheetFiles((p) => p.filter((_, i) => i !== idx))} className="p-0.5 text-rose-600"><X className="w-3 h-3" /></button>
                   </div>
                 </div>
@@ -725,22 +725,22 @@ export const EvaluateAiPage: React.FC = () => {
             </div>
           </div>
 
-          <details className="p-3 rounded-xl bg-[#FAF7F2] border border-[#EFEBE9]">
-            <summary className="text-xs font-bold text-[#4E342E] cursor-pointer">Optional Staff Answer Key</summary>
+          <details className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+            <summary className="text-xs font-bold text-teal-600 cursor-pointer">Optional Staff Answer Key</summary>
             <div className="mt-3 space-y-2">
               <input type="file" accept=".pdf,.jpg,.jpeg,.png,.txt" onChange={(e) => setKeyFile(e.target.files?.[0] || null)} className="text-xs" />
-              <textarea value={keyText} onChange={(e) => setKeyText(e.target.value)} rows={2} placeholder="Or paste staff answer key / marking points here..." className="w-full px-3 py-2 rounded-xl border border-[#D7CCC8] bg-white text-xs" />
+              <textarea value={keyText} onChange={(e) => setKeyText(e.target.value)} rows={2} placeholder="Or paste staff answer key / marking points here..." className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
             </div>
           </details>
 
           {progressStep && (
-            <div className="p-4 rounded-xl bg-[#FAF7F2] border border-[#D7CCC8] space-y-2">
-              <div className="flex justify-between text-xs font-bold text-[#3E2723]">
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div className="flex justify-between text-xs font-bold text-teal-700">
                 <span>{progressStep.label}</span>
                 <span>{progressStep.pct}%</span>
               </div>
-              <div className="h-2 bg-[#EFEBE9] rounded-full overflow-hidden">
-                <div className="h-full bg-[#4E342E] transition-all duration-300" style={{ width: `${progressStep.pct}%` }} />
+              <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div className="h-full bg-teal-600 transition-all duration-300" style={{ width: `${progressStep.pct}%` }} />
               </div>
             </div>
           )}
@@ -748,7 +748,7 @@ export const EvaluateAiPage: React.FC = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 rounded-xl bg-[#4E342E] hover:bg-[#3E2723] text-white font-extrabold text-xs shadow-sm disabled:opacity-50 cursor-pointer"
+            className="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs shadow-sm disabled:opacity-50 cursor-pointer"
           >
             {loading ? 'Processing Evaluation...' : 'Start AI Evaluation'}
           </button>
@@ -759,11 +759,11 @@ export const EvaluateAiPage: React.FC = () => {
       {activeTab === 'review' && currentEval && (
         <div className="space-y-4">
           {/* Speed-Grading Header */}
-          <div className="bg-white border border-[#D7CCC8] rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-base font-extrabold text-[#2D1E18]">{currentEval.student_name}</h2>
-                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#EFEBE9] text-[#4E342E]">
+                <h2 className="text-base font-extrabold text-slate-900">{currentEval.student_name}</h2>
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-teal-600">
                   Roll: {currentEval.roll_no}
                 </span>
                 <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
@@ -783,7 +783,7 @@ export const EvaluateAiPage: React.FC = () => {
                     const st = studentsInGb.find((s) => s.sheet_id === e.target.value);
                     if (st?.evaluation_id) openEvaluation(st.evaluation_id, gbExamId);
                   }}
-                  className="px-2.5 py-1.5 rounded-lg border border-[#D7CCC8] text-xs bg-[#FDFBF7]"
+                  className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-slate-50"
                 >
                   {studentsInGb.map((s) => (
                     <option key={s.sheet_id} value={s.sheet_id}>
@@ -796,14 +796,14 @@ export const EvaluateAiPage: React.FC = () => {
                 href={authUrl(`/api/ai/evaluate/evaluations/${currentEval.id}/remediation-pdf`)}
                 target="_blank"
                 rel="noreferrer"
-                className="px-3 py-1.5 rounded-lg bg-[#FAF7F2] border border-[#D7CCC8] text-[#4E342E] text-xs font-bold flex items-center gap-1 hover:bg-[#EFEBE9]"
+                className="px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-teal-600 text-xs font-bold flex items-center gap-1 hover:bg-slate-100"
               >
                 <Download className="w-3.5 h-3.5" /> Practice Worksheet
               </a>
               <button
                 onClick={handleApprove}
                 disabled={loading}
-                className="px-4 py-1.5 rounded-lg bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
+                className="px-4 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" /> Approve & Finalize Report
               </button>
@@ -812,7 +812,7 @@ export const EvaluateAiPage: React.FC = () => {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             {/* Left: Sheet Viewer + Red Pen */}
-            <div className="lg:col-span-5 bg-white border border-[#D7CCC8] rounded-2xl p-4 space-y-3">
+            <div className="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-1">
                   {([
@@ -826,7 +826,7 @@ export const EvaluateAiPage: React.FC = () => {
                       type="button"
                       onClick={() => setPenTool(penTool === t.id ? null : t.id)}
                       className={`px-2 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer ${
-                        penTool === t.id ? 'bg-rose-600 text-white' : 'bg-[#FAF7F2] border border-[#D7CCC8] text-[#4E342E]'
+                        penTool === t.id ? 'bg-rose-600 text-white' : 'bg-slate-50 border border-slate-200 text-teal-600'
                       }`}
                     >
                       <t.icon className="w-3 h-3" /> {t.label}
@@ -835,14 +835,14 @@ export const EvaluateAiPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setAnnotations((p) => p.filter((a) => (a.page_index ?? 0) !== pageIdx))}
-                    className="px-2 py-1 rounded-lg text-[11px] bg-[#FAF7F2] border border-[#D7CCC8] text-rose-700 cursor-pointer"
+                    className="px-2 py-1 rounded-lg text-[11px] bg-slate-50 border border-slate-200 text-rose-700 cursor-pointer"
                   >
                     Clear
                   </button>
                   <button
                     type="button"
                     onClick={saveAnnotations}
-                    className="px-2 py-1 rounded-lg text-[11px] bg-[#4E342E] text-white font-bold cursor-pointer"
+                    className="px-2 py-1 rounded-lg text-[11px] bg-teal-600 text-white font-bold cursor-pointer"
                   >
                     Save
                   </button>
@@ -851,13 +851,13 @@ export const EvaluateAiPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setZoomed((z) => !z)}
-                  className="p-1.5 rounded-lg border border-[#D7CCC8] text-[#4E342E] cursor-pointer"
+                  className="p-1.5 rounded-lg border border-slate-200 text-teal-600 cursor-pointer"
                 >
                   {zoomed ? <ZoomOut className="w-3.5 h-3.5" /> : <ZoomIn className="w-3.5 h-3.5" />}
                 </button>
               </div>
 
-              <div className="relative border border-[#EFEBE9] rounded-xl bg-[#FAF7F2] overflow-auto max-h-[520px] min-h-[300px] flex items-center justify-center">
+              <div className="relative border border-slate-100 rounded-xl bg-slate-50 overflow-auto max-h-[520px] min-h-[300px] flex items-center justify-center">
                 {currentEval.page_images?.length > 0 ? (
                   <div className={`relative ${zoomed ? 'w-[160%]' : 'w-full'}`}>
                     <img
@@ -876,7 +876,7 @@ export const EvaluateAiPage: React.FC = () => {
                     />
                   </div>
                 ) : (
-                  <div className="p-6 text-center text-xs text-[#6D4C41]">
+                  <div className="p-6 text-center text-xs text-slate-500">
                     Digital / Sample evaluation (no scanned image uploaded). Red-pen canvas still active below:
                     <canvas
                       ref={canvasRef}
@@ -885,7 +885,7 @@ export const EvaluateAiPage: React.FC = () => {
                       onMouseDown={handleCanvasDown}
                       onMouseMove={handleCanvasMove}
                       onMouseUp={handleCanvasUp}
-                      className="mt-2 w-full bg-white border border-[#D7CCC8] rounded-lg cursor-crosshair"
+                      className="mt-2 w-full bg-white border border-slate-200 rounded-lg cursor-crosshair"
                     />
                   </div>
                 )}
@@ -893,17 +893,17 @@ export const EvaluateAiPage: React.FC = () => {
 
               {currentEval.page_images?.length > 1 && (
                 <div className="flex items-center justify-between text-xs">
-                  <button onClick={() => setPageIdx((p) => Math.max(0, p - 1))} className="px-2.5 py-1 rounded-lg border border-[#D7CCC8] flex items-center gap-1">
+                  <button onClick={() => setPageIdx((p) => Math.max(0, p - 1))} className="px-2.5 py-1 rounded-lg border border-slate-200 flex items-center gap-1">
                     <ChevronLeft className="w-3.5 h-3.5" /> Prev
                   </button>
-                  <span className="font-bold text-[#4E342E]">Page {pageIdx + 1} of {currentEval.page_images.length}</span>
-                  <button onClick={() => setPageIdx((p) => Math.min(currentEval.page_images.length - 1, p + 1))} className="px-2.5 py-1 rounded-lg border border-[#D7CCC8] flex items-center gap-1">
+                  <span className="font-bold text-teal-600">Page {pageIdx + 1} of {currentEval.page_images.length}</span>
+                  <button onClick={() => setPageIdx((p) => Math.min(currentEval.page_images.length - 1, p + 1))} className="px-2.5 py-1 rounded-lg border border-slate-200 flex items-center gap-1">
                     Next <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
               )}
 
-              <div className="p-3 rounded-xl bg-[#FAF7F2] border border-[#EFEBE9] text-xs text-[#4E342E]">
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs text-teal-600">
                 <span className="font-bold">AI Motivational Note:</span> {currentEval.motivational_message}
               </div>
             </div>
@@ -916,15 +916,15 @@ export const EvaluateAiPage: React.FC = () => {
                   <div
                     key={qe.id}
                     className={`bg-white border rounded-2xl p-4 space-y-2.5 ${
-                      qe.flagged_for_review ? 'border-amber-400 bg-amber-50/30' : 'border-[#D7CCC8]'
+                      qe.flagged_for_review ? 'border-amber-400 bg-amber-50/30' : 'border-slate-200'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-lg bg-[#4E342E] text-white text-xs font-bold">
+                        <span className="px-2.5 py-0.5 rounded-lg bg-teal-600 text-white text-xs font-bold">
                           Q{qe.q_number}
                         </span>
-                        <span className="text-xs font-semibold text-[#6D4C41]">
+                        <span className="text-xs font-semibold text-slate-500">
                           Max: {qe.max_marks} • OCR Conf: {Math.round((qe.confidence_score || 0.85) * 100)}%
                         </span>
                         {qe.flagged_for_review && (
@@ -935,7 +935,7 @@ export const EvaluateAiPage: React.FC = () => {
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <label className="text-[11px] font-bold text-[#4E342E]">Marks:</label>
+                        <label className="text-[11px] font-bold text-teal-600">Marks:</label>
                         <input
                           type="number"
                           step="0.5"
@@ -948,21 +948,21 @@ export const EvaluateAiPage: React.FC = () => {
                               handleOverride(qe.q_number, v, qe.teacher_remarks || undefined);
                             }
                           }}
-                          className="w-20 px-2 py-1 rounded-lg border border-[#D7CCC8] text-xs font-bold text-center bg-[#FDFBF7]"
+                          className="w-20 px-2 py-1 rounded-lg border border-slate-200 text-xs font-bold text-center bg-slate-50"
                         />
                       </div>
                     </div>
 
-                    <div className="text-xs font-bold text-[#2D1E18]">{qe.question_text}</div>
-                    <div className="p-2.5 rounded-xl bg-[#FAF7F2] border border-[#EFEBE9] text-xs text-[#4E342E]">
+                    <div className="text-xs font-bold text-slate-900">{qe.question_text}</div>
+                    <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs text-teal-600">
                       <span className="font-bold">Student Answer:</span> {qe.student_extracted_text || '—'}
                     </div>
-                    <div className="text-xs text-[#5D4037]">{qe.evaluation_summary}</div>
+                    <div className="text-xs text-slate-700">{qe.evaluation_summary}</div>
 
                     {qe.step_marks_awarded?.length > 0 && (
                       <div className="flex flex-wrap gap-1.5">
                         {qe.step_marks_awarded.map((sm: any, i: number) => (
-                          <span key={i} className="px-2 py-0.5 rounded-md bg-[#EFEBE9] text-[#4E342E] text-[10px] font-semibold">
+                          <span key={i} className="px-2 py-0.5 rounded-md bg-slate-100 text-teal-600 text-[10px] font-semibold">
                             Step {sm.step_number}: {sm.awarded}/{sm.max}
                           </span>
                         ))}
@@ -979,7 +979,7 @@ export const EvaluateAiPage: React.FC = () => {
                             handleOverride(qe.q_number, effMarks, e.target.value);
                           }
                         }}
-                        className="flex-1 px-2.5 py-1.5 rounded-lg border border-[#D7CCC8] text-xs bg-[#FDFBF7]"
+                        className="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-slate-50"
                       />
                       <button
                         type="button"
@@ -988,7 +988,7 @@ export const EvaluateAiPage: React.FC = () => {
                             handleOverride(qe.q_number, effMarks, txt)
                           )
                         }
-                        className="p-1.5 rounded-lg border border-[#D7CCC8] text-[#4E342E] hover:bg-[#EFEBE9] cursor-pointer"
+                        className="p-1.5 rounded-lg border border-slate-200 text-teal-600 hover:bg-slate-100 cursor-pointer"
                         title="Voice dictate remark"
                       >
                         {dictatingTarget === `q-${qe.q_number}` ? <MicOff className="w-3.5 h-3.5 text-rose-600" /> : <Mic className="w-3.5 h-3.5" />}
@@ -999,15 +999,15 @@ export const EvaluateAiPage: React.FC = () => {
               })}
 
               {/* Teacher General Remarks */}
-              <div className="bg-white border border-[#D7CCC8] rounded-2xl p-4 space-y-2">
+              <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-[#2D1E18]">Teacher's Final Remarks</label>
+                  <label className="text-xs font-bold text-slate-900">Teacher's Final Remarks</label>
                   <button
                     type="button"
                     onClick={() =>
                       toggleVoiceDictation('general', (txt) => setGeneralRemarks((r) => (r ? `${r} ${txt}` : txt)))
                     }
-                    className="px-2.5 py-1 rounded-lg border border-[#D7CCC8] text-[11px] font-semibold text-[#4E342E] flex items-center gap-1 cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-teal-600 flex items-center gap-1 cursor-pointer"
                   >
                     <Mic className="w-3 h-3" /> Dictate
                   </button>
@@ -1017,7 +1017,7 @@ export const EvaluateAiPage: React.FC = () => {
                   onChange={(e) => setGeneralRemarks(e.target.value)}
                   rows={2}
                   placeholder="Overall feedback for student & parent..."
-                  className="w-full px-3 py-2 rounded-xl border border-[#D7CCC8] bg-[#FDFBF7] text-xs"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs"
                 />
               </div>
             </div>
@@ -1028,12 +1028,12 @@ export const EvaluateAiPage: React.FC = () => {
       {/* TAB 4: GRADEBOOK & ANALYTICS */}
       {activeTab === 'gradebook' && (
         <div className="space-y-4">
-          <div className="bg-white border border-[#D7CCC8] rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <select
                 value={gbExamId}
                 onChange={(e) => setGbExamId(e.target.value)}
-                className="px-3 py-2 rounded-xl border border-[#D7CCC8] bg-[#FDFBF7] text-xs font-bold"
+                className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold"
               >
                 {exams.map((ex) => (
                   <option key={ex.id} value={ex.id}>{ex.title}</option>
@@ -1043,7 +1043,7 @@ export const EvaluateAiPage: React.FC = () => {
                 value={gbSearch}
                 onChange={(e) => setGbSearch(e.target.value)}
                 placeholder="Search student or roll no..."
-                className="px-3 py-2 rounded-xl border border-[#D7CCC8] bg-[#FDFBF7] text-xs"
+                className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs"
               />
             </div>
 
@@ -1051,14 +1051,14 @@ export const EvaluateAiPage: React.FC = () => {
               <button
                 onClick={handleBatchEvaluateAll}
                 disabled={loading || !gbExamId}
-                className="px-3.5 py-2 rounded-xl bg-[#4E342E] text-white text-xs font-bold hover:bg-[#3E2723] cursor-pointer disabled:opacity-50"
+                className="px-3.5 py-2 rounded-xl bg-teal-600 text-white text-xs font-bold hover:bg-teal-700 cursor-pointer disabled:opacity-50"
               >
                 Batch Evaluate All
               </button>
               {gbExamId && (
                 <a
                   href={authUrl(`/api/ai/evaluate/exams/${gbExamId}/gradebook/export`)}
-                  className="px-3.5 py-2 rounded-xl bg-[#FAF7F2] border border-[#D7CCC8] text-[#4E342E] text-xs font-bold flex items-center gap-1"
+                  className="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-teal-600 text-xs font-bold flex items-center gap-1"
                 >
                   <Download className="w-3.5 h-3.5" /> Export CSV
                 </a>
@@ -1069,39 +1069,39 @@ export const EvaluateAiPage: React.FC = () => {
           {currentGradebook && (
             <>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                <div className="bg-white border border-[#D7CCC8] rounded-2xl p-4">
-                  <div className="text-[11px] font-bold text-[#8D6E63]">Average Score</div>
-                  <div className="text-xl font-black text-[#2D1E18] mt-1">
+                <div className="bg-white border border-slate-200 rounded-2xl p-4">
+                  <div className="text-[11px] font-bold text-slate-400">Average Score</div>
+                  <div className="text-xl font-black text-slate-900 mt-1">
                     {currentGradebook.summary.average_score} ({currentGradebook.summary.average_percentage}%)
                   </div>
                 </div>
-                <div className="bg-white border border-[#D7CCC8] rounded-2xl p-4">
-                  <div className="text-[11px] font-bold text-[#8D6E63]">Pass Rate</div>
+                <div className="bg-white border border-slate-200 rounded-2xl p-4">
+                  <div className="text-[11px] font-bold text-slate-400">Pass Rate</div>
                   <div className="text-xl font-black text-emerald-700 mt-1">
                     {currentGradebook.summary.pass_percentage}% ({currentGradebook.summary.pass_count}/{currentGradebook.summary.evaluated_count})
                   </div>
                 </div>
-                <div className="bg-white border border-[#D7CCC8] rounded-2xl p-4">
-                  <div className="text-[11px] font-bold text-[#8D6E63]">Highest / Lowest</div>
-                  <div className="text-xl font-black text-[#2D1E18] mt-1">
+                <div className="bg-white border border-slate-200 rounded-2xl p-4">
+                  <div className="text-[11px] font-bold text-slate-400">Highest / Lowest</div>
+                  <div className="text-xl font-black text-slate-900 mt-1">
                     {currentGradebook.summary.highest_score} / {currentGradebook.summary.lowest_score}
                   </div>
                 </div>
-                <div className="bg-white border border-[#D7CCC8] rounded-2xl p-4">
-                  <div className="text-[11px] font-bold text-[#8D6E63]">Students</div>
-                  <div className="text-xl font-black text-[#2D1E18] mt-1">{currentGradebook.summary.total_students}</div>
+                <div className="bg-white border border-slate-200 rounded-2xl p-4">
+                  <div className="text-[11px] font-bold text-slate-400">Students</div>
+                  <div className="text-xl font-black text-slate-900 mt-1">{currentGradebook.summary.total_students}</div>
                 </div>
               </div>
 
               {/* Student Roster */}
-              <div className="bg-white border border-[#D7CCC8] rounded-2xl overflow-hidden">
-                <div className="px-4 py-3 bg-[#FAF7F2] border-b border-[#EFEBE9] font-extrabold text-xs text-[#2D1E18]">
+              <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+                <div className="px-4 py-3 bg-slate-50 border-b border-slate-100 font-extrabold text-xs text-slate-900">
                   Student Roster ({filteredGbStudents.length})
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-[#EFEBE9] text-[#6D4C41]">
+                      <tr className="border-b border-slate-100 text-slate-500">
                         <th className="py-2.5 px-4">Roll No</th>
                         <th className="py-2.5 px-4">Student</th>
                         <th className="py-2.5 px-4">Status</th>
@@ -1110,11 +1110,11 @@ export const EvaluateAiPage: React.FC = () => {
                         <th className="py-2.5 px-4 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#EFEBE9]">
+                    <tbody className="divide-y divide-slate-100">
                       {filteredGbStudents.map((s) => (
-                        <tr key={s.sheet_id} className="hover:bg-[#FDFBF7]">
+                        <tr key={s.sheet_id} className="hover:bg-slate-50">
                           <td className="py-2.5 px-4 font-mono">{s.roll_no}</td>
-                          <td className="py-2.5 px-4 font-bold text-[#2D1E18]">{s.student_name}</td>
+                          <td className="py-2.5 px-4 font-bold text-slate-900">{s.student_name}</td>
                           <td className="py-2.5 px-4">{s.status}</td>
                           <td className="py-2.5 px-4 font-bold">
                             {s.total_awarded !== null ? `${s.total_awarded}/${s.total_max} (${s.percentage}%)` : '—'}
@@ -1124,7 +1124,7 @@ export const EvaluateAiPage: React.FC = () => {
                             {s.evaluation_id ? (
                               <button
                                 onClick={() => openEvaluation(s.evaluation_id, gbExamId)}
-                                className="px-2.5 py-1 rounded-lg bg-[#4E342E] text-white text-[11px] font-bold cursor-pointer"
+                                className="px-2.5 py-1 rounded-lg bg-teal-600 text-white text-[11px] font-bold cursor-pointer"
                               >
                                 Review / Override
                               </button>
@@ -1144,7 +1144,7 @@ export const EvaluateAiPage: React.FC = () => {
                                 href={`/evaluate-report/${s.share_token}`}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="px-2.5 py-1 rounded-lg border border-[#D7CCC8] text-[#4E342E] text-[11px] font-bold inline-flex items-center gap-1"
+                                className="px-2.5 py-1 rounded-lg border border-slate-200 text-teal-600 text-[11px] font-bold inline-flex items-center gap-1"
                               >
                                 Report <ExternalLink className="w-3 h-3" />
                               </a>
@@ -1164,14 +1164,14 @@ export const EvaluateAiPage: React.FC = () => {
       {/* Share Modal */}
       {shareModal && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white border border-[#D7CCC8] rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-xl">
+          <div className="bg-white border border-slate-200 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-xl">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-extrabold text-[#2D1E18]">Report Finalized & Ready to Share</h3>
-              <button onClick={() => setShareModal(null)} className="p-1 rounded-lg hover:bg-[#EFEBE9]">
+              <h3 className="text-base font-extrabold text-slate-900">Report Finalized & Ready to Share</h3>
+              <button onClick={() => setShareModal(null)} className="p-1 rounded-lg hover:bg-slate-100">
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <pre className="p-3 rounded-xl bg-[#FAF7F2] border border-[#EFEBE9] text-xs whitespace-pre-wrap text-[#4E342E]">
+            <pre className="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs whitespace-pre-wrap text-teal-600">
               {shareModal.whatsapp_summary}
             </pre>
             <div className="flex flex-wrap gap-2">
@@ -1179,7 +1179,7 @@ export const EvaluateAiPage: React.FC = () => {
                 href={shareModal.pdf_download_url}
                 target="_blank"
                 rel="noreferrer"
-                className="px-3.5 py-2 rounded-xl bg-[#4E342E] text-white text-xs font-bold flex items-center gap-1.5"
+                className="px-3.5 py-2 rounded-xl bg-teal-600 text-white text-xs font-bold flex items-center gap-1.5"
               >
                 <Download className="w-3.5 h-3.5" /> Download PDF
               </a>
@@ -1187,7 +1187,7 @@ export const EvaluateAiPage: React.FC = () => {
                 href={`/evaluate-report/${shareModal.share_token}`}
                 target="_blank"
                 rel="noreferrer"
-                className="px-3.5 py-2 rounded-xl bg-[#FAF7F2] border border-[#D7CCC8] text-[#4E342E] text-xs font-bold flex items-center gap-1.5"
+                className="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-teal-600 text-xs font-bold flex items-center gap-1.5"
               >
                 <ExternalLink className="w-3.5 h-3.5" /> Open Student Report
               </a>
@@ -1205,7 +1205,7 @@ export const EvaluateAiPage: React.FC = () => {
                   navigator.clipboard.writeText(`${window.location.origin}/evaluate-report/${shareModal.share_token}`);
                   setBanner({ type: 'success', text: 'Report link copied to clipboard!' });
                 }}
-                className="px-3.5 py-2 rounded-xl border border-[#D7CCC8] text-xs font-bold text-[#4E342E] flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold text-teal-600 flex items-center gap-1.5 cursor-pointer"
               >
                 <Copy className="w-3.5 h-3.5" /> Copy Link
               </button>

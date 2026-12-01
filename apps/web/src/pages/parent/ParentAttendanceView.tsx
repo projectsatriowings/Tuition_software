@@ -98,36 +98,36 @@ export const ParentAttendanceView: React.FC<ParentAttendanceViewProps> = ({ stud
       {/* Header and Month Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-[#2D1E18] flex items-center gap-2">
-            <CalendarIcon className="w-5 h-5 text-[#6D4C41]" /> Attendance Report & Calendar
+          <h2 className="text-xl font-bold text-stone-900 flex items-center gap-2">
+            <CalendarIcon className="w-5 h-5 text-stone-500" /> Attendance Report & Calendar
           </h2>
-          <p className="text-xs text-[#6D4C41] mt-0.5">
+          <p className="text-xs text-stone-500 mt-0.5">
             Verified check-in / check-out timestamps for{' '}
-            <strong className="text-[#2D1E18]">{student?.firstName} {student?.lastName}</strong>
+            <strong className="text-stone-900">{student?.firstName} {student?.lastName}</strong>
           </p>
         </div>
 
-        <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-2xl border border-[#D7CCC8] shadow-sm">
+        <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-2xl border border-amber-200/80 shadow-sm">
           <button
             onClick={handlePrevMonth}
-            className="p-1 rounded-lg hover:bg-[#F7F2EF] text-[#6D4C41] hover:text-[#2D1E18] transition-colors"
+            className="p-1 rounded-lg hover:bg-amber-50/60 text-stone-500 hover:text-stone-900 transition-colors"
             title="Previous Month"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <span className="text-xs font-bold text-[#2D1E18] min-w-[120px] text-center select-none">
+          <span className="text-xs font-bold text-stone-900 min-w-[120px] text-center select-none">
             {monthNames[currentMonth - 1]} {currentYear}
           </span>
           <button
             onClick={handleNextMonth}
-            className="p-1 rounded-lg hover:bg-[#F7F2EF] text-[#6D4C41] hover:text-[#2D1E18] transition-colors"
+            className="p-1 rounded-lg hover:bg-amber-50/60 text-stone-500 hover:text-stone-900 transition-colors"
             title="Next Month"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
           <button
             onClick={fetchAttendance}
-            className="p-1.5 ml-1 rounded-lg bg-[#F7F2EF] hover:bg-[#D7CCC8]/40 text-[#4E342E] transition-colors"
+            className="p-1.5 ml-1 rounded-lg bg-amber-50/60 hover:bg-amber-200/80/40 text-amber-600 transition-colors"
             title="Refresh Attendance from Teacher Portal"
           >
             <RotateCw className="w-3.5 h-3.5" />
@@ -137,11 +137,11 @@ export const ParentAttendanceView: React.FC<ParentAttendanceViewProps> = ({ stud
 
       {/* Metrics Row */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
-        <div className="p-4 rounded-2xl bg-white border border-[#D7CCC8] shadow-sm">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#8D6E63] block">
+        <div className="p-4 rounded-2xl bg-white border border-amber-200/80 shadow-sm">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 block">
             Working Days
           </span>
-          <span className="text-2xl font-black text-[#2D1E18] block mt-1">
+          <span className="text-2xl font-black text-stone-900 block mt-1">
             {metrics.totalWorkingDays}
           </span>
         </div>
@@ -173,8 +173,8 @@ export const ParentAttendanceView: React.FC<ParentAttendanceViewProps> = ({ stud
           </span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-[#4E342E] text-white shadow-sm col-span-2 sm:col-span-1">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#D7CCC8] block">
+        <div className="p-4 rounded-2xl bg-amber-600 text-white shadow-sm col-span-2 sm:col-span-1">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-amber-200/80 block">
             Attendance Rate
           </span>
           <span className="text-2xl font-black text-white block mt-1">
@@ -184,9 +184,9 @@ export const ParentAttendanceView: React.FC<ParentAttendanceViewProps> = ({ stud
       </div>
 
       {/* Calendar Grid Container */}
-      <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white border border-[#D7CCC8] shadow-sm space-y-4 overflow-x-auto min-w-0">
+      <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white border border-amber-200/80 shadow-sm space-y-4 overflow-x-auto min-w-0">
         {/* Day of Week Headers */}
-        <div className="grid grid-cols-7 gap-1 text-center font-bold text-xs text-[#8D6E63] uppercase tracking-wider pb-2 border-b border-[#EFEBE9]">
+        <div className="grid grid-cols-7 gap-1 text-center font-bold text-xs text-stone-400 uppercase tracking-wider pb-2 border-b border-amber-50">
           <span className="text-rose-600">Sun</span>
           <span>Mon</span>
           <span>Tue</span>
@@ -197,14 +197,14 @@ export const ParentAttendanceView: React.FC<ParentAttendanceViewProps> = ({ stud
         </div>
 
         {loading ? (
-          <div className="p-16 text-center text-xs text-[#8D6E63]">
+          <div className="p-16 text-center text-xs text-stone-400">
             Loading attendance records for {monthNames[currentMonth - 1]} {currentYear}...
           </div>
         ) : (
           <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
             {/* Blank offset days */}
             {Array.from({ length: firstDayOfMonth }).map((_, i) => (
-              <div key={`blank-${i}`} className="min-h-[60px] sm:min-h-[85px] rounded-xl bg-[#F7F2EF]/40" />
+              <div key={`blank-${i}`} className="min-h-[60px] sm:min-h-[85px] rounded-xl bg-amber-50/60/40" />
             ))}
 
             {/* Calendar Days */}
@@ -221,7 +221,7 @@ export const ParentAttendanceView: React.FC<ParentAttendanceViewProps> = ({ stud
                   onClick={() => setSelectedDay(dayRecord)}
                   className={`min-h-[60px] sm:min-h-[85px] p-2 rounded-xl border transition-all cursor-pointer flex flex-col justify-between ${
                     isSelected
-                      ? 'ring-2 ring-[#4E342E] shadow-md'
+                      ? 'ring-2 ring-amber-600 shadow-md'
                       : 'hover:shadow-sm'
                   } ${
                     isPresent
@@ -230,7 +230,7 @@ export const ParentAttendanceView: React.FC<ParentAttendanceViewProps> = ({ stud
                       ? 'bg-amber-50/70 border-amber-200 hover:border-amber-400'
                       : isAbsent
                       ? 'bg-rose-50/70 border-rose-200 hover:border-rose-400'
-                      : 'bg-[#F7F2EF]/60 border-transparent hover:bg-[#F7F2EF]'
+                      : 'bg-amber-50/60/60 border-transparent hover:bg-amber-50/60'
                   }`}
                 >
                   <div className="flex items-center justify-between">
@@ -242,7 +242,7 @@ export const ParentAttendanceView: React.FC<ParentAttendanceViewProps> = ({ stud
                           ? 'text-amber-900'
                           : isAbsent
                           ? 'text-rose-900'
-                          : 'text-[#8D6E63]'
+                          : 'text-stone-400'
                       }`}
                     >
                       {dayRecord.day}
@@ -277,32 +277,32 @@ export const ParentAttendanceView: React.FC<ParentAttendanceViewProps> = ({ stud
         )}
 
         {/* Legend */}
-        <div className="pt-4 border-t border-[#EFEBE9] flex items-center justify-center gap-4 flex-wrap text-xs">
+        <div className="pt-4 border-t border-amber-50 flex items-center justify-center gap-4 flex-wrap text-xs">
           <div className="flex items-center gap-1.5">
             <span className="w-3 h-3 rounded bg-emerald-500"></span>
-            <span className="text-[#6D4C41]">Present</span>
+            <span className="text-stone-500">Present</span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="w-3 h-3 rounded bg-amber-500"></span>
-            <span className="text-[#6D4C41]">Late Arrival</span>
+            <span className="text-stone-500">Late Arrival</span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="w-3 h-3 rounded bg-rose-500"></span>
-            <span className="text-[#6D4C41]">Absent</span>
+            <span className="text-stone-500">Absent</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded bg-[#EFEBE9]"></span>
-            <span className="text-[#8D6E63]">No Class / Holiday</span>
+            <span className="w-3 h-3 rounded bg-amber-50"></span>
+            <span className="text-stone-400">No Class / Holiday</span>
           </div>
         </div>
       </div>
 
       {/* Selected Day Details Panel */}
       {selectedDay && (
-        <div className="p-6 rounded-3xl bg-white border border-[#4E342E] shadow-md space-y-3">
-          <div className="flex items-center justify-between border-b border-[#EFEBE9] pb-2">
-            <h3 className="text-sm font-bold text-[#2D1E18] flex items-center gap-2">
-              <Info className="w-4 h-4 text-[#4E342E]" /> Session Details for {selectedDay.date}
+        <div className="p-6 rounded-3xl bg-white border border-amber-600 shadow-md space-y-3">
+          <div className="flex items-center justify-between border-b border-amber-50 pb-2">
+            <h3 className="text-sm font-bold text-stone-900 flex items-center gap-2">
+              <Info className="w-4 h-4 text-amber-600" /> Session Details for {selectedDay.date}
             </h3>
             <span
               className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
@@ -312,7 +312,7 @@ export const ParentAttendanceView: React.FC<ParentAttendanceViewProps> = ({ stud
                   ? 'bg-amber-100 text-amber-800'
                   : selectedDay.status === 'ABSENT'
                   ? 'bg-rose-100 text-rose-800'
-                  : 'bg-[#F7F2EF] text-[#6D4C41]'
+                  : 'bg-amber-50/60 text-stone-500'
               }`}
             >
               {selectedDay.status.replace(/_/g, ' ')}
@@ -320,27 +320,27 @@ export const ParentAttendanceView: React.FC<ParentAttendanceViewProps> = ({ stud
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-            <div className="p-3 rounded-xl bg-[#F7F2EF]">
-              <span className="text-[10px] text-[#8D6E63] uppercase block font-semibold">Check-In Time</span>
-              <strong className="text-[#2D1E18] font-mono text-sm block mt-0.5">
+            <div className="p-3 rounded-xl bg-amber-50/60">
+              <span className="text-[10px] text-stone-400 uppercase block font-semibold">Check-In Time</span>
+              <strong className="text-stone-900 font-mono text-sm block mt-0.5">
                 {formatKolkataTime(selectedDay.checkIn)}
               </strong>
             </div>
-            <div className="p-3 rounded-xl bg-[#F7F2EF]">
-              <span className="text-[10px] text-[#8D6E63] uppercase block font-semibold">Check-Out Time</span>
-              <strong className="text-[#2D1E18] font-mono text-sm block mt-0.5">
+            <div className="p-3 rounded-xl bg-amber-50/60">
+              <span className="text-[10px] text-stone-400 uppercase block font-semibold">Check-Out Time</span>
+              <strong className="text-stone-900 font-mono text-sm block mt-0.5">
                 {formatKolkataTime(selectedDay.checkOut)}
               </strong>
             </div>
-            <div className="p-3 rounded-xl bg-[#F7F2EF]">
-              <span className="text-[10px] text-[#8D6E63] uppercase block font-semibold">Late Status</span>
+            <div className="p-3 rounded-xl bg-amber-50/60">
+              <span className="text-[10px] text-stone-400 uppercase block font-semibold">Late Status</span>
               <span className={`font-semibold block mt-0.5 ${selectedDay.isLate ? 'text-amber-700 font-bold' : 'text-emerald-700'}`}>
                 {selectedDay.isLate ? 'Marked Late' : 'On Time'}
               </span>
             </div>
-            <div className="p-3 rounded-xl bg-[#F7F2EF]">
-              <span className="text-[10px] text-[#8D6E63] uppercase block font-semibold">Teacher Remarks</span>
-              <span className="text-[#2D1E18] block mt-0.5 italic">
+            <div className="p-3 rounded-xl bg-amber-50/60">
+              <span className="text-[10px] text-stone-400 uppercase block font-semibold">Teacher Remarks</span>
+              <span className="text-stone-900 block mt-0.5 italic">
                 {selectedDay.remarks || 'No notes entered'}
               </span>
             </div>

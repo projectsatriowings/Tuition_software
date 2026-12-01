@@ -16,16 +16,16 @@
     --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     
     /* Global Semantic Color Tokens */
-    --color-primary: #4E342E;         /* Dark Cocoa */
-    --color-primary-hover: #3E2723;   /* Espresso */
-    --color-sidebar: #3E2723;         /* Espresso */
-    --color-background: #F7F2EF;      /* Warm Off-White */
-    --color-surface: #FFFFFF;         /* Clean Ivory/White */
-    --color-text: #2D1E18;            /* Deep Warm Dark */
-    --color-text-muted: #6D4C41;      /* Warm Brown */
-    --color-border: #D7CCC8;          /* Soft Beige */
-    --color-border-subtle: #EFEBE9;   /* Light Beige */
-    --color-focus: #8D6E63;           /* Muted Taupe */
+    --color-primary: #4F46E5;
+    --color-primary-hover: #4338CA;
+    --color-sidebar: #0F172A;
+    --color-background: #F8FAFC;
+    --color-surface: #FFFFFF;
+    --color-text: #0F172A;
+    --color-text-muted: #64748B;
+    --color-border: #E2E8F0;
+    --color-border-subtle: #F1F5F9;
+    --color-focus: #6366F1;
     
     /* Status Tokens (Accessible & Distinguishable) */
     --color-success: #15803D;
@@ -40,6 +40,14 @@
     background-color: var(--color-background);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  button, a, input, select, textarea {
+    transition: all 160ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  button:active:not(:disabled) {
+    transform: scale(0.98);
   }
 
   /* Disable browser's built-in password reveal and clear buttons to prevent duplicate eye icons */

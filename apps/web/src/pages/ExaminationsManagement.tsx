@@ -332,11 +332,11 @@ export const ExaminationsManagement: React.FC = () => {
       {/* Top Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-[#2D1E18] flex items-center gap-2.5">
-            <Award className="w-7 h-7 text-[#6D4C41]" />
+          <h1 className="text-2xl font-extrabold text-slate-900 flex items-center gap-2.5">
+            <Award className="w-7 h-7 text-slate-500" />
             <span>Examinations, Marks & Academic Grading</span>
           </h1>
-          <p className="text-sm text-[#6D4C41] mt-1">
+          <p className="text-sm text-slate-500 mt-1">
             {isStudent
               ? 'View your upcoming examination schedule, timetable instructions, and official published test scores'
               : 'Schedule exams, manage validated marks entry as drafts, and publish verified report cards'}
@@ -346,7 +346,7 @@ export const ExaminationsManagement: React.FC = () => {
         {isStaffOrAdmin && (
           <button
             onClick={() => setShowCreateModal(true)}
-            className="flex items-center gap-2 px-4 py-2.5 bg-[#4E342E] hover:bg-[#3E2723] text-white rounded-xl font-semibold text-sm shadow-sm transition-all self-start sm:self-auto"
+            className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold text-sm shadow-sm transition-all self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" /> Schedule Exam
           </button>
@@ -354,18 +354,18 @@ export const ExaminationsManagement: React.FC = () => {
       </div>
 
       {/* Filter Toolbar */}
-      <div className="p-4 rounded-2xl bg-white border border-[#D7CCC8] shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 text-xs">
+      <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 text-xs">
         <div className="flex flex-wrap items-center gap-2">
           {/* Status Tabs */}
-          <div className="flex items-center bg-[#F7F2EF] p-1 rounded-xl border border-[#D7CCC8]">
+          <div className="flex items-center bg-slate-50 p-1 rounded-xl border border-slate-200">
             {(['ALL', 'DRAFT', 'PUBLISHED', 'RESULTS_PUBLISHED'] as const).map((st) => (
               <button
                 key={st}
                 onClick={() => setSelectedStatus(st)}
                 className={`px-3 py-1.5 rounded-lg font-bold transition-colors ${
                   selectedStatus === st
-                    ? 'bg-[#4E342E] text-white shadow-xs'
-                    : 'text-[#6D4C41] hover:text-[#2D1E18]'
+                    ? 'bg-blue-600 text-white shadow-xs'
+                    : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
                 {st === 'ALL'
@@ -384,7 +384,7 @@ export const ExaminationsManagement: React.FC = () => {
             <select
               value={selectedBatch}
               onChange={(e) => setSelectedBatch(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-[#F7F2EF] border border-[#D7CCC8] text-[#2D1E18] font-semibold"
+              className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-semibold"
             >
               <option value="ALL">All Batches</option>
               {batches.map((b) => (
@@ -400,7 +400,7 @@ export const ExaminationsManagement: React.FC = () => {
             <select
               value={selectedSubject}
               onChange={(e) => setSelectedSubject(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-[#F7F2EF] border border-[#D7CCC8] text-[#2D1E18] font-semibold"
+              className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-semibold"
             >
               <option value="ALL">All Subjects</option>
               {subjects.map((s) => (
@@ -414,29 +414,29 @@ export const ExaminationsManagement: React.FC = () => {
 
         {/* Search */}
         <div className="relative">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#8D6E63]" />
+          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
             placeholder="Search exams..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && loadExams()}
-            className="w-full md:w-60 pl-8 pr-3 py-2 rounded-xl bg-[#F7F2EF] border border-[#D7CCC8] text-[#2D1E18] placeholder-[#8D6E63]"
+            className="w-full md:w-60 pl-8 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400"
           />
         </div>
       </div>
 
       {/* Exam Cards Grid */}
       {loading ? (
-        <div className="p-16 text-center text-[#8D6E63] text-sm flex items-center justify-center gap-3">
-          <div className="w-4 h-4 rounded-full bg-[#6D4C41] animate-ping"></div>
+        <div className="p-16 text-center text-slate-400 text-sm flex items-center justify-center gap-3">
+          <div className="w-4 h-4 rounded-full bg-slate-500 animate-ping"></div>
           <span>Loading examinations...</span>
         </div>
       ) : exams.length === 0 ? (
-        <div className="p-16 text-center rounded-2xl bg-white border border-[#D7CCC8] text-[#8D6E63] text-sm shadow-sm space-y-2">
-          <Award className="w-10 h-10 mx-auto text-[#BCAAA4]" />
-          <h3 className="font-bold text-[#2D1E18]">No Examinations Found</h3>
-          <p className="text-xs text-[#8D6E63]">
+        <div className="p-16 text-center rounded-2xl bg-white border border-slate-200 text-slate-400 text-sm shadow-sm space-y-2">
+          <Award className="w-10 h-10 mx-auto text-slate-300" />
+          <h3 className="font-bold text-slate-900">No Examinations Found</h3>
+          <p className="text-xs text-slate-400">
             {isStudent
               ? 'No upcoming scheduled examinations or published test reports for your active batches.'
               : 'Try adjusting your batch or status filters, or schedule a new exam.'}
@@ -452,14 +452,14 @@ export const ExaminationsManagement: React.FC = () => {
             return (
               <div
                 key={ex.id}
-                className="group rounded-2xl bg-white border border-[#D7CCC8]/80 hover:border-[#BCAAA4] transition-all duration-200 hover:shadow-lg flex flex-col justify-between overflow-hidden"
+                className="group rounded-2xl bg-white border border-slate-200/80 hover:border-slate-300 transition-all duration-200 hover:shadow-lg flex flex-col justify-between overflow-hidden"
               >
                 {/* Main Card Content */}
                 <div className="p-5 space-y-3.5">
                   {/* Header: Exam Type & Status Badges (Left), Quick Action Icons (Right) */}
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#EFEBE9] text-[#4E342E] border border-[#D7CCC8]/60 whitespace-nowrap">
+                      <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-blue-600 border border-slate-200/60 whitespace-nowrap">
                         {ex.examType?.replace('_', ' ') || 'EXAM'}
                       </span>
 
@@ -483,7 +483,7 @@ export const ExaminationsManagement: React.FC = () => {
                       <div className="flex items-center gap-1 shrink-0">
                         <button
                           onClick={() => openClassAnalytics(ex)}
-                          className="p-1.5 rounded-lg border border-[#EFEBE9] bg-[#FAF7F5] hover:bg-[#F7F2EF] text-[#6D4C41] hover:text-[#2D1E18] transition-all active:scale-95"
+                          className="p-1.5 rounded-lg border border-slate-100 bg-[#FAF7F5] hover:bg-slate-50 text-slate-500 hover:text-slate-900 transition-all active:scale-95"
                           title="View Class Analytics & Performance Breakdown"
                         >
                           <TrendingUp className="w-3.5 h-3.5" />
@@ -503,26 +503,26 @@ export const ExaminationsManagement: React.FC = () => {
                   {/* Title & Batch/Subject Chips */}
                   <div>
                     <h3
-                      className="font-bold text-[#2D1E18] text-base leading-snug line-clamp-1 group-hover:text-[#4E342E] transition-colors"
+                      className="font-bold text-slate-900 text-base leading-snug line-clamp-1 group-hover:text-blue-600 transition-colors"
                       title={ex.title}
                     >
                       {ex.title}
                     </h3>
 
                     <div className="flex flex-wrap items-center gap-1.5 pt-2">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F7F2EF] border border-[#D7CCC8]/70 text-[11px] font-medium text-[#4E342E]">
-                        <BookOpen className="w-3 h-3 text-[#8D6E63]" />
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200/70 text-[11px] font-medium text-blue-600">
+                        <BookOpen className="w-3 h-3 text-slate-400" />
                         <span>{ex.subject?.name || 'Subject'}</span>
                       </span>
 
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F7F2EF] border border-[#D7CCC8]/70 text-[11px] font-medium text-[#4E342E]">
-                        <Users className="w-3 h-3 text-[#8D6E63]" />
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200/70 text-[11px] font-medium text-blue-600">
+                        <Users className="w-3 h-3 text-slate-400" />
                         <span>{ex.batch?.name || 'Class Batch'}</span>
                       </span>
                     </div>
 
                     {ex.description && (
-                      <p className="text-xs text-[#6D4C41] mt-2 line-clamp-2 leading-relaxed">
+                      <p className="text-xs text-slate-500 mt-2 line-clamp-2 leading-relaxed">
                         {ex.description}
                       </p>
                     )}
@@ -530,27 +530,27 @@ export const ExaminationsManagement: React.FC = () => {
 
                   {/* Marks Info Cards */}
                   <div className="grid grid-cols-2 gap-2 text-xs pt-0.5">
-                    <div className="p-2.5 rounded-xl bg-[#FAF7F5] border border-[#EFEBE9] flex items-center justify-between">
-                      <span className="text-[10px] text-[#8D6E63] uppercase font-bold tracking-wider">Max Marks</span>
-                      <strong className="text-[#2D1E18] font-mono text-sm">{ex.totalMarks}</strong>
+                    <div className="p-2.5 rounded-xl bg-[#FAF7F5] border border-slate-100 flex items-center justify-between">
+                      <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Max Marks</span>
+                      <strong className="text-slate-900 font-mono text-sm">{ex.totalMarks}</strong>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-[#FAF7F5] border border-[#EFEBE9] flex items-center justify-between">
-                      <span className="text-[10px] text-[#8D6E63] uppercase font-bold tracking-wider">Pass Marks</span>
+                    <div className="p-2.5 rounded-xl bg-[#FAF7F5] border border-slate-100 flex items-center justify-between">
+                      <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Pass Marks</span>
                       <strong className="text-emerald-700 font-mono text-sm">{ex.passingMarks}</strong>
                     </div>
                   </div>
 
                   {/* Date, Time & Question Paper */}
                   <div className="space-y-2 pt-1 text-xs">
-                    <div className="flex items-center justify-between text-[11px] text-[#6D4C41]">
+                    <div className="flex items-center justify-between text-[11px] text-slate-500">
                       <span className="inline-flex items-center gap-1.5 font-medium">
-                        <Calendar className="w-3.5 h-3.5 text-[#8D6E63]" />
+                        <Calendar className="w-3.5 h-3.5 text-slate-400" />
                         <span>{formatExamDate(ex.examDate)}</span>
                       </span>
 
                       {(ex.startTime || ex.endTime) && (
-                        <span className="inline-flex items-center gap-1.5 font-mono text-[#8D6E63]">
-                          <Clock className="w-3 h-3 text-[#8D6E63]" />
+                        <span className="inline-flex items-center gap-1.5 font-mono text-slate-400">
+                          <Clock className="w-3 h-3 text-slate-400" />
                           <span>{ex.startTime || 'Start'} &ndash; {ex.endTime || 'End'}</span>
                         </span>
                       )}
@@ -567,9 +567,9 @@ export const ExaminationsManagement: React.FC = () => {
                           subject: ex.subject,
                           batch: ex.batch,
                         })}
-                        className="inline-flex items-center gap-1.5 text-xs text-[#4E342E] hover:text-[#2D1E18] hover:underline font-semibold pt-0.5"
+                        className="inline-flex items-center gap-1.5 text-xs text-blue-600 hover:text-slate-900 hover:underline font-semibold pt-0.5"
                       >
-                        <Eye className="w-3.5 h-3.5 text-[#8D6E63]" />
+                        <Eye className="w-3.5 h-3.5 text-slate-400" />
                         <span>View Question Paper / Syllabus</span>
                       </button>
                     )}
@@ -577,7 +577,7 @@ export const ExaminationsManagement: React.FC = () => {
 
                   {/* Student View Score Result Card */}
                   {isStudent && (
-                    <div className="pt-2 border-t border-[#D7CCC8]/60">
+                    <div className="pt-2 border-t border-slate-200/60">
                       {isResultsPub && studentMark ? (
                         <div className={`p-3 rounded-xl border text-xs space-y-1.5 ${
                           studentMark.isPassed
@@ -591,7 +591,7 @@ export const ExaminationsManagement: React.FC = () => {
                             </span>
                           </div>
                           {studentMark.remarks && (
-                            <p className="text-[11px] text-[#4E342E] italic">"{studentMark.remarks}"</p>
+                            <p className="text-[11px] text-blue-600 italic">"{studentMark.remarks}"</p>
                           )}
                         </div>
                       ) : (
@@ -606,12 +606,12 @@ export const ExaminationsManagement: React.FC = () => {
 
                 {/* Staff / Admin Actions Footer */}
                 {isStaffOrAdmin && (
-                  <div className="px-5 py-3.5 bg-[#FAF7F5]/80 border-t border-[#EFEBE9] space-y-2">
+                  <div className="px-5 py-3.5 bg-[#FAF7F5]/80 border-t border-slate-100 space-y-2">
                     {/* Action Row 1: Enter/Review Marks + Publish/Resend Schedule */}
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => openMarksEntry(ex)}
-                        className={`py-2 px-3 rounded-xl bg-[#4E342E] hover:bg-[#3E2723] text-white flex items-center justify-center gap-1.5 font-semibold text-xs shadow-sm transition-all active:scale-95 whitespace-nowrap ${
+                        className={`py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center gap-1.5 font-semibold text-xs shadow-sm transition-all active:scale-95 whitespace-nowrap ${
                           isResultsPub ? 'w-full' : 'flex-1'
                         }`}
                         title="Enter and grade student examination marks"
@@ -623,10 +623,10 @@ export const ExaminationsManagement: React.FC = () => {
                       {!isResultsPub && (
                         <button
                           onClick={() => handlePublishSchedule(ex)}
-                          className="flex-1 py-2 px-3 rounded-xl bg-white hover:bg-[#F7F2EF] text-[#4E342E] border border-[#D7CCC8] flex items-center justify-center gap-1.5 font-semibold text-xs transition-all active:scale-95 whitespace-nowrap shadow-sm hover:border-[#BCAAA4]"
+                          className="flex-1 py-2 px-3 rounded-xl bg-white hover:bg-slate-50 text-blue-600 border border-slate-200 flex items-center justify-center gap-1.5 font-semibold text-xs transition-all active:scale-95 whitespace-nowrap shadow-sm hover:border-slate-300"
                           title={isSchedPub ? 'Resend schedule notification to students & parents' : 'Publish schedule to students & parents'}
                         >
-                          <Send className="w-3.5 h-3.5 text-[#6D4C41]" />
+                          <Send className="w-3.5 h-3.5 text-slate-500" />
                           <span>{isSchedPub ? 'Resend Schedule' : 'Publish Schedule'}</span>
                         </button>
                       )}
@@ -639,7 +639,7 @@ export const ExaminationsManagement: React.FC = () => {
                       className={`w-full py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 font-semibold text-xs transition-all active:scale-95 shadow-sm disabled:opacity-50 whitespace-nowrap ${
                         isResultsPub
                           ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300'
-                          : 'bg-[#6D4C41] hover:bg-[#4E342E] text-white'
+                          : 'bg-slate-500 hover:bg-blue-600 text-white'
                       }`}
                       title={isResultsPub ? 'Republish verified results with any mark updates' : 'Publish official results to students & parents'}
                     >
@@ -657,13 +657,13 @@ export const ExaminationsManagement: React.FC = () => {
       {/* Schedule Exam Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white border border-[#D7CCC8] rounded-3xl p-6 sm:p-8 max-w-2xl w-full max-h-[90vh] flex flex-col space-y-4 shadow-2xl overflow-hidden my-6">
-            <div className="flex items-center justify-between border-b border-[#EFEBE9] pb-3">
+          <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 max-w-2xl w-full max-h-[90vh] flex flex-col space-y-4 shadow-2xl overflow-hidden my-6">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <h2 className="text-xl font-bold text-[#2D1E18]">Schedule New Examination</h2>
-                <p className="text-xs text-[#6D4C41]">Configure test dates, timings, passing criteria, and attachments</p>
+                <h2 className="text-xl font-bold text-slate-900">Schedule New Examination</h2>
+                <p className="text-xs text-slate-500">Configure test dates, timings, passing criteria, and attachments</p>
               </div>
-              <button onClick={() => setShowCreateModal(false)} className="text-[#8D6E63] hover:text-[#2D1E18]">
+              <button onClick={() => setShowCreateModal(false)} className="text-slate-400 hover:text-slate-900">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -671,12 +671,12 @@ export const ExaminationsManagement: React.FC = () => {
             <form onSubmit={handleCreateExam} className="flex-1 overflow-y-auto space-y-4 pr-1 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[#4E342E] font-semibold mb-1">Batch *</label>
+                  <label className="block text-blue-600 font-semibold mb-1">Batch *</label>
                   <select
                     required
                     value={batchId}
                     onChange={(e) => setBatchId(e.target.value)}
-                    className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900"
                   >
                     <option value="">Select Enrolled Batch</option>
                     {batches.map((b) => (
@@ -688,12 +688,12 @@ export const ExaminationsManagement: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-[#4E342E] font-semibold mb-1">Subject *</label>
+                  <label className="block text-blue-600 font-semibold mb-1">Subject *</label>
                   <select
                     required
                     value={subjectId}
                     onChange={(e) => setSubjectId(e.target.value)}
-                    className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900"
                   >
                     <option value="">Select Subject</option>
                     {subjects.map((s) => (
@@ -706,24 +706,24 @@ export const ExaminationsManagement: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[#4E342E] font-semibold mb-1">Examination Title *</label>
+                <label className="block text-blue-600 font-semibold mb-1">Examination Title *</label>
                 <input
                   required
                   type="text"
                   placeholder="e.g. Unit Test 2 - Chemical Kinetics"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[#4E342E] font-semibold mb-1">Exam Type</label>
+                  <label className="block text-blue-600 font-semibold mb-1">Exam Type</label>
                   <select
                     value={examType}
                     onChange={(e) => setExamType(e.target.value)}
-                    className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900"
                   >
                     <option value="Unit Test">Unit Test</option>
                     <option value="Monthly Assessment">Monthly Assessment</option>
@@ -733,82 +733,82 @@ export const ExaminationsManagement: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-[#4E342E] font-semibold mb-1">Max Marks *</label>
+                  <label className="block text-blue-600 font-semibold mb-1">Max Marks *</label>
                   <input
                     required
                     type="number"
                     min="1"
                     value={totalMarks}
                     onChange={(e) => setTotalMarks(Number(e.target.value))}
-                    className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[#4E342E] font-semibold mb-1">Passing Marks *</label>
+                  <label className="block text-blue-600 font-semibold mb-1">Passing Marks *</label>
                   <input
                     required
                     type="number"
                     min="0"
                     value={passingMarks}
                     onChange={(e) => setPassingMarks(Number(e.target.value))}
-                    className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[#4E342E] font-semibold mb-1">Exam Date *</label>
+                  <label className="block text-blue-600 font-semibold mb-1">Exam Date *</label>
                   <input
                     required
                     type="date"
                     value={examDate}
                     onChange={(e) => setExamDate(e.target.value)}
-                    className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[#4E342E] font-semibold mb-1">Start Time</label>
+                  <label className="block text-blue-600 font-semibold mb-1">Start Time</label>
                   <input
                     type="text"
                     placeholder="e.g. 10:00 AM"
                     value={startTime}
                     onChange={(e) => setStartTime(e.target.value)}
-                    className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[#4E342E] font-semibold mb-1">End Time</label>
+                  <label className="block text-blue-600 font-semibold mb-1">End Time</label>
                   <input
                     type="text"
                     placeholder="e.g. 12:00 PM"
                     value={endTime}
                     onChange={(e) => setEndTime(e.target.value)}
-                    className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[#4E342E] font-semibold mb-1">Instructions / Syllabus</label>
+                <label className="block text-blue-600 font-semibold mb-1">Instructions / Syllabus</label>
                 <textarea
                   rows={2}
                   placeholder="Specific rules, calculator allowed, syllabus topics..."
                   value={instructions}
                   onChange={(e) => setInstructions(e.target.value)}
-                  className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900"
                 />
               </div>
 
               <div>
-                <label className="block text-[#4E342E] font-semibold mb-1">Attachment (Optional Question Paper / Syllabus PDF)</label>
+                <label className="block text-blue-600 font-semibold mb-1">Attachment (Optional Question Paper / Syllabus PDF)</label>
                 <input
                   type="file"
                   onChange={(e) => setExamFile(e.target.files?.[0] || null)}
-                  className="w-full text-xs text-[#6D4C41] file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#4E342E] file:text-white hover:file:bg-[#3E2723]"
+                  className="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700"
                 />
               </div>
 
@@ -818,25 +818,25 @@ export const ExaminationsManagement: React.FC = () => {
                   id="schedNotif"
                   checked={isSchedulePublished}
                   onChange={(e) => setIsSchedulePublished(e.target.checked)}
-                  className="accent-[#4E342E] w-4 h-4 rounded"
+                  className="accent-blue-600 w-4 h-4 rounded"
                 />
-                <label htmlFor="schedNotif" className="text-xs font-semibold text-[#2D1E18] cursor-pointer">
+                <label htmlFor="schedNotif" className="text-xs font-semibold text-slate-900 cursor-pointer">
                   Publish Schedule immediately (notify enrolled students and parents)
                 </label>
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-[#EFEBE9]">
+              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="px-4 py-2 border border-[#D7CCC8] text-[#6D4C41] rounded-xl hover:bg-[#F7F2EF]"
+                  className="px-4 py-2 border border-slate-200 text-slate-500 rounded-xl hover:bg-slate-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2 bg-[#4E342E] hover:bg-[#3E2723] text-white rounded-xl font-semibold shadow-xs disabled:opacity-50"
+                  className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold shadow-xs disabled:opacity-50"
                 >
                   {submitting ? 'Saving...' : 'Schedule Exam'}
                 </button>
@@ -849,14 +849,14 @@ export const ExaminationsManagement: React.FC = () => {
       {/* Marks Entry Modal */}
       {selectedExamForMarks && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-          <div className="bg-white border border-[#D7CCC8] rounded-3xl p-5 sm:p-7 max-w-4xl w-full max-h-[90vh] flex flex-col space-y-4 shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between border-b border-[#EFEBE9] pb-3">
+          <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-7 max-w-4xl w-full max-h-[90vh] flex flex-col space-y-4 shadow-2xl overflow-hidden">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <h2 className="text-lg sm:text-xl font-bold text-[#2D1E18] flex items-center gap-2">
-                  <Award className="w-5 h-5 text-[#6D4C41]" />
+                <h2 className="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+                  <Award className="w-5 h-5 text-slate-500" />
                   <span>Marks Entry: {selectedExamForMarks.title}</span>
                 </h2>
-                <div className="text-xs text-[#6D4C41] flex items-center gap-2 mt-0.5">
+                <div className="text-xs text-slate-500 flex items-center gap-2 mt-0.5">
                   <span>Max Marks: <strong>{Number(selectedExamForMarks.totalMarks)}</strong></span>
                   <span>&bull;</span>
                   <span>Pass Marks: <strong>{Number(selectedExamForMarks.passingMarks)}</strong></span>
@@ -866,7 +866,7 @@ export const ExaminationsManagement: React.FC = () => {
               </div>
               <button
                 onClick={() => setSelectedExamForMarks(null)}
-                className="text-[#8D6E63] hover:text-[#2D1E18] p-1"
+                className="text-slate-400 hover:text-slate-900 p-1"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -875,9 +875,9 @@ export const ExaminationsManagement: React.FC = () => {
             {/* Summary Bar */}
             {marksSummary && (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
-                <div className="p-2 rounded-xl bg-[#F7F2EF] border border-[#D7CCC8]">
-                  <span className="text-[10px] text-[#8D6E63] uppercase font-bold block">Enrolled Students</span>
-                  <strong className="text-sm font-bold text-[#2D1E18]">{marksSummary.totalEligible}</strong>
+                <div className="p-2 rounded-xl bg-slate-50 border border-slate-200">
+                  <span className="text-[10px] text-slate-400 uppercase font-bold block">Enrolled Students</span>
+                  <strong className="text-sm font-bold text-slate-900">{marksSummary.totalEligible}</strong>
                 </div>
                 <div className="p-2 rounded-xl bg-emerald-50 border border-emerald-200">
                   <span className="text-[10px] text-emerald-800 uppercase font-bold block">Marks Entered</span>
@@ -903,8 +903,8 @@ export const ExaminationsManagement: React.FC = () => {
                     onClick={() => setMarksFilter(tab)}
                     className={`px-3 py-1.5 rounded-xl font-bold transition-colors ${
                       marksFilter === tab
-                        ? 'bg-[#4E342E] text-white shadow-xs'
-                        : 'bg-[#F7F2EF] text-[#6D4C41] border border-[#D7CCC8]'
+                        ? 'bg-blue-600 text-white shadow-xs'
+                        : 'bg-slate-50 text-slate-500 border border-slate-200'
                     }`}
                   >
                     {tab === 'ALL'
@@ -923,17 +923,17 @@ export const ExaminationsManagement: React.FC = () => {
                 placeholder="Search student or admission no..."
                 value={marksSearch}
                 onChange={(e) => setMarksSearch(e.target.value)}
-                className="px-3 py-1.5 rounded-xl bg-[#F7F2EF] border border-[#D7CCC8] text-[#2D1E18]"
+                className="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900"
               />
             </div>
 
             {/* Student Marks Table */}
-            <div className="flex-1 overflow-y-auto overflow-x-auto border border-[#D7CCC8] rounded-2xl">
+            <div className="flex-1 overflow-y-auto overflow-x-auto border border-slate-200 rounded-2xl">
               {loadingMarksRoster ? (
-                <div className="p-12 text-center text-[#8D6E63] text-xs">Loading roster...</div>
+                <div className="p-12 text-center text-slate-400 text-xs">Loading roster...</div>
               ) : (
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#F7F2EF] border-b border-[#D7CCC8] text-[#6D4C41] uppercase tracking-wider text-[10px] sticky top-0">
+                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[10px] sticky top-0">
                     <tr>
                       <th className="py-2.5 px-3">Student</th>
                       <th className="py-2.5 px-3">Admission No</th>
@@ -942,7 +942,7 @@ export const ExaminationsManagement: React.FC = () => {
                       <th className="py-2.5 px-3">Remarks / Feedback</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EFEBE9]">
+                  <tbody className="divide-y divide-slate-100">
                     {(() => {
                       let filtered = marksRoster;
                       if (marksFilter === 'PENDING') {
@@ -972,7 +972,7 @@ export const ExaminationsManagement: React.FC = () => {
                       if (filtered.length === 0) {
                         return (
                           <tr>
-                            <td colSpan={5} className="p-8 text-center text-xs text-[#8D6E63]">
+                            <td colSpan={5} className="p-8 text-center text-xs text-slate-400">
                               No students match the current filter.
                             </td>
                           </tr>
@@ -985,11 +985,11 @@ export const ExaminationsManagement: React.FC = () => {
                         const maxMarks = Number(selectedExamForMarks.totalMarks);
 
                         return (
-                          <tr key={st.id} className="hover:bg-[#F7F2EF]/50">
-                            <td className="py-2.5 px-3 font-semibold text-[#2D1E18]">
+                          <tr key={st.id} className="hover:bg-slate-50/50">
+                            <td className="py-2.5 px-3 font-semibold text-slate-900">
                               {st.firstName} {st.lastName}
                             </td>
-                            <td className="py-2.5 px-3 font-mono text-[#6D4C41]">
+                            <td className="py-2.5 px-3 font-mono text-slate-500">
                               {st.admissionNumber}
                             </td>
                             <td className="py-2.5 px-3">
@@ -1010,7 +1010,7 @@ export const ExaminationsManagement: React.FC = () => {
                                   }));
                                 }}
                                 placeholder={state.isAbsent ? 'Absent' : `0 - ${maxMarks}`}
-                                className="w-24 bg-white border border-[#D7CCC8] rounded-lg px-2 py-1 text-xs text-[#2D1E18] disabled:bg-gray-100 disabled:text-gray-400 font-mono"
+                                className="w-24 bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-900 disabled:bg-gray-100 disabled:text-gray-400 font-mono"
                               />
                             </td>
                             <td className="py-2.5 px-3 text-center">
@@ -1028,7 +1028,7 @@ export const ExaminationsManagement: React.FC = () => {
                                     },
                                   }));
                                 }}
-                                className="accent-[#4E342E] w-4 h-4 cursor-pointer"
+                                className="accent-blue-600 w-4 h-4 cursor-pointer"
                               />
                             </td>
                             <td className="py-2.5 px-3">
@@ -1046,7 +1046,7 @@ export const ExaminationsManagement: React.FC = () => {
                                     },
                                   }));
                                 }}
-                                className="w-full bg-white border border-[#D7CCC8] rounded-lg px-2.5 py-1 text-xs text-[#2D1E18]"
+                                className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-900"
                               />
                             </td>
                           </tr>
@@ -1059,8 +1059,8 @@ export const ExaminationsManagement: React.FC = () => {
             </div>
 
             {/* Modal Bottom Actions */}
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-[#EFEBE9]">
-              <span className="text-[11px] text-[#8D6E63]">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-slate-100">
+              <span className="text-[11px] text-slate-400">
                 Saving marks as draft keeps them confidential until you click Publish Results.
               </span>
 
@@ -1068,7 +1068,7 @@ export const ExaminationsManagement: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setSelectedExamForMarks(null)}
-                  className="px-4 py-2 border border-[#D7CCC8] text-[#6D4C41] rounded-xl text-xs hover:bg-[#F7F2EF]"
+                  className="px-4 py-2 border border-slate-200 text-slate-500 rounded-xl text-xs hover:bg-slate-50"
                 >
                   Close
                 </button>
@@ -1077,7 +1077,7 @@ export const ExaminationsManagement: React.FC = () => {
                   type="button"
                   onClick={() => handleSaveMarks(true)}
                   disabled={savingMarks}
-                  className="px-4 py-2 bg-[#4E342E] hover:bg-[#3E2723] text-white rounded-xl text-xs font-semibold shadow-xs disabled:opacity-50"
+                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold shadow-xs disabled:opacity-50"
                 >
                   {savingMarks ? 'Saving Draft...' : 'Save Draft Marks'}
                 </button>
@@ -1099,18 +1099,18 @@ export const ExaminationsManagement: React.FC = () => {
       {/* Analytics Modal */}
       {selectedAnalyticsExam && analyticsData && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white border border-[#D7CCC8] rounded-3xl p-6 sm:p-8 max-w-lg w-full space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#EFEBE9] pb-3">
-              <h2 className="text-lg font-bold text-[#2D1E18]">Class Performance Analytics</h2>
-              <button onClick={() => setSelectedAnalyticsExam(null)} className="text-[#8D6E63] hover:text-[#2D1E18]">
+          <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 max-w-lg w-full space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h2 className="text-lg font-bold text-slate-900">Class Performance Analytics</h2>
+              <button onClick={() => setSelectedAnalyticsExam(null)} className="text-slate-400 hover:text-slate-900">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="p-3 rounded-xl bg-[#F7F2EF] border border-[#D7CCC8]">
-                <span className="text-[10px] text-[#8D6E63] uppercase font-bold block">Class Average</span>
-                <strong className="text-base font-bold text-[#2D1E18]">{analyticsData.averageScore} / {selectedAnalyticsExam.totalMarks}</strong>
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <span className="text-[10px] text-slate-400 uppercase font-bold block">Class Average</span>
+                <strong className="text-base font-bold text-slate-900">{analyticsData.averageScore} / {selectedAnalyticsExam.totalMarks}</strong>
               </div>
               <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
                 <span className="text-[10px] text-emerald-800 uppercase font-bold block">Pass Rate</span>
@@ -1129,7 +1129,7 @@ export const ExaminationsManagement: React.FC = () => {
             <div className="flex justify-end pt-2">
               <button
                 onClick={() => setSelectedAnalyticsExam(null)}
-                className="px-4 py-2 bg-[#4E342E] text-white rounded-xl text-xs font-semibold"
+                className="px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-semibold"
               >
                 Close
               </button>

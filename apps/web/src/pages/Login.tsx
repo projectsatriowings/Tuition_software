@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/useAuth';
 import { apiFetch } from '../services/api';
 import { UserRole } from '../types';
+import { ROLE_THEMES } from '../utils/roleTheme';
+import { LoginMotionScene } from '../components/LoginMotionScene';
 import {
   ShieldCheck,
   Building2,
@@ -15,6 +18,8 @@ import {
   ChevronRight,
   Eye,
   EyeOff,
+  Sparkles,
+  GraduationCap,
 } from 'lucide-react';
 
 export const Login: React.FC = () => {
@@ -25,16 +30,15 @@ export const Login: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
-
-  // Help Modal State
   const [showHelpModal, setShowHelpModal] = useState(false);
 
-  // Multi-Institute Selection State
   const [pendingAuth, setPendingAuth] = useState<{
     token: string;
     user: any;
     memberships: Array<{ id: string; role: string; institute: { id: string; name: string; code: string } }>;
   } | null>(null);
+
+  const theme = ROLE_THEMES[selectedRole];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,7 +56,6 @@ export const Login: React.FC = () => {
       });
 
       if (res.success && res.data?.accessToken) {
-        // If user belongs to multiple active institutes, let them select the target institute
         if (res.data.memberships && res.data.memberships.length > 1) {
           setPendingAuth({
             token: res.data.accessToken,
@@ -72,97 +75,117 @@ export const Login: React.FC = () => {
     }
   };
 
+  const renderRoleIcon = (role: UserRole) => {
+    switch (role) {
+      case 'SUPER_ADMIN':
+        return <ShieldCheck className="w-5 h-5" />;
+      case 'ACADEMIC_ADMIN':
+        return <Building2 className="w-5 h-5" />;
+      case 'STAFF':
+        return <Users className="w-5 h-5" />;
+      case 'PARENT':
+        return <User className="w-5 h-5" />;
+      case 'STUDENT':
+        return <GraduationCap className="w-5 h-5" />;
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-[#1A0F0D] text-white flex flex-col lg:flex-row">
-      {/* Left Brand & Enterprise Highlights Panel (Desktop Split-Screen) */}
-      <div className="hidden lg:flex lg:w-[46%] xl:w-[48%] relative overflow-hidden bg-gradient-to-br from-[#1A0F0D] via-[#2D1E18] to-[#4E342E] p-12 xl:p-16 flex-col justify-between border-r border-[#4E342E]/60">
-        {/* Subtle Decorative Glows */}
-        <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-[#8D6E63]/15 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-32 -right-24 w-[28rem] h-[28rem] rounded-full bg-[#6D4C41]/20 blur-3xl pointer-events-none" />
+    <div className="min-h-screen flex flex-col lg:flex-row overflow-hidden bg-slate-950">
+      {/* Left Dynamic Role Showcase Panel */}
+      <div
+        className={`hidden lg:flex lg:w-[47%] xl:w-[48%] relative overflow-hidden bg-gradient-to-br ${theme.darkBgGradient} p-12 xl:p-16 flex-col justify-between border-r border-white/10 transition-colors duration-700`}
+      >
+        {/* Animated Floating Ambient Orbs */}
+        <motion.div
+          animate={{ x: [0, 30, -15, 0], y: [0, -25, 15, 0], scale: [1, 1.08, 0.96, 1] }}
+          transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
+          className={`absolute -top-24 -left-24 w-96 h-96 rounded-full ${theme.orbPrimary} blur-3xl pointer-events-none transition-colors duration-700`}
+        />
+        <motion.div
+          animate={{ x: [0, -25, 20, 0], y: [0, 20, -20, 0], scale: [1, 0.94, 1.06, 1] }}
+          transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
+          className={`absolute -bottom-32 -right-24 w-[28rem] h-[28rem] rounded-full ${theme.orbSecondary} blur-3xl pointer-events-none transition-colors duration-700`}
+        />
 
-        <div className="relative z-10">
-          <div className="inline-flex items-center gap-3.5 mb-10">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#6D4C41] to-[#A1887F] flex items-center justify-center font-black text-2xl text-white shadow-xl shadow-black/40 border border-white/15">
-              T
-            </div>
-            <div>
-              <span className="text-xl font-extrabold tracking-tight text-[#F7F2EF] block leading-none">
-                TuitionOS
-              </span>
-              <span className="text-[11px] font-semibold uppercase tracking-widest text-[#BCAAA4] mt-1 block">
-                Enterprise Edition
-              </span>
-            </div>
-          </div>
-
-          <h1 className="text-4xl xl:text-5xl font-extrabold tracking-tight text-[#F7F2EF] leading-[1.15] max-w-lg">
-            Unified Academic &amp; Institute Operations
-          </h1>
-          <p className="text-base text-[#D7CCC8] mt-4 max-w-md leading-relaxed">
-            Manage multi-branch admissions, live GPS attendance, parent-teacher messaging, and automated payroll in one secure workspace.
-          </p>
-
-          <div className="mt-10 space-y-4 max-w-md">
-            <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
-              <div className="w-9 h-9 rounded-xl bg-[#6D4C41]/40 border border-[#A1887F]/30 flex items-center justify-center shrink-0 text-[#F7F2EF]">
-                <ShieldCheck className="w-4 h-4" />
-              </div>
-              <div>
-                <h3 className="text-sm font-bold text-[#F7F2EF]">Strict Tenant &amp; Role Isolation</h3>
-                <p className="text-xs text-[#D7CCC8]/90 mt-0.5 leading-relaxed">
-                  Server-enforced RBAC across Super Admin, Academic Admin, Staff, Parent, and Student portals.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3.5 p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
-              <div className="w-9 h-9 rounded-xl bg-[#6D4C41]/40 border border-[#A1887F]/30 flex items-center justify-center shrink-0 text-[#F7F2EF]">
-                <Building2 className="w-4 h-4" />
-              </div>
-              <div>
-                <h3 className="text-sm font-bold text-[#F7F2EF]">Multi-Branch Command Center</h3>
-                <p className="text-xs text-[#D7CCC8]/90 mt-0.5 leading-relaxed">
-                  Real-time consolidated analytics, batch scheduling, and seamless student transfers.
-                </p>
-              </div>
-            </div>
+        <div className="relative z-10 inline-flex items-center gap-3">
+          <motion.div
+            whileHover={{ rotate: 6, scale: 1.05 }}
+            className="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center font-black text-xl text-white shadow-lg border border-white/20"
+          >
+            T
+          </motion.div>
+          <div>
+            <span className="text-lg font-extrabold tracking-tight text-white block leading-none">
+              TuitionOS
+            </span>
+            <span className="text-[10px] font-semibold uppercase tracking-widest text-white/70 mt-0.5 block">
+              Enterprise AI Edition
+            </span>
           </div>
         </div>
 
-        <div className="relative z-10 flex items-center justify-between text-xs text-[#BCAAA4] pt-8 border-t border-white/10">
-          <span>TuitionOS Platform &bull; v1.0</span>
+        <div className="relative z-10 flex flex-col items-center text-center my-auto py-4">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={selectedRole}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.28 }}
+              className="w-full flex flex-col items-center"
+            >
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/10 border border-white/20 text-[11px] font-bold text-white/95 mb-4 backdrop-blur-md shadow-sm">
+                <Sparkles className="w-3.5 h-3.5" /> {theme.badgeText}
+              </span>
+
+              <h1 className="text-4xl xl:text-[42px] font-black tracking-tight text-white leading-tight">
+                Welcome Back!
+              </h1>
+              <p className="text-sm text-white/80 mt-2.5 max-w-sm leading-relaxed mb-6">
+                {theme.heroSubtitle}
+              </p>
+
+              <LoginMotionScene role={selectedRole} />
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        <div className="relative z-10 flex items-center justify-between text-xs text-white/60 pt-8 border-t border-white/10">
+          <span>TuitionOS Platform &bull; v2.0</span>
           <span className="font-mono text-[11px]">TLS 1.3 &bull; Encrypted</span>
         </div>
       </div>
 
-      {/* Right Authentication Panel */}
-      <div className="flex-1 bg-gradient-to-br from-[#F7F2EF] via-[#FAF7F5] to-[#EFEBE9] text-[#2D1E18] flex flex-col justify-center items-center px-4 py-10 sm:px-8 lg:px-12">
-        <div className="w-full max-w-[460px]">
+      {/* Right Interactive Authentication Panel */}
+      <div
+        className={`flex-1 bg-slate-50 bg-gradient-to-br ${theme.pageBg} text-slate-900 flex flex-col justify-center items-center px-4 py-10 sm:px-8 lg:px-12 transition-colors duration-500`}
+      >
+        <div className="w-full max-w-[470px]">
           {/* Mobile Brand Header */}
-          <div className="text-center mb-7 lg:hidden">
-            <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-tr from-[#4E342E] to-[#8D6E63] flex items-center justify-center font-black text-2xl text-white shadow-xl shadow-[#3E2723]/30 mb-3 border border-[#A1887F]/30">
+          <div className="text-center mb-6 lg:hidden">
+            <div className={`w-14 h-14 mx-auto rounded-2xl bg-gradient-to-tr ${theme.darkBgGradient} flex items-center justify-center font-black text-2xl text-white shadow-xl mb-3`}>
               T
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#2D1E18]">TuitionOS Enterprise</h1>
-            <p className="text-xs sm:text-sm text-[#6D4C41] mt-1">Multi-Institute Tuition Management System</p>
+            <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">TuitionOS</h1>
+            <p className="text-xs text-slate-600 mt-1">{theme.portalTitle}</p>
           </div>
 
-          {/* Multi-Institute Selection Step (if user has multiple institutes) */}
           {pendingAuth ? (
-            <div className="bg-white border border-[#D7CCC8] rounded-3xl p-7 sm:p-8 shadow-xl shadow-[#3E2723]/10 text-[#2D1E18]">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.97 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="bg-white/95 backdrop-blur-md border border-slate-200 rounded-3xl p-7 sm:p-8 shadow-2xl"
+            >
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-xl bg-[#F7F2EF] border border-[#D7CCC8] flex items-center justify-center text-[#4E342E]">
+                <div className={`w-10 h-10 rounded-xl border flex items-center justify-center ${theme.accentBgSoft}`}>
                   <Building2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-bold text-[#2D1E18]">Select Your Institute</h2>
-                  <p className="text-xs text-[#6D4C41]">Your account is registered across multiple institutes</p>
+                  <h2 className="text-lg font-bold text-slate-900">Select Your Institute</h2>
+                  <p className="text-xs text-slate-500">Your account is registered across multiple institutes</p>
                 </div>
               </div>
-
-              <p className="text-xs text-[#5D4037] mb-4">
-                Choose the institute context you wish to access for this session:
-              </p>
 
               <div className="space-y-2.5">
                 {pendingAuth.memberships.map((m) => (
@@ -173,17 +196,15 @@ export const Login: React.FC = () => {
                       login(pendingAuth.token, pendingAuth.user, m.institute);
                       setPendingAuth(null);
                     }}
-                    className="w-full p-3.5 rounded-2xl bg-[#F7F2EF] hover:bg-[#EFEBE9] border border-[#D7CCC8] text-left transition-all flex items-center justify-between group cursor-pointer"
+                    className="w-full p-3.5 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-left transition-all flex items-center justify-between group cursor-pointer"
                   >
                     <div>
-                      <div className="font-bold text-[#2D1E18] text-sm group-hover:text-[#4E342E] transition-colors">
-                        {m.institute.name}
-                      </div>
-                      <div className="text-xs text-[#6D4C41] font-mono mt-0.5">
+                      <div className="font-bold text-slate-900 text-sm">{m.institute.name}</div>
+                      <div className="text-xs text-slate-500 font-mono mt-0.5">
                         Code: {m.institute.code} &bull; Role: {m.role}
                       </div>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-[#8D6E63] group-hover:text-[#4E342E] group-hover:translate-x-0.5 transition-all" />
+                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:translate-x-0.5 transition-all" />
                   </button>
                 ))}
               </div>
@@ -191,15 +212,15 @@ export const Login: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setPendingAuth(null)}
-                className="w-full mt-5 py-2 text-xs font-semibold text-[#6D4C41] hover:text-[#2D1E18] transition-colors text-center cursor-pointer"
+                className="w-full mt-5 py-2 text-xs font-semibold text-slate-500 hover:text-slate-900 transition-colors text-center cursor-pointer"
               >
                 Back to Login
               </button>
-            </div>
+            </motion.div>
           ) : (
             <>
-              {/* Role Selector Tabs */}
-              <div className="bg-[#EFEBE9] border border-[#D7CCC8] rounded-2xl p-1.5 mb-5 grid grid-cols-3 sm:grid-cols-5 gap-1 text-center shadow-xs">
+              {/* Animated Role Selector Pills */}
+              <div className="bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-2xl p-1.5 mb-5 grid grid-cols-3 sm:grid-cols-5 gap-1 text-center shadow-sm">
                 {(
                   [
                     { role: 'ACADEMIC_ADMIN', label: 'Admin' },
@@ -208,285 +229,227 @@ export const Login: React.FC = () => {
                     { role: 'STUDENT', label: 'Student' },
                     { role: 'SUPER_ADMIN', label: 'Super Admin' },
                   ] as const
-                ).map((item) => (
-                  <button
-                    key={item.role}
-                    type="button"
-                    onClick={() => {
-                      setSelectedRole(item.role);
-                      setError(null);
-                    }}
-                    className={`py-2 px-1.5 text-[11px] font-semibold rounded-xl transition-all cursor-pointer whitespace-nowrap ${
-                      selectedRole === item.role
-                        ? 'bg-[#4E342E] text-white shadow-md shadow-[#3E2723]/25 font-bold'
-                        : 'text-[#5D4037] hover:text-[#2D1E18] hover:bg-white/70'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
+                ).map((item) => {
+                  const isActive = selectedRole === item.role;
+                  return (
+                    <button
+                      key={item.role}
+                      type="button"
+                      onClick={() => {
+                        setSelectedRole(item.role);
+                        setError(null);
+                      }}
+                      className={`relative py-2 px-1.5 text-[11px] font-semibold rounded-xl transition-all cursor-pointer whitespace-nowrap ${
+                        isActive ? 'text-white font-bold' : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      {isActive && (
+                        <motion.span
+                          layoutId="loginRolePill"
+                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                          className={`absolute inset-0 rounded-xl ${theme.primaryBtn} shadow-md`}
+                        />
+                      )}
+                      <span className="relative z-10">{item.label}</span>
+                    </button>
+                  );
+                })}
               </div>
 
               {/* Login Card */}
-              <div className="bg-white border border-[#D7CCC8] rounded-3xl p-7 sm:p-8 shadow-xl shadow-[#3E2723]/10 text-[#2D1E18]">
-                <div className="mb-6">
-                  <h2 className="text-lg font-bold text-[#2D1E18] flex items-center gap-2">
-                    {selectedRole === 'SUPER_ADMIN' ? (
-                      <>
-                        <ShieldCheck className="w-5 h-5 text-[#3E2723]" /> Super Admin Portal
-                      </>
-                    ) : selectedRole === 'ACADEMIC_ADMIN' ? (
-                      <>
-                        <Building2 className="w-5 h-5 text-[#4E342E]" /> Academic Admin Login
-                      </>
-                    ) : selectedRole === 'STAFF' ? (
-                      <>
-                        <Users className="w-5 h-5 text-emerald-700" /> Staff &amp; Faculty Login
-                      </>
-                    ) : (
-                      <>
-                        <User className="w-5 h-5 text-sky-700" /> {selectedRole === 'PARENT' ? 'Parent' : 'Student'} Portal
-                      </>
-                    )}
-                  </h2>
-                  <p className="text-xs text-[#6D4C41] mt-1">Enter your registered credentials to access your workspace</p>
+              <motion.div
+                key={`card-${selectedRole}`}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.22 }}
+                className="bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-3xl p-7 sm:p-8 shadow-2xl shadow-slate-900/10"
+              >
+                <div className="mb-6 flex items-center gap-3">
+                  <div className={`w-10 h-10 rounded-xl border flex items-center justify-center ${theme.accentBgSoft}`}>
+                    {renderRoleIcon(selectedRole)}
+                  </div>
+                  <div>
+                    <h2 className="text-lg font-extrabold text-slate-900">{theme.portalTitle}</h2>
+                    <p className="text-xs text-slate-500">Sign in to access your personalized workspace</p>
+                  </div>
                 </div>
 
-              {error && (
-                <div className="mb-6 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex flex-col gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
-                    <span>{error}</span>
-                  </div>
-                  {error.includes('registered as') && (
-                    <div className="pl-6 pt-1">
-                      {error.includes('registered as PARENT') && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedRole('PARENT');
-                            setError(null);
-                          }}
-                          className="px-2.5 py-1 bg-sky-700 hover:bg-sky-800 text-white rounded-lg font-medium text-[11px] transition shadow-sm inline-flex items-center gap-1.5 cursor-pointer"
-                        >
-                          Switch to Parent Tab & Sign In <ArrowRight className="w-3 h-3" />
-                        </button>
-                      )}
-                      {error.includes('registered as STAFF') && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedRole('STAFF');
-                            setError(null);
-                          }}
-                          className="px-2.5 py-1 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg font-medium text-[11px] transition shadow-sm inline-flex items-center gap-1.5 cursor-pointer"
-                        >
-                          Switch to Staff Tab & Sign In <ArrowRight className="w-3 h-3" />
-                        </button>
-                      )}
-                      {error.includes('registered as ACADEMIC_ADMIN') && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedRole('ACADEMIC_ADMIN');
-                            setError(null);
-                          }}
-                          className="px-2.5 py-1 bg-[#4E342E] hover:bg-[#3E2723] text-white rounded-lg font-medium text-[11px] transition shadow-sm inline-flex items-center gap-1.5 cursor-pointer"
-                        >
-                          Switch to Admin Tab & Sign In <ArrowRight className="w-3 h-3" />
-                        </button>
-                      )}
-                      {error.includes('registered as STUDENT') && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedRole('STUDENT');
-                            setError(null);
-                          }}
-                          className="px-2.5 py-1 bg-[#6D4C41] hover:bg-[#5D4037] text-white rounded-lg font-medium text-[11px] transition shadow-sm inline-flex items-center gap-1.5 cursor-pointer"
-                        >
-                          Switch to Student Tab & Sign In <ArrowRight className="w-3 h-3" />
-                        </button>
-                      )}
+                {error && (
+                  <motion.div
+                    initial={{ opacity: 0, x: -6 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    className="mb-5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex flex-col gap-2"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+                      <span>{error}</span>
                     </div>
-                  )}
-                </div>
-              )}
+                    {error.includes('registered as') && (
+                      <div className="pl-6 pt-1">
+                        {(['PARENT', 'STAFF', 'ACADEMIC_ADMIN', 'STUDENT', 'SUPER_ADMIN'] as UserRole[]).map(
+                          (r) =>
+                            error.includes(`registered as ${r}`) && (
+                              <button
+                                key={r}
+                                type="button"
+                                onClick={() => {
+                                  setSelectedRole(r);
+                                  setError(null);
+                                }}
+                                className={`px-2.5 py-1 rounded-lg font-medium text-[11px] transition shadow-sm inline-flex items-center gap-1.5 cursor-pointer ${ROLE_THEMES[r].primaryBtn}`}
+                              >
+                                Switch to {ROLE_THEMES[r].label} Tab & Sign In <ArrowRight className="w-3 h-3" />
+                              </button>
+                            )
+                        )}
+                      </div>
+                    )}
+                  </motion.div>
+                )}
 
-              <form onSubmit={handleSubmit} autoComplete="off" className="space-y-4">
-                <div>
-                  <label className="block text-xs font-semibold text-[#4E342E] mb-1.5">
-                    {selectedRole === 'PARENT' ? 'Mobile Phone Number / Email' : 'Email Address / Username'}
-                  </label>
-                  <div className="relative">
-                    <User className="w-4 h-4 text-[#8D6E63] absolute left-3.5 top-3" />
-                    <input
-                      type="text"
-                      name="tuition_user_identifier"
-                      id="tuition_user_identifier"
-                      required
-                      autoComplete="off"
-                      value={identifier}
-                      onChange={(e) => setIdentifier(e.target.value)}
-                      placeholder={selectedRole === 'PARENT' ? 'Enter mobile number or email' : 'Enter email address or username'}
-                      className="w-full bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl pl-10 pr-4 py-2.5 text-sm text-[#2D1E18] placeholder-[#A1887F] focus:outline-none focus:ring-2 focus:ring-[#8D6E63] focus:border-[#8D6E63]"
-                    />
+                <form onSubmit={handleSubmit} autoComplete="off" className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                      {selectedRole === 'PARENT'
+                        ? 'Mobile Phone Number / Email'
+                        : selectedRole === 'STUDENT'
+                          ? 'Email or Admission Number'
+                          : 'Email Address / Username'}
+                    </label>
+                    <div className="relative">
+                      <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                      <input
+                        type="text"
+                        name="tuition_user_identifier"
+                        id="tuition_user_identifier"
+                        required
+                        autoComplete="off"
+                        value={identifier}
+                        onChange={(e) => setIdentifier(e.target.value)}
+                        placeholder={
+                          selectedRole === 'PARENT'
+                            ? 'Enter mobile number or email'
+                            : selectedRole === 'STUDENT'
+                              ? 'e.g., student@domain.com or A210003'
+                              : 'Enter email address or username'
+                        }
+                        className={`w-full bg-slate-50/70 border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 transition-all ${theme.focusRing}`}
+                      />
+                    </div>
                   </div>
-                </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-[#4E342E] mb-1.5">Password</label>
-                  <div className="relative">
-                    <Lock className="w-4 h-4 text-[#8D6E63] absolute left-3.5 top-3" />
-                    <input
-                      type={showPassword ? 'text' : 'password'}
-                      name="tuition_user_secret"
-                      id="tuition_user_secret"
-                      required
-                      autoComplete="new-password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Enter your password"
-                      className="w-full bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl pl-10 pr-10 py-2.5 text-sm text-[#2D1E18] placeholder-[#A1887F] focus:outline-none focus:ring-2 focus:ring-[#8D6E63] focus:border-[#8D6E63]"
-                    />
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">Password</label>
+                    <div className="relative">
+                      <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                      <input
+                        type={showPassword ? 'text' : 'password'}
+                        name="tuition_user_secret"
+                        id="tuition_user_secret"
+                        required
+                        autoComplete="new-password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Enter your password"
+                        className={`w-full bg-slate-50/70 border border-slate-200 rounded-xl pl-10 pr-10 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 transition-all ${theme.focusRing}`}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3 top-2.5 p-1 text-slate-400 hover:text-slate-700 transition-colors rounded-lg focus:outline-none cursor-pointer"
+                        title={showPassword ? 'Hide password' : 'Show password'}
+                        tabIndex={-1}
+                      >
+                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-end pt-1">
                     <button
                       type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-2.5 p-1 text-[#8D6E63] hover:text-[#4E342E] transition-colors rounded-lg focus:outline-none cursor-pointer"
-                      title={showPassword ? 'Hide password' : 'Show password'}
-                      tabIndex={-1}
+                      onClick={() => setShowHelpModal(true)}
+                      className={`text-xs ${theme.accentText} hover:opacity-80 transition-opacity flex items-center gap-1 font-semibold cursor-pointer`}
                     >
-                      {showPassword ? (
-                        <EyeOff className="w-4 h-4" />
-                      ) : (
-                        <Eye className="w-4 h-4" />
-                      )}
+                      <HelpCircle className="w-3.5 h-3.5" /> Need login or password?
                     </button>
                   </div>
-                </div>
 
-                {/* Need Credentials Link */}
-                <div className="flex items-center justify-end pt-1">
-                  <button
-                    type="button"
-                    onClick={() => setShowHelpModal(true)}
-                    className="text-xs text-[#6D4C41] hover:text-[#3E2723] transition-colors flex items-center gap-1 font-semibold"
+                  <motion.button
+                    whileHover={{ y: -1 }}
+                    whileTap={{ scale: 0.99 }}
+                    type="submit"
+                    disabled={loading}
+                    className={`w-full mt-2 ${theme.primaryBtn} font-bold py-3 rounded-xl shadow-lg ${theme.primaryShadow} transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-50 cursor-pointer`}
                   >
-                    <HelpCircle className="w-3.5 h-3.5 text-[#8D6E63]" /> Need login or password?
-                  </button>
-                </div>
+                    {loading ? (
+                      <span className="animate-pulse">Authenticating...</span>
+                    ) : (
+                      <>
+                        Sign In to {theme.label} <ArrowRight className="w-4 h-4" />
+                      </>
+                    )}
+                  </motion.button>
+                </form>
+              </motion.div>
 
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full mt-2 bg-[#4E342E] hover:bg-[#3E2723] text-white font-semibold py-2.5 rounded-xl shadow-lg shadow-[#3E2723]/30 transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-50"
-                >
-                  {loading ? (
-                    <span className="animate-pulse">Authenticating...</span>
-                  ) : (
-                    <>
-                      Sign In <ArrowRight className="w-4 h-4" />
-                    </>
-                  )}
-                </button>
-              </form>
-            </div>
-
-            {/* Footer info */}
-            <div className="text-center mt-6 text-xs text-[#6D4C41] font-medium">
-              Enforced Server-Side RBAC &bull; Isolated Tenant Encryption
-            </div>
-          </>
-        )}
+              <div className="text-center mt-6 text-xs text-slate-500 font-medium">
+                Enforced Server-Side RBAC &bull; Role-Adaptive Workspace
+              </div>
+            </>
+          )}
         </div>
       </div>
 
       {/* Credential Guidance Modal */}
-      {showHelpModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white border border-[#D7CCC8] rounded-3xl w-full max-w-lg p-6 shadow-2xl text-[#2D1E18]">
-            <div className="flex items-center justify-between pb-4 border-b border-[#EFEBE9]">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-[#F7F2EF] border border-[#D7CCC8] flex items-center justify-center text-[#4E342E]">
-                  <HelpCircle className="w-5 h-5" />
+      <AnimatePresence>
+        {showHelpModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              className="bg-white border border-slate-200 rounded-3xl w-full max-w-lg p-6 shadow-2xl text-slate-900"
+            >
+              <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div className="flex items-center gap-2.5">
+                  <div className={`w-9 h-9 rounded-xl border flex items-center justify-center ${theme.accentBgSoft}`}>
+                    <HelpCircle className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold text-slate-900">Need Login or Password?</h3>
+                    <p className="text-xs text-slate-500">Official access guidance for your account role</p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-base font-bold text-[#2D1E18]">Need Login or Password?</h3>
-                  <p className="text-xs text-[#6D4C41]">Official access guidance for your account role</p>
-                </div>
+                <button
+                  onClick={() => setShowHelpModal(false)}
+                  className="text-slate-400 hover:text-slate-900 p-1 rounded-lg transition-colors cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
               </div>
-              <button
-                onClick={() => setShowHelpModal(false)}
-                className="text-[#8D6E63] hover:text-[#2D1E18] p-1 rounded-lg transition-colors"
-                aria-label="Close"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="mt-4 space-y-3 text-xs">
-              <div className="p-3 rounded-2xl bg-[#F7F2EF] border border-[#D7CCC8]">
-                <div className="font-bold text-[#4E342E] flex items-center gap-1.5 mb-1">
-                  <Building2 className="w-4 h-4" /> Academic Admin
-                </div>
-                <p className="text-[#5D4037] leading-relaxed">
-                  Contact the institute's authorized administrator or the person who created the account.
-                </p>
+              <div className="py-4 space-y-3 text-xs text-slate-600 leading-relaxed">
+                <p><strong className="text-slate-900">Students & Parents:</strong> Use the email/admission number or mobile number and password provided by your institute admin.</p>
+                <p><strong className="text-slate-900">Staff / Faculty:</strong> Use your registered faculty email and password from Staff Management.</p>
+                <p><strong className="text-slate-900">Academic Admin / Super Admin:</strong> Use your platform administrator credentials.</p>
               </div>
-
-              <div className="p-3 rounded-2xl bg-[#F7F2EF] border border-[#D7CCC8]">
-                <div className="font-bold text-emerald-800 flex items-center gap-1.5 mb-1">
-                  <Users className="w-4 h-4" /> Staff / Faculty
-                </div>
-                <p className="text-[#5D4037] leading-relaxed">
-                  Contact your institute's Academic Admin to provision or reset your faculty account login password.
-                </p>
+              <div className="pt-3 border-t border-slate-100 flex justify-end">
+                <button
+                  onClick={() => setShowHelpModal(false)}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold ${theme.primaryBtn} cursor-pointer`}
+                >
+                  Got it
+                </button>
               </div>
-
-              <div className="p-3 rounded-2xl bg-[#F7F2EF] border border-[#D7CCC8]">
-                <div className="font-bold text-sky-800 flex items-center gap-1.5 mb-1">
-                  <User className="w-4 h-4" /> Parent
-                </div>
-                <p className="text-[#5D4037] leading-relaxed">
-                  Ask the tuition institute to register or verify your parent account with your registered mobile phone number.
-                </p>
-              </div>
-
-              <div className="p-3 rounded-2xl bg-[#F7F2EF] border border-[#D7CCC8]">
-                <div className="font-bold text-[#6D4C41] flex items-center gap-1.5 mb-1">
-                  <User className="w-4 h-4" /> Student
-                </div>
-                <p className="text-[#5D4037] leading-relaxed">
-                  Ask the tuition institute administration to provide or activate your student login password.
-                </p>
-              </div>
-
-              <div className="p-3 rounded-2xl bg-[#F7F2EF] border border-[#D7CCC8]">
-                <div className="font-bold text-[#3E2723] flex items-center gap-1.5 mb-1">
-                  <ShieldCheck className="w-4 h-4" /> Super Admin
-                </div>
-                <p className="text-[#5D4037] leading-relaxed">
-                  Use the authorized Super Admin account provisioning or secure system recovery process.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-4 p-3 rounded-xl bg-[#EFEBE9] border border-[#D7CCC8] text-[11px] text-[#5D4037] leading-relaxed">
-              <span className="font-bold text-[#2D1E18]">Security Notice:</span> TuitionOS enforces strict institutional data isolation. Account login details can only be granted by verified institute administrators.
-            </div>
-
-            <div className="mt-5 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setShowHelpModal(false)}
-                className="bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all shadow-md shadow-[#3E2723]/30"
-              >
-                Close Guidance
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

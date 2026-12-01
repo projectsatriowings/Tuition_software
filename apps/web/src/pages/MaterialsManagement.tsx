@@ -355,9 +355,9 @@ export const MaterialsManagement: React.FC = () => {
       case 'TEXT':
         return <FileCode className="w-5 h-5 text-emerald-600" />;
       case 'ANNOUNCEMENT':
-        return <Bell className="w-5 h-5 text-[#6D4C41]" />;
+        return <Bell className="w-5 h-5 text-slate-500" />;
       default:
-        return <BookOpen className="w-5 h-5 text-[#6D4C41]" />;
+        return <BookOpen className="w-5 h-5 text-slate-500" />;
     }
   };
 
@@ -366,11 +366,11 @@ export const MaterialsManagement: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-[#2D1E18] flex items-center gap-2.5">
-            <BookOpen className="w-7 h-7 text-[#6D4C41]" />
+          <h1 className="text-2xl font-extrabold text-slate-900 flex items-center gap-2.5">
+            <BookOpen className="w-7 h-7 text-slate-500" />
             <span>Learning Materials & Educational Resources</span>
           </h1>
-          <p className="text-sm text-[#6D4C41] mt-1">
+          <p className="text-sm text-slate-500 mt-1">
             Access chapter notes, recorded lectures, formula sheets, diagrams, and study materials
           </p>
         </div>
@@ -378,7 +378,7 @@ export const MaterialsManagement: React.FC = () => {
         {isStaffOrAdmin && (
           <button
             onClick={() => setShowCreateModal(true)}
-            className="flex items-center gap-2 px-4 py-2.5 bg-[#4E342E] hover:bg-[#3E2723] text-white rounded-xl font-semibold text-sm shadow-sm transition-all self-start sm:self-auto"
+            className="flex items-center gap-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-semibold text-sm shadow-sm transition-all self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" /> Upload / Create Material
           </button>
@@ -404,15 +404,15 @@ export const MaterialsManagement: React.FC = () => {
       )}
 
       {/* Filter Bar */}
-      <div className="p-4 rounded-2xl bg-white border border-[#D7CCC8] shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+      <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
         <div className="relative w-full md:w-80">
-          <Search className="w-4 h-4 text-[#8D6E63] absolute left-3.5 top-3" />
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
           <input
             type="text"
             placeholder="Search notes, topics, formulas..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl pl-10 pr-4 py-2 text-sm text-[#2D1E18] placeholder-[#8D6E63] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+            className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-400"
           />
         </div>
 
@@ -420,7 +420,7 @@ export const MaterialsManagement: React.FC = () => {
           <select
             value={selectedType}
             onChange={(e) => setSelectedType(e.target.value)}
-            className="bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+            className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
           >
             <option value="ALL">All Material Types</option>
             <option value="PDF">PDF Notes</option>
@@ -435,7 +435,7 @@ export const MaterialsManagement: React.FC = () => {
             <select
               value={selectedBatch}
               onChange={(e) => setSelectedBatch(e.target.value)}
-              className="bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+              className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
             >
               <option value="ALL">All Batches</option>
               {batches.map((b) => (
@@ -450,7 +450,7 @@ export const MaterialsManagement: React.FC = () => {
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              className="bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+              className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
             >
               <option value="ALL">All Status</option>
               <option value="PUBLISHED">Published</option>
@@ -462,15 +462,15 @@ export const MaterialsManagement: React.FC = () => {
 
       {/* Materials Grid */}
       {loading ? (
-        <div className="p-12 text-center text-[#8D6E63] text-sm flex items-center justify-center gap-3">
-          <div className="w-4 h-4 rounded-full bg-[#6D4C41] animate-ping"></div>
+        <div className="p-12 text-center text-slate-400 text-sm flex items-center justify-center gap-3">
+          <div className="w-4 h-4 rounded-full bg-slate-500 animate-ping"></div>
           <span>Loading curriculum materials...</span>
         </div>
       ) : filteredMaterials.length === 0 ? (
-        <div className="p-12 text-center rounded-2xl bg-white border border-[#D7CCC8] text-[#8D6E63] text-sm shadow-sm space-y-2">
-          <BookOpen className="w-8 h-8 text-[#BCAAA4] mx-auto" />
+        <div className="p-12 text-center rounded-2xl bg-white border border-slate-200 text-slate-400 text-sm shadow-sm space-y-2">
+          <BookOpen className="w-8 h-8 text-slate-300 mx-auto" />
           <p className="font-medium">No learning materials found matching your criteria.</p>
-          <p className="text-xs text-[#A1887F]">Materials assigned to your batches and subjects will appear here.</p>
+          <p className="text-xs text-slate-400">Materials assigned to your batches and subjects will appear here.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -478,7 +478,7 @@ export const MaterialsManagement: React.FC = () => {
             <div
               key={mat.id}
               className={`group rounded-2xl bg-white border transition-all duration-200 hover:shadow-lg flex flex-col justify-between overflow-hidden ${
-                !mat.isPublished ? 'border-amber-300/80 bg-amber-50/10' : 'border-[#D7CCC8]/80 hover:border-[#BCAAA4]'
+                !mat.isPublished ? 'border-amber-300/80 bg-amber-50/10' : 'border-slate-200/80 hover:border-slate-300'
               }`}
             >
               {/* Card Main Body */}
@@ -486,11 +486,11 @@ export const MaterialsManagement: React.FC = () => {
                 {/* Header: Icon, Type & Status Badges (Left), Quick Action Buttons (Right) */}
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <div className="w-9 h-9 rounded-xl bg-[#F7F2EF] border border-[#EFEBE9] flex items-center justify-center shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center shrink-0">
                       {getTypeIcon(mat.type)}
                     </div>
                     <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#EFEBE9] text-[#4E342E] border border-[#D7CCC8]/60 whitespace-nowrap">
+                      <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-teal-600 border border-slate-200/60 whitespace-nowrap">
                         {mat.type.replace('_', ' ')}
                       </span>
                       {mat.isPublished ? (
@@ -533,20 +533,20 @@ export const MaterialsManagement: React.FC = () => {
                 {/* Title & Description */}
                 <div>
                   <h3
-                    className="font-bold text-[#2D1E18] text-base leading-snug line-clamp-1 group-hover:text-[#4E342E] transition-colors"
+                    className="font-bold text-slate-900 text-base leading-snug line-clamp-1 group-hover:text-teal-600 transition-colors"
                     title={mat.title}
                   >
                     {mat.title}
                   </h3>
                   {mat.description ? (
-                    <p className="text-xs text-[#6D4C41] mt-1 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">
                       {mat.description}
                     </p>
                   ) : (
-                    <p className="text-xs text-[#A1887F] italic mt-1">No description provided</p>
+                    <p className="text-xs text-slate-400 italic mt-1">No description provided</p>
                   )}
                   {mat.content && (
-                    <p className="text-xs text-[#8D6E63] mt-2 line-clamp-2 font-mono bg-[#F7F2EF] p-2.5 rounded-xl border border-[#EFEBE9] leading-relaxed">
+                    <p className="text-xs text-slate-400 mt-2 line-clamp-2 font-mono bg-slate-50 p-2.5 rounded-xl border border-slate-100 leading-relaxed">
                       {mat.content}
                     </p>
                   )}
@@ -554,23 +554,23 @@ export const MaterialsManagement: React.FC = () => {
 
                 {/* Batch & Subject Chips */}
                 <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F7F2EF] border border-[#D7CCC8]/70 text-[11px] font-medium text-[#4E342E]">
-                    <Users className="w-3 h-3 text-[#8D6E63]" />
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200/70 text-[11px] font-medium text-teal-600">
+                    <Users className="w-3 h-3 text-slate-400" />
                     <span>{mat.batch?.name || 'Class Batch'}</span>
                   </span>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F7F2EF] border border-[#D7CCC8]/70 text-[11px] font-medium text-[#4E342E]">
-                    <BookOpen className="w-3 h-3 text-[#8D6E63]" />
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200/70 text-[11px] font-medium text-teal-600">
+                    <BookOpen className="w-3 h-3 text-slate-400" />
                     <span>{mat.subject?.name ? mat.subject.name : 'Entire Batch (All Subjects)'}</span>
                   </span>
                 </div>
               </div>
 
               {/* Card Footer: Divided into 2 clean, spacious rows */}
-              <div className="px-5 py-3.5 bg-[#FAF7F5]/80 border-t border-[#EFEBE9] space-y-2.5">
+              <div className="px-5 py-3.5 bg-[#FAF7F5]/80 border-t border-slate-100 space-y-2.5">
                 {/* Meta Row: Date & Analytics Views */}
                 <div className="flex items-center justify-between text-xs">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] text-[#8D6E63] font-medium">
-                    <Clock className="w-3.5 h-3.5 text-[#A1887F]" />
+                  <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-400 font-medium">
+                    <Clock className="w-3.5 h-3.5 text-slate-400" />
                     {new Date(mat.createdAt).toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' })}
                   </span>
 
@@ -590,12 +590,12 @@ export const MaterialsManagement: React.FC = () => {
                 <div className="flex items-center gap-2 pt-0.5">
                   <button
                     onClick={() => { setPreviewMaterial(mat); markNotificationEntityAsRead('MATERIAL', mat.id); }}
-                    className={`py-2 px-3 rounded-xl bg-white hover:bg-[#F7F2EF] text-[#4E342E] border border-[#D7CCC8] flex items-center justify-center gap-1.5 font-semibold text-xs transition-all active:scale-95 shadow-sm hover:border-[#BCAAA4] ${
+                    className={`py-2 px-3 rounded-xl bg-white hover:bg-slate-50 text-teal-600 border border-slate-200 flex items-center justify-center gap-1.5 font-semibold text-xs transition-all active:scale-95 shadow-sm hover:border-slate-300 ${
                       mat.fileUrl ? 'flex-1' : 'w-full'
                     }`}
                     title="Open in-page modal preview"
                   >
-                    <Eye className="w-3.5 h-3.5 text-[#6D4C41]" />
+                    <Eye className="w-3.5 h-3.5 text-slate-500" />
                     <span>Preview</span>
                   </button>
 
@@ -603,7 +603,7 @@ export const MaterialsManagement: React.FC = () => {
                     <button
                       onClick={() => handleSaveToDevice(mat.id, mat.fileName || `${mat.title}.${(mat.type || 'bin').toLowerCase()}`)}
                       disabled={downloadingId === mat.id}
-                      className="flex-1 py-2 px-3 rounded-xl bg-[#4E342E] hover:bg-[#3E2723] text-white flex items-center justify-center gap-1.5 font-semibold text-xs shadow transition-all active:scale-95 disabled:opacity-50"
+                      className="flex-1 py-2 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white flex items-center justify-center gap-1.5 font-semibold text-xs shadow transition-all active:scale-95 disabled:opacity-50"
                       title="Download and save directly to your device"
                     >
                       <Download className="w-3.5 h-3.5" />
@@ -627,11 +627,11 @@ export const MaterialsManagement: React.FC = () => {
 
       {readingMaterial && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white border border-[#D7CCC8] rounded-3xl p-6 sm:p-8 max-w-2xl w-full max-h-[85vh] flex flex-col space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#EFEBE9] pb-3">
+          <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 max-w-2xl w-full max-h-[85vh] flex flex-col space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <h2 className="text-xl font-bold text-[#2D1E18]">{readingMaterial.title}</h2>
-                <div className="flex items-center gap-2 mt-1 text-xs text-[#6D4C41]">
+                <h2 className="text-xl font-bold text-slate-900">{readingMaterial.title}</h2>
+                <div className="flex items-center gap-2 mt-1 text-xs text-slate-500">
                   <span>{readingMaterial.batch?.name}</span>
                   <span>&bull;</span>
                   <span>{readingMaterial.subject?.name || 'Batch-wide'}</span>
@@ -641,29 +641,29 @@ export const MaterialsManagement: React.FC = () => {
               </div>
               <button
                 onClick={() => setReadingMaterial(null)}
-                className="text-[#8D6E63] hover:text-[#2D1E18]"
+                className="text-slate-400 hover:text-slate-900"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto space-y-4 pr-1 text-sm text-[#2D1E18]">
+            <div className="flex-1 overflow-y-auto space-y-4 pr-1 text-sm text-slate-900">
               {readingMaterial.description && (
-                <div className="p-3 bg-[#F7F2EF] rounded-xl border border-[#EFEBE9] text-xs text-[#6D4C41]">
-                  <strong className="block text-[#4E342E] mb-0.5">Overview / Instructions:</strong>
+                <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 text-xs text-slate-500">
+                  <strong className="block text-teal-600 mb-0.5">Overview / Instructions:</strong>
                   {readingMaterial.description}
                 </div>
               )}
 
-              <div className="prose max-w-none whitespace-pre-wrap font-sans leading-relaxed p-4 bg-[#FAF7F5] rounded-2xl border border-[#D7CCC8]">
+              <div className="prose max-w-none whitespace-pre-wrap font-sans leading-relaxed p-4 bg-[#FAF7F5] rounded-2xl border border-slate-200">
                 {readingMaterial.content || 'No text content attached.'}
               </div>
             </div>
 
-            <div className="pt-2 flex items-center justify-end border-t border-[#EFEBE9]">
+            <div className="pt-2 flex items-center justify-end border-t border-slate-100">
               <button
                 onClick={() => setReadingMaterial(null)}
-                className="px-4 py-2 bg-[#4E342E] hover:bg-[#3E2723] text-white rounded-xl text-xs font-semibold"
+                className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-semibold"
               >
                 Close Notes
               </button>
@@ -675,14 +675,14 @@ export const MaterialsManagement: React.FC = () => {
       {/* Upload Material Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white border border-[#D7CCC8] rounded-3xl p-6 sm:p-8 max-w-lg w-full space-y-5 shadow-2xl my-8">
-            <div className="flex items-center justify-between border-b border-[#EFEBE9] pb-3">
-              <h2 className="text-xl font-bold text-[#2D1E18] flex items-center gap-2">
-                <Upload className="w-5 h-5 text-[#6D4C41]" /> Create / Upload Learning Material
+          <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 max-w-lg w-full space-y-5 shadow-2xl my-8">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <Upload className="w-5 h-5 text-slate-500" /> Create / Upload Learning Material
               </h2>
               <button
                 onClick={() => setShowCreateModal(false)}
-                className="text-[#8D6E63] hover:text-[#2D1E18]"
+                className="text-slate-400 hover:text-slate-900"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -690,20 +690,20 @@ export const MaterialsManagement: React.FC = () => {
 
             <form onSubmit={handleCreate} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#4E342E] mb-1">Title *</label>
+                <label className="block text-xs font-semibold text-teal-600 mb-1">Title *</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Chapter 4 - Geometry Formula Sheet & Proofs"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-sm text-[#2D1E18] placeholder-[#8D6E63] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-400"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#4E342E] mb-1">Batch *</label>
+                  <label className="block text-xs font-semibold text-teal-600 mb-1">Batch *</label>
                   <select
                     required
                     value={batchId}
@@ -711,7 +711,7 @@ export const MaterialsManagement: React.FC = () => {
                       setBatchId(e.target.value);
                       setSubjectId(''); // Reset subject when batch changes
                     }}
-                    className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                   >
                     <option value="">Select Target Batch</option>
                     {batches.map((b) => (
@@ -723,14 +723,14 @@ export const MaterialsManagement: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#4E342E] mb-1">
+                  <label className="block text-xs font-semibold text-teal-600 mb-1">
                     Subject Allocation
                   </label>
                   <select
                     value={subjectId}
                     onChange={(e) => setSubjectId(e.target.value)}
                     disabled={!batchId}
-                    className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63] disabled:opacity-50"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400 disabled:opacity-50"
                   >
                     <option value="">Entire Batch (All Subjects)</option>
                     {availableSubjects.map((s) => (
@@ -744,11 +744,11 @@ export const MaterialsManagement: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#4E342E] mb-1">Material Type *</label>
+                  <label className="block text-xs font-semibold text-teal-600 mb-1">Material Type *</label>
                   <select
                     value={type}
                     onChange={(e) => setType(e.target.value)}
-                    className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                   >
                     <option value="PDF">PDF Notes / Document</option>
                     <option value="IMAGE">Image / Diagram / Chart</option>
@@ -760,11 +760,11 @@ export const MaterialsManagement: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#4E342E] mb-1">Publication Status *</label>
+                  <label className="block text-xs font-semibold text-teal-600 mb-1">Publication Status *</label>
                   <select
                     value={isPublished ? 'PUBLISHED' : 'DRAFT'}
                     onChange={(e) => setIsPublished(e.target.value === 'PUBLISHED')}
-                    className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                   >
                     <option value="PUBLISHED">Publish to Students Immediately</option>
                     <option value="DRAFT">Save as Draft (Faculty Only)</option>
@@ -773,19 +773,19 @@ export const MaterialsManagement: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#4E342E] mb-1">Description / Summary (Optional)</label>
+                <label className="block text-xs font-semibold text-teal-600 mb-1">Description / Summary (Optional)</label>
                 <input
                   type="text"
                   placeholder="Brief note or chapter reference..."
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3.5 py-2 text-sm text-[#2D1E18] placeholder-[#8D6E63] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-400"
                 />
               </div>
 
               {type === 'TEXT' && (
                 <div>
-                  <label className="block text-xs font-semibold text-[#4E342E] mb-1">
+                  <label className="block text-xs font-semibold text-teal-600 mb-1">
                     Study Notes / Study Instructions (Text Content) *
                   </label>
                   <textarea
@@ -794,7 +794,7 @@ export const MaterialsManagement: React.FC = () => {
                     placeholder="Enter study guide, derivation, equations, or key instructions for students..."
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
-                    className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3.5 py-2 text-sm text-[#2D1E18] placeholder-[#8D6E63] focus:outline-none focus:ring-2 focus:ring-[#8D6E63] font-mono text-xs"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-400 font-mono text-xs"
                   />
                 </div>
               )}
@@ -802,10 +802,10 @@ export const MaterialsManagement: React.FC = () => {
               {type !== 'TEXT' && (type === 'AUDIO' || type === 'VOICE_NOTE') && (
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-semibold text-[#4E342E]">
+                    <label className="text-xs font-semibold text-teal-600">
                       Audio Input Method *
                     </label>
-                    <div className="flex items-center gap-1 bg-[#F7F2EF] p-1 rounded-xl border border-[#D7CCC8]">
+                    <div className="flex items-center gap-1 bg-slate-50 p-1 rounded-xl border border-slate-200">
                       <button
                         type="button"
                         onClick={() => {
@@ -814,8 +814,8 @@ export const MaterialsManagement: React.FC = () => {
                         }}
                         className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
                           audioInputMode === 'UPLOAD'
-                            ? 'bg-[#4E342E] text-white shadow-sm'
-                            : 'text-[#6D4C41] hover:text-[#2D1E18]'
+                            ? 'bg-teal-600 text-white shadow-sm'
+                            : 'text-slate-500 hover:text-slate-900'
                         }`}
                       >
                         Upload Audio File
@@ -829,7 +829,7 @@ export const MaterialsManagement: React.FC = () => {
                         className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
                           audioInputMode === 'RECORD'
                             ? 'bg-rose-600 text-white shadow-sm'
-                            : 'text-[#6D4C41] hover:text-[#2D1E18]'
+                            : 'text-slate-500 hover:text-slate-900'
                         }`}
                       >
                         <Mic className="w-3.5 h-3.5" />
@@ -842,7 +842,7 @@ export const MaterialsManagement: React.FC = () => {
                     <div className="p-4 rounded-2xl bg-amber-50/50 border border-amber-200 space-y-3">
                       {!isRecording && !recordedAudioUrl && (
                         <div className="text-center py-4 space-y-3">
-                          <p className="text-xs text-[#6D4C41]">
+                          <p className="text-xs text-slate-500">
                             Click the button below to start recording your voice lesson directly from your microphone.
                           </p>
                           <button
@@ -897,16 +897,16 @@ export const MaterialsManagement: React.FC = () => {
                         required={!file}
                         accept="audio/*"
                         onChange={(e) => setFile(e.target.files?.[0] || null)}
-                        className="w-full text-xs text-[#6D4C41] file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#4E342E] file:text-white hover:file:bg-[#3E2723]"
+                        className="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-teal-600 file:text-white hover:file:bg-teal-700"
                       />
-                      <p className="text-[11px] text-[#8D6E63]">
+                      <p className="text-[11px] text-slate-400">
                         Upload MP3, WAV, AAC, or M4A audio files up to 25MB.
                       </p>
 
                       {file && (
                         <div className="pt-2">
-                          <p className="text-xs font-semibold text-[#4E342E] mb-2 flex items-center gap-1.5">
-                            <Headphones className="w-3.5 h-3.5 text-[#8D6E63]" />
+                          <p className="text-xs font-semibold text-teal-600 mb-2 flex items-center gap-1.5">
+                            <Headphones className="w-3.5 h-3.5 text-slate-400" />
                             Selected Audio Preview: {file.name}
                           </p>
                           <AudioWavePlayer
@@ -922,7 +922,7 @@ export const MaterialsManagement: React.FC = () => {
 
               {type !== 'TEXT' && type !== 'AUDIO' && type !== 'VOICE_NOTE' && (
                 <div>
-                  <label className="block text-xs font-semibold text-[#4E342E] mb-1">
+                  <label className="block text-xs font-semibold text-teal-600 mb-1">
                     Attachment File {type === 'ANNOUNCEMENT' ? '(Optional)' : '*'}
                   </label>
                   <input
@@ -936,26 +936,26 @@ export const MaterialsManagement: React.FC = () => {
                         : '*/*'
                     }
                     onChange={(e) => setFile(e.target.files?.[0] || null)}
-                    className="w-full text-xs text-[#6D4C41] file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#4E342E] file:text-white hover:file:bg-[#3E2723]"
+                    className="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-teal-600 file:text-white hover:file:bg-teal-700"
                   />
-                  <p className="text-[11px] text-[#8D6E63] mt-1">
+                  <p className="text-[11px] text-slate-400 mt-1">
                     Supports PDFs, PNG, JPG, WebP images up to 25MB.
                   </p>
                 </div>
               )}
 
-              <div className="pt-3 flex items-center justify-end gap-3 border-t border-[#EFEBE9]">
+              <div className="pt-3 flex items-center justify-end gap-3 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="px-4 py-2.5 rounded-xl border border-[#D7CCC8] text-xs font-semibold text-[#6D4C41] hover:bg-[#F7F2EF]"
+                  className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-500 hover:bg-slate-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2.5 rounded-xl bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold shadow-sm disabled:opacity-50 flex items-center gap-2"
+                  className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-sm disabled:opacity-50 flex items-center gap-2"
                 >
                   <Upload className="w-4 h-4" />
                   {submitting ? 'Saving Material...' : isPublished ? 'Publish Material' : 'Save Draft'}
@@ -969,24 +969,24 @@ export const MaterialsManagement: React.FC = () => {
       {/* Student Engagement & Views Analytics Modal (Phase 4) */}
       {selectedMaterialForAnalytics && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white border border-[#D7CCC8] rounded-3xl p-6 sm:p-8 max-w-3xl w-full max-h-[85vh] flex flex-col space-y-5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#EFEBE9] pb-3">
+          <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 max-w-3xl w-full max-h-[85vh] flex flex-col space-y-5 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#D7CCC8]/40 text-[#4E342E] border border-[#BCAAA4]">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-200/40 text-teal-600 border border-slate-300">
                     {selectedMaterialForAnalytics.type}
                   </span>
-                  <h2 className="text-xl font-bold text-[#2D1E18]">
+                  <h2 className="text-xl font-bold text-slate-900">
                     {selectedMaterialForAnalytics.title} — Analytics
                   </h2>
                 </div>
-                <p className="text-xs text-[#6D4C41] mt-1">
+                <p className="text-xs text-slate-500 mt-1">
                   Batch: {selectedMaterialForAnalytics.batch?.name} • Subject: {selectedMaterialForAnalytics.subject?.name || 'All Batch Subjects'}
                 </p>
               </div>
               <button
                 onClick={() => setSelectedMaterialForAnalytics(null)}
-                className="text-[#8D6E63] hover:text-[#2D1E18] p-1.5 rounded-lg hover:bg-[#F7F2EF]"
+                className="text-slate-400 hover:text-slate-900 p-1.5 rounded-lg hover:bg-slate-50"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1003,17 +1003,17 @@ export const MaterialsManagement: React.FC = () => {
             </div>
 
             {loadingAnalytics ? (
-              <div className="py-12 text-center text-[#8D6E63] text-sm flex items-center justify-center gap-2">
-                <div className="w-4 h-4 rounded-full bg-[#6D4C41] animate-ping"></div>
+              <div className="py-12 text-center text-slate-400 text-sm flex items-center justify-center gap-2">
+                <div className="w-4 h-4 rounded-full bg-slate-500 animate-ping"></div>
                 <span>Loading engagement analytics...</span>
               </div>
             ) : (
               <div className="space-y-4 flex-1 overflow-y-auto pr-1">
                 {/* KPI Summary Cards */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  <div className="p-3.5 rounded-2xl bg-[#F7F2EF] border border-[#D7CCC8]">
-                    <span className="text-[11px] font-semibold text-[#6D4C41]">Unique Student Views</span>
-                    <p className="text-2xl font-bold text-[#2D1E18] mt-1">
+                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                    <span className="text-[11px] font-semibold text-slate-500">Unique Student Views</span>
+                    <p className="text-2xl font-bold text-slate-900 mt-1">
                       {new Set(analyticsData.map((i: any) => i.studentId)).size}
                     </p>
                   </div>
@@ -1033,17 +1033,17 @@ export const MaterialsManagement: React.FC = () => {
 
                 {/* Student Interaction Roster */}
                 <div>
-                  <h3 className="text-xs font-bold text-[#4E342E] uppercase tracking-wider mb-2">
+                  <h3 className="text-xs font-bold text-teal-600 uppercase tracking-wider mb-2">
                     Student Interaction Breakdown
                   </h3>
                   {analyticsData.length === 0 ? (
-                    <div className="p-8 text-center rounded-2xl bg-[#F7F2EF] border border-[#D7CCC8] text-[#8D6E63] text-xs">
+                    <div className="p-8 text-center rounded-2xl bg-slate-50 border border-slate-200 text-slate-400 text-xs">
                       No student views or interactions recorded for this material yet.
                     </div>
                   ) : (
-                    <div className="border border-[#D7CCC8] rounded-2xl overflow-x-auto">
+                    <div className="border border-slate-200 rounded-2xl overflow-x-auto">
                       <table className="w-full text-left text-xs min-w-[500px] sm:min-w-full">
-                        <thead className="bg-[#F7F2EF] border-b border-[#D7CCC8] text-[#4E342E] font-semibold">
+                        <thead className="bg-slate-50 border-b border-slate-200 text-teal-600 font-semibold">
                           <tr>
                             <th className="p-3">Student Name</th>
                             <th className="p-3">Admission No</th>
@@ -1056,13 +1056,13 @@ export const MaterialsManagement: React.FC = () => {
                             <th className="p-3">Timestamp</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#EFEBE9]">
+                        <tbody className="divide-y divide-slate-100">
                           {analyticsData.map((interaction: any) => (
                             <tr key={interaction.id} className="hover:bg-[#FAF7F5]">
-                              <td className="p-3 font-medium text-[#2D1E18]">
+                              <td className="p-3 font-medium text-slate-900">
                                 {interaction.student?.firstName} {interaction.student?.lastName}
                               </td>
-                              <td className="p-3 text-[#6D4C41] font-mono">
+                              <td className="p-3 text-slate-500 font-mono">
                                 {interaction.student?.admissionNumber || '—'}
                               </td>
                               <td className="p-3">
@@ -1076,14 +1076,14 @@ export const MaterialsManagement: React.FC = () => {
                                   {interaction.interactionType}
                                 </span>
                               </td>
-                              <td className="p-3 text-[#6D4C41]">
+                              <td className="p-3 text-slate-500">
                                 {interaction.progressPercent !== null && interaction.progressPercent !== undefined
                                   ? `${Math.round(interaction.progressPercent)}%`
                                   : interaction.isCompleted
                                   ? '100%'
                                   : '—'}
                               </td>
-                              <td className="p-3 text-[#8D6E63]">
+                              <td className="p-3 text-slate-400">
                                 {new Date(interaction.updatedAt || interaction.createdAt).toLocaleString()}
                               </td>
                             </tr>
@@ -1096,10 +1096,10 @@ export const MaterialsManagement: React.FC = () => {
               </div>
             )}
 
-            <div className="pt-2 flex justify-end border-t border-[#EFEBE9]">
+            <div className="pt-2 flex justify-end border-t border-slate-100">
               <button
                 onClick={() => setSelectedMaterialForAnalytics(null)}
-                className="px-5 py-2 rounded-xl bg-[#4E342E] text-white text-xs font-semibold hover:bg-[#3E2723]"
+                className="px-5 py-2 rounded-xl bg-teal-600 text-white text-xs font-semibold hover:bg-teal-700"
               >
                 Close Analytics
               </button>

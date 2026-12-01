@@ -9,6 +9,7 @@ import { PageSkeleton } from './components/PageSkeleton';
 import { ToastProvider } from './context/ToastContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { pageTransitionVariants } from './utils/animations';
+import { getRoleTheme } from './utils/roleTheme';
 
 // Route-level code splitting via React.lazy with automatic reload retry on fresh deployment
 function lazyWithRetry<T extends React.ComponentType<any>>(
@@ -84,7 +85,14 @@ const isTabAllowedForRole = (tab: string, role?: string): boolean => {
   if (!role) return false;
   switch (role) {
     case 'SUPER_ADMIN':
-      return ['super_admin_dashboard', 'staff_attendance', 'attendance', 'staff', 'students', 'academics', 'exams', 'evaluate_ai', 'question_generator', 'fees', 'payroll', 'branches'].includes(tab);
+      return [
+        'super_admin_dashboard',
+        'super_admin_subscriptions',
+        'super_admin_ai',
+        'super_admin_audit',
+        'super_admin_health',
+        'branches',
+      ].includes(tab);
     case 'ACADEMIC_ADMIN':
       return ['academic_dashboard', 'staff', 'staff_attendance', 'attendance', 'students', 'academics', 'exams', 'evaluate_ai', 'question_generator', 'progress_reviews', 'messaging', 'fees', 'payroll', 'branches'].includes(tab);
     case 'STAFF':
@@ -177,8 +185,10 @@ const AppContent: React.FC = () => {
       ? currentTab.replace('parent_', '')
       : 'dashboard';
 
+  const theme = getRoleTheme(user.role);
+
   return (
-    <div className="h-screen bg-[#F7F2EF] overflow-hidden text-[#2D1E18] flex flex-col font-sans">
+    <div className={`h-screen bg-gradient-to-br ${theme.pageBg} overflow-hidden text-slate-900 flex flex-col font-sans`}>
       <Navbar onToggleMobileMenu={() => setMobileMenuOpen((prev) => !prev)} isMobileMenuOpen={mobileMenuOpen} />
 
       <div className="flex flex-1 min-h-0 overflow-hidden relative">
@@ -189,7 +199,7 @@ const AppContent: React.FC = () => {
           onCloseMobile={() => setMobileMenuOpen(false)}
         />
 
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-[#F7F2EF] w-full min-w-0">
+        <main className={`flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-gradient-to-br ${theme.pageBg} w-full min-w-0`}>
           <div className="max-w-7xl mx-auto w-full min-w-0">
             <Suspense fallback={<PageSkeleton />}>
               <AnimatePresence mode="wait">
@@ -207,7 +217,47 @@ const AppContent: React.FC = () => {
                       path="/super_admin_dashboard"
                       element={
                         user.role === 'SUPER_ADMIN' ? (
-                          <SuperAdminDashboard />
+                          <SuperAdminDashboard initialSection="institutes" />
+                        ) : (
+                          <Navigate to={defaultRoute} replace />
+                        )
+                      }
+                    />
+                    <Route
+                      path="/super_admin_subscriptions"
+                      element={
+                        user.role === 'SUPER_ADMIN' ? (
+                          <SuperAdminDashboard initialSection="subscriptions" />
+                        ) : (
+                          <Navigate to={defaultRoute} replace />
+                        )
+                      }
+                    />
+                    <Route
+                      path="/super_admin_ai"
+                      element={
+                        user.role === 'SUPER_ADMIN' ? (
+                          <SuperAdminDashboard initialSection="ai" />
+                        ) : (
+                          <Navigate to={defaultRoute} replace />
+                        )
+                      }
+                    />
+                    <Route
+                      path="/super_admin_audit"
+                      element={
+                        user.role === 'SUPER_ADMIN' ? (
+                          <SuperAdminDashboard initialSection="audit" />
+                        ) : (
+                          <Navigate to={defaultRoute} replace />
+                        )
+                      }
+                    />
+                    <Route
+                      path="/super_admin_health"
+                      element={
+                        user.role === 'SUPER_ADMIN' ? (
+                          <SuperAdminDashboard initialSection="health" />
                         ) : (
                           <Navigate to={defaultRoute} replace />
                         )

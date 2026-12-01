@@ -21,11 +21,11 @@ export const QpgPublicSharedPage: React.FC = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-[#F7F2EF] flex items-center justify-center p-6">
-        <div className="bg-white border border-[#D7CCC8] rounded-2xl p-8 max-w-md text-center space-y-2">
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
+        <div className="bg-white border border-slate-200 rounded-2xl p-8 max-w-md text-center space-y-2">
           <AlertTriangle className="w-10 h-10 text-rose-600 mx-auto" />
-          <h1 className="text-lg font-extrabold text-[#2D1E18]">Link Unavailable</h1>
-          <p className="text-xs text-[#6D4C41]">{error}</p>
+          <h1 className="text-lg font-extrabold text-slate-900">Link Unavailable</h1>
+          <p className="text-xs text-slate-500">{error}</p>
         </div>
       </div>
     );
@@ -33,7 +33,7 @@ export const QpgPublicSharedPage: React.FC = () => {
 
   if (!data) {
     return (
-      <div className="min-h-screen bg-[#F7F2EF] flex items-center justify-center text-sm font-semibold text-[#6D4C41]">
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center text-sm font-semibold text-slate-500">
         Loading Question Paper...
       </div>
     );
@@ -42,13 +42,13 @@ export const QpgPublicSharedPage: React.FC = () => {
   const { paper, share } = data;
 
   return (
-    <div className="min-h-screen bg-[#F7F2EF] py-8 px-4">
+    <div className="min-h-screen bg-slate-50 py-8 px-4">
       <div className="max-w-4xl mx-auto space-y-5">
-        <div className="bg-gradient-to-r from-[#3E2723] to-[#6D4C41] text-white rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="bg-gradient-to-r from-teal-700 to-slate-500 text-white rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="text-xs uppercase tracking-wider text-[#D7CCC8] font-bold">{paper.institutionName}</div>
+            <div className="text-xs uppercase tracking-wider text-slate-200 font-bold">{paper.institutionName}</div>
             <h1 className="text-2xl font-black mt-0.5">{paper.examName}</h1>
-            <div className="text-xs text-[#EFEBE9] mt-1">
+            <div className="text-xs text-slate-100 mt-1">
               {paper.boardName} • {paper.standardOrSemester} • {paper.subjectName} • {paper.durationMinutes} mins • {paper.totalMarks} Marks
             </div>
           </div>
@@ -57,7 +57,7 @@ export const QpgPublicSharedPage: React.FC = () => {
               href={`/api/ai/qpg/papers/${paper.id}/pdf/questions`}
               target="_blank"
               rel="noreferrer"
-              className="px-4 py-2.5 rounded-xl bg-white text-[#3E2723] text-xs font-extrabold flex items-center gap-1.5 shrink-0"
+              className="px-4 py-2.5 rounded-xl bg-white text-teal-700 text-xs font-extrabold flex items-center gap-1.5 shrink-0"
             >
               <Download className="w-4 h-4" /> Download Official PDF
             </a>
@@ -65,23 +65,23 @@ export const QpgPublicSharedPage: React.FC = () => {
         </div>
 
         {paper.instructionsText && (
-          <div className="bg-white border border-[#D7CCC8] rounded-2xl p-4 text-xs text-[#4E342E]">
+          <div className="bg-white border border-slate-200 rounded-2xl p-4 text-xs text-teal-600">
             <span className="font-bold">General Instructions:</span> {paper.instructionsText}
           </div>
         )}
 
         <div className="space-y-3">
           {(paper.questions || []).map((q: any) => (
-            <div key={q.id} className="bg-white border border-[#D7CCC8] rounded-2xl p-4 space-y-2">
-              <div className="flex justify-between font-bold text-xs text-[#3E2723]">
+            <div key={q.id} className="bg-white border border-slate-200 rounded-2xl p-4 space-y-2">
+              <div className="flex justify-between font-bold text-xs text-teal-700">
                 <span>Q{q.questionNumber} (Section {q.sectionName})</span>
                 <span>[{q.marks} Marks]</span>
               </div>
-              <div className="text-xs text-[#2D1E18]">{q.questionText}</div>
+              <div className="text-xs text-slate-900">{q.questionText}</div>
               {q.options?.length > 0 && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                   {q.options.map((o: string, idx: number) => (
-                    <div key={idx} className="text-[11px] bg-[#FAF7F2] px-2.5 py-1 rounded-lg border border-[#EFEBE9]">
+                    <div key={idx} className="text-[11px] bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100">
                       ({String.fromCharCode(65 + idx)}) {o}
                     </div>
                   ))}

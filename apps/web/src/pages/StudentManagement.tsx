@@ -1139,8 +1139,8 @@ Please keep this login and password safe. Use your registered mobile number and 
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-[#2D1E18]">Student Admissions & Management</h1>
-          <p className="text-sm text-[#6D4C41] mt-1">Enrollment, student lifecycle, and academic batch tracking</p>
+          <h1 className="text-2xl font-extrabold text-slate-900">Student Admissions & Management</h1>
+          <p className="text-sm text-slate-500 mt-1">Enrollment, student lifecycle, and academic batch tracking</p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           {(user?.role === 'ACADEMIC_ADMIN' || user?.role === 'SUPER_ADMIN') && (
@@ -1156,9 +1156,9 @@ Please keep this login and password safe. Use your registered mobile number and 
                   setEnrollError(null);
                   setShowEnrollExistingModal(true);
                 }}
-                className="inline-flex items-center gap-2 bg-[#F7F2EF] hover:bg-[#EFEBE9] text-[#4E342E] border border-[#D7CCC8] text-sm font-semibold px-4 py-2.5 rounded-xl shadow-xs transition-all"
+                className="inline-flex items-center gap-2 bg-slate-50 hover:bg-slate-100 text-blue-600 border border-slate-200 text-sm font-semibold px-4 py-2.5 rounded-xl shadow-xs transition-all"
               >
-                <UserCheck className="w-4 h-4 text-[#6D4C41]" /> Enroll Existing Student
+                <UserCheck className="w-4 h-4 text-slate-500" /> Enroll Existing Student
               </button>
               <button
                 type="button"
@@ -1166,7 +1166,7 @@ Please keep this login and password safe. Use your registered mobile number and 
                   setDetectedCollision(null);
                   setShowAdmitModal(true);
                 }}
-                className="inline-flex items-center gap-2 bg-[#4E342E] hover:bg-[#3E2723] text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-md shadow-[#3E2723]/25 transition-all"
+                className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-md shadow-blue-700/25 transition-all"
               >
                 <Plus className="w-4 h-4" /> Create New Student
               </button>
@@ -1176,9 +1176,9 @@ Please keep this login and password safe. Use your registered mobile number and 
       </div>
 
       {/* Filters and Search Bar */}
-      <div className="bg-white border border-[#D7CCC8] rounded-2xl p-6 shadow-sm space-y-4">
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
         {/* Status Tabs */}
-        <div className="flex flex-wrap gap-2 border-b border-[#EFEBE9] pb-4">
+        <div className="flex flex-wrap gap-2 border-b border-slate-100 pb-4">
           {[
             { id: 'ALL', label: 'All Students' },
             { id: 'ACTIVE', label: 'Active Students' },
@@ -1190,8 +1190,8 @@ Please keep this login and password safe. Use your registered mobile number and 
               onClick={() => setStatusFilter(tab.id)}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${
                 statusFilter === tab.id
-                  ? 'bg-[#6D4C41] text-white shadow-md font-bold'
-                  : 'text-[#6D4C41] hover:text-[#2D1E18] hover:bg-[#F7F2EF]'
+                  ? 'bg-slate-500 text-white shadow-md font-bold'
+                  : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
               }`}
             >
               {tab.label}
@@ -1202,26 +1202,26 @@ Please keep this login and password safe. Use your registered mobile number and 
         {/* Search & Batch dropdown */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="w-full sm:w-80 relative">
-            <Search className="w-4 h-4 text-[#8D6E63] absolute left-3.5 top-3" />
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by name, roll no, admission no..."
-              className="w-full bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl pl-10 pr-4 py-2 text-xs text-[#2D1E18] placeholder-[#A1887F] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-400"
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <div className="flex items-center gap-1.5">
-              <span className="text-xs text-[#6D4C41] font-semibold">Batch:</span>
+              <span className="text-xs text-slate-500 font-semibold">Batch:</span>
               <select
                 value={batchFilter}
                 onChange={(e) => {
                   setBatchFilter(e.target.value);
                   setSubjectFilter('');
                 }}
-                className="bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
               >
                 <option value="">All Authorized Batches</option>
                 {batches.map((b) => (
@@ -1231,11 +1231,11 @@ Please keep this login and password safe. Use your registered mobile number and 
             </div>
 
             <div className="flex items-center gap-1.5">
-              <span className="text-xs text-[#6D4C41] font-semibold">Subject:</span>
+              <span className="text-xs text-slate-500 font-semibold">Subject:</span>
               <select
                 value={subjectFilter}
                 onChange={(e) => setSubjectFilter(e.target.value)}
-                className="bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
               >
                 <option value="">All Subjects</option>
                 {availableSubjectsForFilter.map((bs: any) => (
@@ -1250,9 +1250,9 @@ Please keep this login and password safe. Use your registered mobile number and 
 
         {/* Students Table - No Horizontal Scroll, Responsive 3-Dots Actions */}
         <div className="w-full overflow-x-auto">
-          <table className="w-full text-left text-xs divide-y divide-[#EFEBE9] table-auto min-w-[640px] sm:min-w-full">
+          <table className="w-full text-left text-xs divide-y divide-slate-100 table-auto min-w-[640px] sm:min-w-full">
             <thead>
-              <tr className="border-b border-[#D7CCC8] text-[#6D4C41] bg-[#F7F2EF] uppercase tracking-wider text-[11px]">
+              <tr className="border-b border-slate-200 text-slate-500 bg-slate-50 uppercase tracking-wider text-[11px]">
                 <th className="py-3 px-3.5 font-bold">Student Name</th>
                 <th className="py-3 px-3 font-bold">Admission No</th>
                 <th className="py-3 px-3 font-bold">Allocated Subjects</th>
@@ -1262,12 +1262,12 @@ Please keep this login and password safe. Use your registered mobile number and 
                 <th className="py-3 px-3 font-bold text-right w-14">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EFEBE9]">
+            <tbody className="divide-y divide-slate-100">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-[#6D4C41]">
+                  <td colSpan={7} className="py-8 text-center text-slate-500">
                     <div className="flex items-center justify-center gap-2">
-                      <Loader2 className="w-5 h-5 animate-spin text-[#8D6E63]" />
+                      <Loader2 className="w-5 h-5 animate-spin text-slate-400" />
                       <span>Loading student directory...</span>
                     </div>
                   </td>
@@ -1278,7 +1278,7 @@ Please keep this login and password safe. Use your registered mobile number and 
                     <p className="text-red-700 text-sm font-semibold">{fetchError}</p>
                     <button
                       onClick={() => setDebouncedSearch((s) => s)}
-                      className="mt-3 px-3 py-1 bg-[#4E342E] text-white text-xs rounded-lg hover:bg-[#3E2723]"
+                      className="mt-3 px-3 py-1 bg-blue-600 text-white text-xs rounded-lg hover:bg-blue-700"
                     >
                       Retry
                     </button>
@@ -1286,7 +1286,7 @@ Please keep this login and password safe. Use your registered mobile number and 
                 </tr>
               ) : students.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-[#6D4C41]">No student records match the filters.</td>
+                  <td colSpan={7} className="py-8 text-center text-slate-500">No student records match the filters.</td>
                 </tr>
               ) : (
                 students.map((student, index) => {
@@ -1294,10 +1294,10 @@ Please keep this login and password safe. Use your registered mobile number and 
                   return (
                     <tr
                       key={student.id}
-                      className="hover:bg-[#FDFBF7] transition-colors cursor-pointer group"
+                      className="hover:bg-slate-50 transition-colors cursor-pointer group"
                     >
                       <td
-                        className="py-3 px-3.5 font-bold text-[#2D1E18] text-xs group-hover:text-[#4E342E]"
+                        className="py-3 px-3.5 font-bold text-slate-900 text-xs group-hover:text-blue-600"
                         onClick={() => setSelectedStudentId(student.id)}
                       >
                         <div className="flex items-center gap-2.5">
@@ -1307,20 +1307,20 @@ Please keep this login and password safe. Use your registered mobile number and 
                             name={`${student.firstName} ${student.lastName}`}
                             size="sm"
                           />
-                          <span className="font-bold text-[#2D1E18] truncate">{student.firstName} {student.lastName}</span>
-                          <span className="text-[10px] bg-[#EFEBE9] text-[#6D4C41] px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition whitespace-nowrap">View</span>
+                          <span className="font-bold text-slate-900 truncate">{student.firstName} {student.lastName}</span>
+                          <span className="text-[10px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition whitespace-nowrap">View</span>
                         </div>
                       </td>
                       <td
-                        className="py-3 px-3 font-mono font-semibold text-[#4E342E]"
+                        className="py-3 px-3 font-mono font-semibold text-blue-600"
                         onClick={() => setSelectedStudentId(student.id)}
                       >
-                        <span className="bg-[#F7F2EF] border border-[#D7CCC8] px-2 py-0.5 rounded text-xs whitespace-nowrap inline-block">
+                        <span className="bg-slate-50 border border-slate-200 px-2 py-0.5 rounded text-xs whitespace-nowrap inline-block">
                           {student.admissionNumber}
                         </span>
                       </td>
                       <td
-                        className="py-3 px-3 text-[#5D4037]"
+                        className="py-3 px-3 text-slate-700"
                         onClick={() => setSelectedStudentId(student.id)}
                       >
                         <div
@@ -1328,12 +1328,12 @@ Please keep this login and password safe. Use your registered mobile number and 
                           title={student.enrollments?.filter((e: any) => e.subject).map((e: any) => e.subject.name).join(', ') || 'General Curriculum'}
                         >
                           {student.enrollments?.filter((e: any) => e.subject).map((e: any) => e.subject.name).join(', ') || (
-                            <span className="text-[#A1887F] italic">General Curriculum</span>
+                            <span className="text-slate-400 italic">General Curriculum</span>
                           )}
                         </div>
                       </td>
                       <td
-                        className="py-3 px-3 text-[#5D4037]"
+                        className="py-3 px-3 text-slate-700"
                         onClick={() => setSelectedStudentId(student.id)}
                       >
                         <div className="flex flex-wrap items-center gap-1 max-w-[200px]">
@@ -1359,8 +1359,8 @@ Please keep this login and password safe. Use your registered mobile number and 
                                     title={`Batch: ${bName}`}
                                     className={`inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold border whitespace-nowrap shadow-xs ${
                                       isUserBatch
-                                        ? 'bg-amber-100 text-[#3E2723] border-amber-300 font-bold'
-                                        : 'bg-[#F7F2EF] text-[#4E342E] border-[#D7CCC8]'
+                                        ? 'bg-amber-100 text-blue-700 border-amber-300 font-bold'
+                                        : 'bg-slate-50 text-blue-600 border-slate-200'
                                     }`}
                                   >
                                     {bName}
@@ -1386,12 +1386,12 @@ Please keep this login and password safe. Use your registered mobile number and 
                         </div>
                       </td>
                       <td
-                        className="py-3 px-3 text-[#5D4037]"
+                        className="py-3 px-3 text-slate-700"
                         onClick={() => setSelectedStudentId(student.id)}
                       >
                         {student.parentRelations && student.parentRelations.length > 0 ? (
                           <span
-                            className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#F7F2EF] text-[#4E342E] text-[11px] border border-[#D7CCC8] truncate max-w-[170px]"
+                            className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-slate-50 text-blue-600 text-[11px] border border-slate-200 truncate max-w-[170px]"
                             title={`${student.parentRelations[0].parent.user.fullName} (${student.parentRelations[0].relation})`}
                           >
                             <UserCheck className="w-3 h-3 text-sky-700 shrink-0" />
@@ -1433,8 +1433,8 @@ Please keep this login and password safe. Use your registered mobile number and 
                             }}
                             className={`p-1.5 rounded-lg border transition shadow-sm ${
                               openActionMenuId === student.id
-                                ? 'bg-[#4E342E] text-white border-[#4E342E]'
-                                : 'bg-white border-[#D7CCC8] text-[#6D4C41] hover:bg-[#F7F2EF] hover:text-[#2D1E18]'
+                                ? 'bg-blue-600 text-white border-blue-600'
+                                : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900'
                             }`}
                             title="Actions menu"
                           >
@@ -1448,7 +1448,7 @@ Please keep this login and password safe. Use your registered mobile number and 
                                 top: `${actionMenuPos.top}px`,
                                 right: `${actionMenuPos.right}px`,
                               }}
-                              className="w-48 bg-white rounded-2xl shadow-2xl border border-[#D7CCC8] py-1.5 z-[70] text-xs animate-in fade-in zoom-in-95"
+                              className="w-48 bg-white rounded-2xl shadow-2xl border border-slate-200 py-1.5 z-[70] text-xs animate-in fade-in zoom-in-95"
                               onClick={(e) => e.stopPropagation()}
                             >
                               <button
@@ -1457,9 +1457,9 @@ Please keep this login and password safe. Use your registered mobile number and 
                                   setOpenActionMenuId(null);
                                   setSelectedStudentId(student.id);
                                 }}
-                                className="w-full text-left px-3.5 py-2 hover:bg-[#FDFBF7] text-[#2D1E18] flex items-center gap-2.5 font-medium transition"
+                                className="w-full text-left px-3.5 py-2 hover:bg-slate-50 text-slate-900 flex items-center gap-2.5 font-medium transition"
                               >
-                                <Eye className="w-4 h-4 text-[#8D6E63] shrink-0" />
+                                <Eye className="w-4 h-4 text-slate-400 shrink-0" />
                                 <span>View Profile</span>
                               </button>
                               <button
@@ -1468,9 +1468,9 @@ Please keep this login and password safe. Use your registered mobile number and 
                                   setOpenActionMenuId(null);
                                   handleOpenEditStudentModal(student);
                                 }}
-                                className="w-full text-left px-3.5 py-2 hover:bg-[#FDFBF7] text-[#2D1E18] flex items-center gap-2.5 font-medium transition"
+                                className="w-full text-left px-3.5 py-2 hover:bg-slate-50 text-slate-900 flex items-center gap-2.5 font-medium transition"
                               >
-                                <Pencil className="w-4 h-4 text-[#8D6E63] shrink-0" />
+                                <Pencil className="w-4 h-4 text-slate-400 shrink-0" />
                                 <span>Edit Student</span>
                               </button>
                               <button
@@ -1479,12 +1479,12 @@ Please keep this login and password safe. Use your registered mobile number and 
                                   setOpenActionMenuId(null);
                                   handleOpenLoginCredentialsModal(student);
                                 }}
-                                className="w-full text-left px-3.5 py-2 hover:bg-[#FDFBF7] text-[#2D1E18] flex items-center gap-2.5 font-medium transition"
+                                className="w-full text-left px-3.5 py-2 hover:bg-slate-50 text-slate-900 flex items-center gap-2.5 font-medium transition"
                               >
-                                <Key className="w-4 h-4 text-[#8D6E63] shrink-0" />
+                                <Key className="w-4 h-4 text-slate-400 shrink-0" />
                                 <span>Login & Password</span>
                               </button>
-                              <div className="border-t border-[#EFEBE9] my-1" />
+                              <div className="border-t border-slate-100 my-1" />
                               {student.status === 'ACTIVE' ? (
                                 <>
                                   <button
@@ -1540,17 +1540,17 @@ Please keep this login and password safe. Use your registered mobile number and 
       {/* Admit Student Modal */}
       {showAdmitModal && createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
-          <div className="bg-white border border-[#D7CCC8] rounded-3xl w-full max-w-2xl p-6 sm:p-8 shadow-2xl text-[#2D1E18] animate-in fade-in zoom-in-95 my-8">
+          <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-2xl p-6 sm:p-8 shadow-2xl text-slate-900 animate-in fade-in zoom-in-95 my-8">
             {/* Header */}
-            <div className="flex items-center justify-between pb-4 border-b border-[#EFEBE9]">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div>
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FAF8F5] border border-[#D7CCC8] text-[#6D4C41] text-[10px] font-bold uppercase tracking-wider mb-1.5">
-                  <GraduationCap className="w-3.5 h-3.5 text-[#4E342E]" /> Step {admitStep} of 4
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FAF8F5] border border-slate-200 text-slate-500 text-[10px] font-bold uppercase tracking-wider mb-1.5">
+                  <GraduationCap className="w-3.5 h-3.5 text-blue-600" /> Step {admitStep} of 4
                 </div>
-                <h2 className="text-xl font-extrabold text-[#2D1E18]">
+                <h2 className="text-xl font-extrabold text-slate-900">
                   New Student Admission
                 </h2>
-                <p className="text-xs text-[#6D4C41] mt-0.5">
+                <p className="text-xs text-slate-500 mt-0.5">
                   Admit student, assign batch curriculum, and provision guardian credentials
                 </p>
               </div>
@@ -1561,7 +1561,7 @@ Please keep this login and password safe. Use your registered mobile number and 
                   setAdmitStep(1);
                   setAdmitError(null);
                 }}
-                className="text-[#8D6E63] hover:text-[#2D1E18] p-1.5 rounded-xl hover:bg-[#F7F2EF] transition"
+                className="text-slate-400 hover:text-slate-900 p-1.5 rounded-xl hover:bg-slate-50 transition"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1581,17 +1581,17 @@ Please keep this login and password safe. Use your registered mobile number and 
                       <div
                         className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
                           admitStep === s.num
-                            ? 'bg-[#4E342E] text-white ring-4 ring-[#8D6E63]/20 shadow-md'
+                            ? 'bg-blue-600 text-white ring-4 ring-slate-400/20 shadow-md'
                             : admitStep > s.num
                               ? 'bg-emerald-600 text-white'
-                              : 'bg-[#F7F2EF] text-[#8D6E63] border border-[#D7CCC8]'
+                              : 'bg-slate-50 text-slate-400 border border-slate-200'
                         }`}
                       >
                         {admitStep > s.num ? <Check className="w-4 h-4" /> : s.num}
                       </div>
                       <span
                         className={`text-[10px] font-semibold mt-1.5 hidden sm:block ${
-                          admitStep === s.num ? 'text-[#4E342E]' : 'text-[#8D6E63]'
+                          admitStep === s.num ? 'text-blue-600' : 'text-slate-400'
                         }`}
                       >
                         {s.label}
@@ -1600,7 +1600,7 @@ Please keep this login and password safe. Use your registered mobile number and 
                     {idx < 3 && (
                       <div
                         className={`flex-1 h-0.5 mx-2 transition-colors ${
-                          admitStep > s.num ? 'bg-emerald-600' : 'bg-[#EFEBE9]'
+                          admitStep > s.num ? 'bg-emerald-600' : 'bg-slate-100'
                         }`}
                       />
                     )}
@@ -1629,7 +1629,7 @@ Please keep this login and password safe. Use your registered mobile number and 
                       <div className="flex flex-wrap gap-1 mt-1">
                         <span className="text-[10px] font-semibold text-amber-900">Enrolled In:</span>
                         {detectedCollision.activeEnrollments.map((enr: any, idx: number) => (
-                          <span key={idx} className="px-1.5 py-0.5 rounded text-[10px] bg-white text-[#4E342E] border border-amber-200">
+                          <span key={idx} className="px-1.5 py-0.5 rounded text-[10px] bg-white text-blue-600 border border-amber-200">
                             {enr.batchName}{enr.subjectName ? ` - ${enr.subjectName}` : ''}
                           </span>
                         ))}
@@ -1667,28 +1667,28 @@ Please keep this login and password safe. Use your registered mobile number and 
               {admitStep === 1 && (
                 <div className="space-y-4">
                   {/* Photo Upload Card */}
-                  <div className="p-3.5 rounded-2xl bg-[#FAF8F5] border border-[#D7CCC8] flex items-center gap-4">
+                  <div className="p-3.5 rounded-2xl bg-[#FAF8F5] border border-slate-200 flex items-center gap-4">
                     <div className="relative shrink-0">
                       {photoPreview ? (
                         <img
                           src={photoPreview}
                           alt="Preview"
-                          className="w-16 h-16 rounded-2xl object-cover border-2 border-[#8D6E63] shadow-sm"
+                          className="w-16 h-16 rounded-2xl object-cover border-2 border-slate-400 shadow-sm"
                         />
                       ) : (
-                        <div className="w-16 h-16 rounded-2xl bg-[#EFEBE9] text-[#8D6E63] border border-[#D7CCC8] flex flex-col items-center justify-center text-[10px] font-semibold text-center p-1">
-                          <User className="w-6 h-6 mb-0.5 text-[#A1887F]" />
+                        <div className="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 border border-slate-200 flex flex-col items-center justify-center text-[10px] font-semibold text-center p-1">
+                          <User className="w-6 h-6 mb-0.5 text-slate-400" />
                           No Photo
                         </div>
                       )}
                     </div>
                     <div className="flex-1 space-y-1.5">
-                      <span className="text-xs font-bold text-[#4E342E] block">Student Photograph (Optional)</span>
-                      <p className="text-[11px] text-[#8D6E63]">
+                      <span className="text-xs font-bold text-blue-600 block">Student Photograph (Optional)</span>
+                      <p className="text-[11px] text-slate-400">
                         Upload JPG/PNG portrait or capture via camera (Max 5MB)
                       </p>
                       <div className="flex items-center gap-2">
-                        <label className="cursor-pointer px-3 py-1.5 rounded-xl bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold shadow-sm transition inline-flex items-center gap-1.5">
+                        <label className="cursor-pointer px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition inline-flex items-center gap-1.5">
                           <input
                             type="file"
                             accept="image/jpeg,image/png,image/webp"
@@ -1716,7 +1716,7 @@ Please keep this login and password safe. Use your registered mobile number and 
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-[#4E342E] mb-1">
+                      <label className="block text-xs font-semibold text-blue-600 mb-1">
                         Admission Number
                       </label>
                       <div className="relative">
@@ -1725,31 +1725,31 @@ Please keep this login and password safe. Use your registered mobile number and 
                           readOnly
                           disabled
                           value={prefixInfo ? `${prefixInfo.previewFormat} (7-char scheme)` : 'Auto-generated on save'}
-                          className="w-full bg-[#EFEBE9]/60 border border-[#D7CCC8] text-[#8D6E63] font-mono font-semibold text-xs rounded-xl px-3.5 py-2.5 cursor-not-allowed select-none"
+                          className="w-full bg-slate-100/60 border border-slate-200 text-slate-400 font-mono font-semibold text-xs rounded-xl px-3.5 py-2.5 cursor-not-allowed select-none"
                         />
-                        <span className="absolute right-2.5 top-2.5 text-[10px] bg-[#D7CCC8]/60 text-[#4E342E] font-bold px-1.5 py-0.5 rounded">
+                        <span className="absolute right-2.5 top-2.5 text-[10px] bg-slate-200/60 text-blue-600 font-bold px-1.5 py-0.5 rounded">
                           AUTO
                         </span>
                       </div>
-                      <p className="text-[10px] text-[#8D6E63] mt-0.5 italic">
+                      <p className="text-[10px] text-slate-400 mt-0.5 italic">
                         Sequential number auto-assigned by institute format
                       </p>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#4E342E] mb-1">
+                      <label className="block text-xs font-semibold text-blue-600 mb-1">
                         Student Phone Number (Optional)
                       </label>
                       <div className="relative">
-                        <Phone className="w-3.5 h-3.5 text-[#8D6E63] absolute left-3.5 top-3" />
+                        <Phone className="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-3" />
                         <input
                           type="tel"
                           value={formData.studentPhone}
                           onChange={(e) => setFormData({ ...formData, studentPhone: e.target.value })}
                           placeholder="e.g. +91 9876543210"
-                          className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                          className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                         />
                       </div>
-                      <p className="text-[10px] text-[#8D6E63] mt-0.5">
+                      <p className="text-[10px] text-slate-400 mt-0.5">
                         Optional student's own mobile. If sharing guardian's phone, you can leave this blank.
                       </p>
                     </div>
@@ -1757,7 +1757,7 @@ Please keep this login and password safe. Use your registered mobile number and 
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-[#4E342E] mb-1">First Name *</label>
+                      <label className="block text-xs font-semibold text-blue-600 mb-1">First Name *</label>
                       <input
                         type="text"
                         required
@@ -1765,44 +1765,44 @@ Please keep this login and password safe. Use your registered mobile number and 
                         value={formData.firstName}
                         onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
                         placeholder="e.g. Aarav"
-                        className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                        className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#4E342E] mb-1">Last Name *</label>
+                      <label className="block text-xs font-semibold text-blue-600 mb-1">Last Name *</label>
                       <input
                         type="text"
                         required
                         value={formData.lastName}
                         onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
                         placeholder="e.g. Sharma"
-                        className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                        className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-[#4E342E] mb-1">
+                      <label className="block text-xs font-semibold text-blue-600 mb-1">
                         Student Email (Optional)
                       </label>
                       <div className="relative">
-                        <Mail className="w-3.5 h-3.5 text-[#8D6E63] absolute left-3.5 top-3" />
+                        <Mail className="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-3" />
                         <input
                           type="email"
                           value={formData.studentEmail}
                           onChange={(e) => setFormData({ ...formData, studentEmail: e.target.value })}
                           placeholder="e.g. student@example.com"
-                          className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                          className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                         />
                       </div>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#4E342E] mb-1">Gender</label>
+                      <label className="block text-xs font-semibold text-blue-600 mb-1">Gender</label>
                       <select
                         value={formData.gender}
                         onChange={(e) => setFormData({ ...formData, gender: e.target.value as any })}
-                        className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                        className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                       >
                         <option value="MALE">Male</option>
                         <option value="FEMALE">Female</option>
@@ -1813,20 +1813,20 @@ Please keep this login and password safe. Use your registered mobile number and 
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-[#4E342E] mb-1">Date of Birth</label>
+                      <label className="block text-xs font-semibold text-blue-600 mb-1">Date of Birth</label>
                       <input
                         type="date"
                         value={formData.dob}
                         onChange={(e) => setFormData({ ...formData, dob: e.target.value })}
-                        className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                        className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#4E342E] mb-1">Blood Group</label>
+                      <label className="block text-xs font-semibold text-blue-600 mb-1">Blood Group</label>
                       <select
                         value={formData.bloodGroup}
                         onChange={(e) => setFormData({ ...formData, bloodGroup: e.target.value })}
-                        className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                        className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                       >
                         <option value="">Select Blood Group (Optional)</option>
                         <option value="A+">A+</option>
@@ -1846,22 +1846,22 @@ Please keep this login and password safe. Use your registered mobile number and 
               {/* STEP 2: Academics & Batch Allocation */}
               {admitStep === 2 && (
                 <div className="space-y-4">
-                  <div className="p-4 bg-[#FAF8F5] border border-[#D7CCC8] rounded-2xl space-y-3">
+                  <div className="p-4 bg-[#FAF8F5] border border-slate-200 rounded-2xl space-y-3">
                     <div>
-                      <label className="block text-xs font-semibold text-[#4E342E] mb-1.5">
+                      <label className="block text-xs font-semibold text-blue-600 mb-1.5">
                         Class Batch Allocation
                       </label>
                       <select
                         value={formData.batchId}
                         onChange={(e) => setFormData({ ...formData, batchId: e.target.value, subjectIds: [] })}
-                        className="w-full bg-white border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                        className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                       >
                         <option value="">Select Class Batch (Optional)</option>
                         {batches.map((b) => (
                           <option key={b.id} value={b.id}>{b.name} ({b.academicYear})</option>
                         ))}
                       </select>
-                      <p className="text-[11px] text-[#8D6E63] mt-1">
+                      <p className="text-[11px] text-slate-400 mt-1">
                         Assigning a batch now enables instant attendance tracking and syllabus scheduling.
                       </p>
                     </div>
@@ -1872,25 +1872,25 @@ Please keep this login and password safe. Use your registered mobile number and 
                       const subjects = selectedBatch?.batchSubjects || [];
                       if (!formData.batchId) {
                         return (
-                          <div className="p-3 bg-white border border-dashed border-[#D7CCC8] rounded-xl text-center text-xs text-[#8D6E63]">
+                          <div className="p-3 bg-white border border-dashed border-slate-200 rounded-xl text-center text-xs text-slate-400">
                             Select a class batch above to view and allocate curriculum subjects.
                           </div>
                         );
                       }
                       if (subjects.length === 0) {
                         return (
-                          <div className="p-3 bg-white border border-[#D7CCC8] rounded-xl text-xs text-[#8D6E63]">
+                          <div className="p-3 bg-white border border-slate-200 rounded-xl text-xs text-slate-400">
                             No specific subjects configured for this batch yet. The student will be enrolled in the general batch curriculum.
                           </div>
                         );
                       }
                       return (
-                        <div className="bg-white border border-[#D7CCC8] rounded-xl p-3.5 space-y-2">
+                        <div className="bg-white border border-slate-200 rounded-xl p-3.5 space-y-2">
                           <div className="flex items-center justify-between">
-                            <label className="block text-xs font-bold text-[#4E342E]">
+                            <label className="block text-xs font-bold text-blue-600">
                               Select Subjects to Allocate
                             </label>
-                            <span className="text-[10px] font-semibold text-[#8D6E63] bg-[#FAF8F5] px-2 py-0.5 rounded-full border border-[#D7CCC8]">
+                            <span className="text-[10px] font-semibold text-slate-400 bg-[#FAF8F5] px-2 py-0.5 rounded-full border border-slate-200">
                               {formData.subjectIds.length} of {subjects.length} selected
                             </span>
                           </div>
@@ -1909,8 +1909,8 @@ Please keep this login and password safe. Use your registered mobile number and 
                                   }}
                                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
                                     isSelected
-                                      ? 'bg-[#4E342E] text-white shadow-sm'
-                                      : 'bg-[#FAF8F5] border border-[#D7CCC8] text-[#5D4037] hover:bg-[#F7F2EF]'
+                                      ? 'bg-blue-600 text-white shadow-sm'
+                                      : 'bg-[#FAF8F5] border border-slate-200 text-slate-700 hover:bg-slate-50'
                                   }`}
                                 >
                                   {isSelected && <Check className="w-3.5 h-3.5" />}
@@ -1925,13 +1925,13 @@ Please keep this login and password safe. Use your registered mobile number and 
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#4E342E] mb-1">Notes / Medical Info</label>
+                    <label className="block text-xs font-semibold text-blue-600 mb-1">Notes / Medical Info</label>
                     <textarea
                       rows={3}
                       value={formData.notes}
                       onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                       placeholder="Optional remarks (e.g. allergies, emergency instructions, academic background)"
-                      className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
                 </div>
@@ -1942,7 +1942,7 @@ Please keep this login and password safe. Use your registered mobile number and 
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-[#4E342E] mb-1">
+                      <label className="block text-xs font-semibold text-blue-600 mb-1">
                         Parent / Guardian Full Name *
                       </label>
                       <input
@@ -1952,17 +1952,17 @@ Please keep this login and password safe. Use your registered mobile number and 
                         value={formData.parentFullName}
                         onChange={(e) => setFormData({ ...formData, parentFullName: e.target.value })}
                         placeholder="e.g. Ramesh Sharma"
-                        className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                        className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#4E342E] mb-1">
+                      <label className="block text-xs font-semibold text-blue-600 mb-1">
                         Relationship to Student *
                       </label>
                       <select
                         value={formData.parentRelationship}
                         onChange={(e) => setFormData({ ...formData, parentRelationship: e.target.value as any })}
-                        className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                        className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                       >
                         <option value="FATHER">Father</option>
                         <option value="MOTHER">Mother</option>
@@ -1974,42 +1974,42 @@ Please keep this login and password safe. Use your registered mobile number and 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <div className="flex items-center justify-between mb-1">
-                        <label className="block text-xs font-semibold text-[#4E342E]">
+                        <label className="block text-xs font-semibold text-blue-600">
                           Parent Phone Number * (Login Identifier)
                         </label>
                         {checkingParent && (
-                          <span className="text-[10px] text-[#8D6E63] flex items-center gap-1 font-medium">
-                            <Loader2 className="w-3 h-3 animate-spin text-[#8D6E63]" /> Checking...
+                          <span className="text-[10px] text-slate-400 flex items-center gap-1 font-medium">
+                            <Loader2 className="w-3 h-3 animate-spin text-slate-400" /> Checking...
                           </span>
                         )}
                       </div>
                       <div className="relative">
-                        <Phone className="w-3.5 h-3.5 text-[#8D6E63] absolute left-3.5 top-3" />
+                        <Phone className="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-3" />
                         <input
                           type="tel"
                           required
                           value={formData.parentPhone}
                           onChange={(e) => setFormData({ ...formData, parentPhone: e.target.value })}
                           placeholder="e.g. 9876543210"
-                          className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                          className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                         />
                       </div>
-                      <p className="text-[10px] text-[#8D6E63] mt-0.5 italic">
+                      <p className="text-[10px] text-slate-400 mt-0.5 italic">
                         If parent already exists for a sibling, they are linked automatically.
                       </p>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#4E342E] mb-1">
+                      <label className="block text-xs font-semibold text-blue-600 mb-1">
                         Parent Email (Optional)
                       </label>
                       <div className="relative">
-                        <Mail className="w-3.5 h-3.5 text-[#8D6E63] absolute left-3.5 top-3" />
+                        <Mail className="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-3" />
                         <input
                           type="email"
                           value={formData.parentEmail}
                           onChange={(e) => setFormData({ ...formData, parentEmail: e.target.value })}
                           placeholder="e.g. parent@example.com"
-                          className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                          className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                         />
                       </div>
                     </div>
@@ -2043,15 +2043,15 @@ Please keep this login and password safe. Use your registered mobile number and 
                     </div>
                   )}
 
-                  <div className="p-3.5 bg-[#FAF8F5] border border-[#D7CCC8] rounded-2xl flex items-center gap-2.5">
+                  <div className="p-3.5 bg-[#FAF8F5] border border-slate-200 rounded-2xl flex items-center gap-2.5">
                     <input
                       type="checkbox"
                       id="parentCanReceiveSms"
                       checked={formData.parentCanReceiveSms}
                       onChange={(e) => setFormData({ ...formData, parentCanReceiveSms: e.target.checked })}
-                      className="rounded border-[#D7CCC8] text-[#4E342E] focus:ring-[#8D6E63] w-4 h-4"
+                      className="rounded border-slate-200 text-blue-600 focus:ring-slate-400 w-4 h-4"
                     />
-                    <label htmlFor="parentCanReceiveSms" className="text-xs text-[#4E342E] font-medium cursor-pointer select-none">
+                    <label htmlFor="parentCanReceiveSms" className="text-xs text-blue-600 font-medium cursor-pointer select-none">
                       Consent to instant SMS / in-app attendance and exam notification alerts
                     </label>
                   </div>
@@ -2062,33 +2062,33 @@ Please keep this login and password safe. Use your registered mobile number and 
               {admitStep === 4 && (
                 <div className="space-y-4">
                   {/* Overview Card */}
-                  <div className="p-4 bg-[#FAF8F5] border border-[#D7CCC8] rounded-2xl space-y-3">
-                    <span className="text-xs font-bold text-[#4E342E] uppercase tracking-wider block">
+                  <div className="p-4 bg-[#FAF8F5] border border-slate-200 rounded-2xl space-y-3">
+                    <span className="text-xs font-bold text-blue-600 uppercase tracking-wider block">
                       Admission Summary
                     </span>
                     <div className="grid grid-cols-2 gap-2.5 text-xs">
                       <div>
-                        <span className="text-[#8D6E63]">Student:</span>{' '}
-                        <span className="font-semibold text-[#2D1E18]">{formData.firstName} {formData.lastName}</span>
+                        <span className="text-slate-400">Student:</span>{' '}
+                        <span className="font-semibold text-slate-900">{formData.firstName} {formData.lastName}</span>
                       </div>
                       <div>
-                        <span className="text-[#8D6E63]">Batch:</span>{' '}
-                        <span className="font-semibold text-[#2D1E18]">
+                        <span className="text-slate-400">Batch:</span>{' '}
+                        <span className="font-semibold text-slate-900">
                           {batches.find(b => b.id === formData.batchId)?.name || 'Unassigned'}
                         </span>
                       </div>
                       <div>
-                        <span className="text-[#8D6E63]">Parent:</span>{' '}
-                        <span className="font-semibold text-[#2D1E18]">{formData.parentFullName} ({formData.parentRelationship})</span>
+                        <span className="text-slate-400">Parent:</span>{' '}
+                        <span className="font-semibold text-slate-900">{formData.parentFullName} ({formData.parentRelationship})</span>
                       </div>
                       <div>
-                        <span className="text-[#8D6E63]">Parent Phone:</span>{' '}
-                        <span className="font-mono font-semibold text-[#2D1E18]">{formData.parentPhone}</span>
+                        <span className="text-slate-400">Parent Phone:</span>{' '}
+                        <span className="font-mono font-semibold text-slate-900">{formData.parentPhone}</span>
                       </div>
                       {formData.subjectIds.length > 0 && (
                         <div className="col-span-2">
-                          <span className="text-[#8D6E63]">Allocated Subjects:</span>{' '}
-                          <span className="font-semibold text-[#2D1E18]">
+                          <span className="text-slate-400">Allocated Subjects:</span>{' '}
+                          <span className="font-semibold text-slate-900">
                             {formData.subjectIds.length} subject(s) allocated
                           </span>
                         </div>
@@ -2099,35 +2099,35 @@ Please keep this login and password safe. Use your registered mobile number and 
                   {/* Student Initial Password */}
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="text-xs font-semibold text-[#4E342E]">
+                      <label className="text-xs font-semibold text-blue-600">
                         Initial Student Password (Optional)
                       </label>
                       <button
                         type="button"
                         onClick={() => setFormData({ ...formData, studentInitialPassword: generateStrongPassword('Stud') })}
-                        className="text-[11px] font-semibold text-[#8D6E63] hover:text-[#4E342E] flex items-center gap-1"
+                        className="text-[11px] font-semibold text-slate-400 hover:text-blue-600 flex items-center gap-1"
                       >
                         <Sparkles className="w-3 h-3" /> Auto-generate
                       </button>
                     </div>
                     <div className="relative">
-                      <Key className="w-3.5 h-3.5 text-[#8D6E63] absolute left-3.5 top-3" />
+                      <Key className="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-3" />
                       <input
                         type={showStudentPassword ? 'text' : 'password'}
                         value={formData.studentInitialPassword}
                         onChange={(e) => setFormData({ ...formData, studentInitialPassword: e.target.value })}
                         placeholder="Leave blank to auto-generate password"
-                        className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl pl-9 pr-10 py-2.5 text-xs font-mono text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                        className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl pl-9 pr-10 py-2.5 text-xs font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                       />
                       <button
                         type="button"
                         onClick={() => setShowStudentPassword(!showStudentPassword)}
-                        className="absolute right-3 top-3 text-[#8D6E63] hover:text-[#4E342E]"
+                        className="absolute right-3 top-3 text-slate-400 hover:text-blue-600"
                       >
                         {showStudentPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
                     </div>
-                    <span className="text-[10px] text-[#8D6E63] mt-1 block">
+                    <span className="text-[10px] text-slate-400 mt-1 block">
                       Used for student portal login. Auto-generated by system if left blank.
                     </span>
                   </div>
@@ -2135,21 +2135,21 @@ Please keep this login and password safe. Use your registered mobile number and 
                   {/* Parent Initial Password */}
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="text-xs font-semibold text-[#4E342E]">
+                      <label className="text-xs font-semibold text-blue-600">
                         Initial Parent Password
                       </label>
                       {!matchedParent?.found && (
                         <button
                           type="button"
                           onClick={() => setFormData({ ...formData, parentInitialPassword: generateStrongPassword('Parent') })}
-                          className="text-[11px] font-semibold text-[#8D6E63] hover:text-[#4E342E] flex items-center gap-1"
+                          className="text-[11px] font-semibold text-slate-400 hover:text-blue-600 flex items-center gap-1"
                         >
                           <Sparkles className="w-3 h-3" /> Auto-generate
                         </button>
                       )}
                     </div>
                     {matchedParent?.found && !matchedParent.isStudent ? (
-                      <div className="bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#4E342E] flex items-center gap-2">
+                      <div className="bg-[#FAF8F5] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-blue-600 flex items-center gap-2">
                         <Check className="w-4 h-4 text-emerald-600 shrink-0" />
                         <span className="font-medium text-[11px]">
                           Existing login account is active for this guardian. Password will remain unchanged.
@@ -2158,23 +2158,23 @@ Please keep this login and password safe. Use your registered mobile number and 
                     ) : (
                       <>
                         <div className="relative">
-                          <Key className="w-3.5 h-3.5 text-[#8D6E63] absolute left-3.5 top-3" />
+                          <Key className="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-3" />
                           <input
                             type={showParentPassword ? 'text' : 'password'}
                             value={formData.parentInitialPassword}
                             onChange={(e) => setFormData({ ...formData, parentInitialPassword: e.target.value })}
                             placeholder="Leave blank to auto-generate password"
-                            className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl pl-9 pr-10 py-2.5 text-xs font-mono text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                            className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl pl-9 pr-10 py-2.5 text-xs font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                           />
                           <button
                             type="button"
                             onClick={() => setShowParentPassword(!showParentPassword)}
-                            className="absolute right-3 top-3 text-[#8D6E63] hover:text-[#4E342E]"
+                            className="absolute right-3 top-3 text-slate-400 hover:text-blue-600"
                           >
                             {showParentPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                           </button>
                         </div>
-                        <span className="text-[10px] text-[#8D6E63] mt-1 block">
+                        <span className="text-[10px] text-slate-400 mt-1 block">
                           Used for parent mobile login. Auto-generated by system if left blank.
                         </span>
                       </>
@@ -2184,7 +2184,7 @@ Please keep this login and password safe. Use your registered mobile number and 
               )}
 
               {/* Footer Navigation Buttons */}
-              <div className="flex items-center justify-between pt-5 border-t border-[#EFEBE9] mt-6">
+              <div className="flex items-center justify-between pt-5 border-t border-slate-100 mt-6">
                 {admitStep > 1 ? (
                   <button
                     type="button"
@@ -2192,7 +2192,7 @@ Please keep this login and password safe. Use your registered mobile number and 
                       setAdmitError(null);
                       setAdmitStep((prev) => (prev - 1) as any);
                     }}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 border border-[#D7CCC8] rounded-xl text-xs font-semibold text-[#6D4C41] hover:bg-[#F7F2EF] transition"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-50 transition"
                   >
                     <ChevronLeft className="w-4 h-4" /> Back
                   </button>
@@ -2204,7 +2204,7 @@ Please keep this login and password safe. Use your registered mobile number and 
                       setAdmitStep(1);
                       setAdmitError(null);
                     }}
-                    className="px-4 py-2 border border-[#D7CCC8] rounded-xl text-xs font-semibold text-[#6D4C41] hover:bg-[#F7F2EF] transition"
+                    className="px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-50 transition"
                   >
                     Cancel
                   </button>
@@ -2218,7 +2218,7 @@ Please keep this login and password safe. Use your registered mobile number and 
                       else if (admitStep === 2) handleProceedFromAdmitStep2();
                       else if (admitStep === 3) handleProceedFromAdmitStep3();
                     }}
-                    className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold rounded-xl shadow-md shadow-[#3E2723]/25 transition-all"
+                    className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-md shadow-blue-700/25 transition-all"
                   >
                     <span>Continue</span>
                     <ChevronRight className="w-4 h-4" />
@@ -2227,7 +2227,7 @@ Please keep this login and password safe. Use your registered mobile number and 
                   <button
                     type="submit"
                     disabled={admitLoading}
-                    className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold rounded-xl shadow-md shadow-[#3E2723]/25 transition-all disabled:opacity-50"
+                    className="inline-flex items-center gap-2 px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-md shadow-blue-700/25 transition-all disabled:opacity-50"
                   >
                     {admitLoading && <Loader2 className="w-4 h-4 animate-spin" />}
                     <span>Complete Admission</span>
@@ -2243,13 +2243,13 @@ Please keep this login and password safe. Use your registered mobile number and 
       {/* Enroll Existing Student Modal */}
       {showEnrollExistingModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white border border-[#D7CCC8] rounded-3xl w-full max-w-xl p-6 max-h-[92vh] overflow-y-auto shadow-2xl text-[#2D1E18]">
-            <div className="flex items-center justify-between pb-4 border-b border-[#EFEBE9]">
+          <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-xl p-6 max-h-[92vh] overflow-y-auto shadow-2xl text-slate-900">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div>
-                <h2 className="text-lg font-bold text-[#2D1E18] flex items-center gap-2">
-                  <UserCheck className="w-5 h-5 text-[#4E342E]" /> Enroll Existing Student
+                <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                  <UserCheck className="w-5 h-5 text-blue-600" /> Enroll Existing Student
                 </h2>
-                <p className="text-xs text-[#6D4C41]">
+                <p className="text-xs text-slate-500">
                   Allocate an existing student to an authorized batch and subject(s) without duplicating accounts
                 </p>
               </div>
@@ -2260,7 +2260,7 @@ Please keep this login and password safe. Use your registered mobile number and 
                   setSelectedEnrollStudent(null);
                   setEnrollError(null);
                 }}
-                className="text-[#8D6E63] hover:text-[#2D1E18] p-1 rounded-lg"
+                className="text-slate-400 hover:text-slate-900 p-1 rounded-lg"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -2275,27 +2275,27 @@ Please keep this login and password safe. Use your registered mobile number and 
             <form onSubmit={handleEnrollSubmit} className="space-y-4 mt-4">
               {/* Step 1: Search & Select Student */}
               <div className="space-y-2">
-                <label className="block text-xs font-semibold text-[#4E342E]">
+                <label className="block text-xs font-semibold text-blue-600">
                   1. Find Existing Student
                 </label>
                 {!selectedEnrollStudent ? (
                   <div className="space-y-2">
                     <div className="relative">
-                      <Search className="w-4 h-4 text-[#8D6E63] absolute left-3 top-2.5" />
+                      <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                       <input
                         type="text"
                         value={enrollSearchQuery}
                         onChange={(e) => handleEnrollSearch(e.target.value)}
                         placeholder="Search by name, admission no, or phone..."
-                        className="w-full bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl pl-9 pr-4 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-4 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                       />
                       {enrollSearching && (
-                        <Loader2 className="w-4 h-4 text-[#8D6E63] animate-spin absolute right-3 top-2.5" />
+                        <Loader2 className="w-4 h-4 text-slate-400 animate-spin absolute right-3 top-2.5" />
                       )}
                     </div>
 
                     {enrollSearchResults.length > 0 && (
-                      <div className="max-h-48 overflow-y-auto space-y-1.5 border border-[#EFEBE9] p-2 rounded-2xl bg-[#FDFBF7]">
+                      <div className="max-h-48 overflow-y-auto space-y-1.5 border border-slate-100 p-2 rounded-2xl bg-slate-50">
                         {enrollSearchResults.map((stud) => (
                           <div
                             key={stud.id}
@@ -2303,16 +2303,16 @@ Please keep this login and password safe. Use your registered mobile number and 
                               setSelectedEnrollStudent(stud);
                               setEnrollError(null);
                             }}
-                            className="p-2.5 rounded-xl bg-white border border-[#D7CCC8] hover:border-[#8D6E63] hover:shadow-xs cursor-pointer transition flex items-center justify-between text-xs"
+                            className="p-2.5 rounded-xl bg-white border border-slate-200 hover:border-slate-400 hover:shadow-xs cursor-pointer transition flex items-center justify-between text-xs"
                           >
                             <div>
-                              <div className="font-bold text-[#2D1E18] flex items-center gap-2">
+                              <div className="font-bold text-slate-900 flex items-center gap-2">
                                 <span>{stud.fullName}</span>
-                                <span className="font-mono text-[10px] bg-[#F7F2EF] px-1.5 py-0.5 rounded border border-[#D7CCC8]">
+                                <span className="font-mono text-[10px] bg-slate-50 px-1.5 py-0.5 rounded border border-slate-200">
                                   {stud.admissionNumber}
                                 </span>
                               </div>
-                              <div className="text-[11px] text-[#6D4C41] mt-0.5">
+                              <div className="text-[11px] text-slate-500 mt-0.5">
                                 {stud.phone && <span>Phone: {stud.phone}</span>}
                                 {stud.email && <span className="ml-2">Email: {stud.email}</span>}
                               </div>
@@ -2321,7 +2321,7 @@ Please keep this login and password safe. Use your registered mobile number and 
                                   {stud.activeEnrollments.map((enr: any, idx: number) => (
                                     <span
                                       key={idx}
-                                      className="px-1.5 py-0.5 rounded text-[10px] bg-[#EFEBE9] text-[#4E342E]"
+                                      className="px-1.5 py-0.5 rounded text-[10px] bg-slate-100 text-blue-600"
                                     >
                                       {enr.batchName}{enr.subjectName ? ` - ${enr.subjectName}` : ''}
                                     </span>
@@ -2331,7 +2331,7 @@ Please keep this login and password safe. Use your registered mobile number and 
                             </div>
                             <button
                               type="button"
-                              className="px-2.5 py-1 rounded-lg bg-[#4E342E] hover:bg-[#3E2723] text-white text-[11px] font-semibold shrink-0"
+                              className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold shrink-0"
                             >
                               Select
                             </button>
@@ -2341,7 +2341,7 @@ Please keep this login and password safe. Use your registered mobile number and 
                     )}
 
                     {enrollSearchQuery.trim().length >= 2 && !enrollSearching && enrollSearchResults.length === 0 && (
-                      <p className="text-xs text-[#8D6E63] italic p-2">
+                      <p className="text-xs text-slate-400 italic p-2">
                         No students found matching "{enrollSearchQuery}".
                       </p>
                     )}
@@ -2363,7 +2363,7 @@ Please keep this login and password safe. Use your registered mobile number and 
                         <div className="flex flex-wrap gap-1 mt-1.5">
                           <span className="text-[10px] font-semibold text-emerald-900 mr-1">Current Enrollments:</span>
                           {selectedEnrollStudent.activeEnrollments.map((enr: any, idx: number) => (
-                            <span key={idx} className="px-1.5 py-0.5 rounded text-[10px] bg-white text-[#4E342E] border border-emerald-200">
+                            <span key={idx} className="px-1.5 py-0.5 rounded text-[10px] bg-white text-blue-600 border border-emerald-200">
                               {enr.batchName}{enr.subjectName ? ` • ${enr.subjectName}` : ''}
                             </span>
                           ))}
@@ -2382,12 +2382,12 @@ Please keep this login and password safe. Use your registered mobile number and 
               </div>
 
               {/* Step 2: Select Batch & Subjects */}
-              <div className="space-y-3 pt-2 border-t border-[#EFEBE9]">
-                <label className="block text-xs font-semibold text-[#4E342E]">
+              <div className="space-y-3 pt-2 border-t border-slate-100">
+                <label className="block text-xs font-semibold text-blue-600">
                   2. Select Authorized Batch & Subjects
                 </label>
                 <div>
-                  <label className="block text-[11px] font-medium text-[#6D4C41] mb-1">
+                  <label className="block text-[11px] font-medium text-slate-500 mb-1">
                     Select Batch <span className="text-rose-600">*</span>
                   </label>
                   <select
@@ -2397,7 +2397,7 @@ Please keep this login and password safe. Use your registered mobile number and 
                       setSelectedEnrollSubjectIds([]);
                     }}
                     required
-                    className="w-full bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                   >
                     <option value="">-- Choose an authorized batch --</option>
                     {batches.map((b) => (
@@ -2410,15 +2410,15 @@ Please keep this login and password safe. Use your registered mobile number and 
 
                 {selectedEnrollBatchId && (
                   <div>
-                    <label className="block text-[11px] font-medium text-[#6D4C41] mb-1.5">
+                    <label className="block text-[11px] font-medium text-slate-500 mb-1.5">
                       Select Subject(s) to Enroll:
                     </label>
                     {availableEnrollSubjects.length === 0 ? (
-                      <p className="text-xs text-[#8D6E63] italic p-2 bg-[#FDFBF7] rounded-xl border border-[#EFEBE9]">
+                      <p className="text-xs text-slate-400 italic p-2 bg-slate-50 rounded-xl border border-slate-100">
                         Standard batch curriculum.
                       </p>
                     ) : (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 bg-[#FDFBF7] border border-[#D7CCC8] rounded-2xl">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 bg-slate-50 border border-slate-200 rounded-2xl">
                         {availableEnrollSubjects.map((bs: any) => {
                           const sid = bs.subject.id;
                           const isChecked = selectedEnrollSubjectIds.includes(sid);
@@ -2427,8 +2427,8 @@ Please keep this login and password safe. Use your registered mobile number and 
                               key={sid}
                               className={`flex items-center gap-2 p-2 rounded-xl border text-xs cursor-pointer transition ${
                                 isChecked
-                                  ? 'bg-white border-[#4E342E] shadow-2xs font-semibold'
-                                  : 'bg-white/60 border-[#EFEBE9] text-[#6D4C41]'
+                                  ? 'bg-white border-blue-600 shadow-2xs font-semibold'
+                                  : 'bg-white/60 border-slate-100 text-slate-500'
                               }`}
                             >
                               <input
@@ -2441,7 +2441,7 @@ Please keep this login and password safe. Use your registered mobile number and 
                                     setSelectedEnrollSubjectIds(selectedEnrollSubjectIds.filter((x) => x !== sid));
                                   }
                                 }}
-                                className="rounded text-[#4E342E] focus:ring-[#8D6E63]"
+                                className="rounded text-blue-600 focus:ring-slate-400"
                               />
                               <span className="truncate">{bs.subject.name}</span>
                             </label>
@@ -2453,7 +2453,7 @@ Please keep this login and password safe. Use your registered mobile number and 
                 )}
               </div>
 
-              <div className="pt-4 flex justify-end gap-3 border-t border-[#EFEBE9]">
+              <div className="pt-4 flex justify-end gap-3 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => {
@@ -2461,14 +2461,14 @@ Please keep this login and password safe. Use your registered mobile number and 
                     setSelectedEnrollStudent(null);
                     setEnrollError(null);
                   }}
-                  className="px-4 py-2 text-xs font-semibold text-[#6D4C41] hover:text-[#2D1E18]"
+                  className="px-4 py-2 text-xs font-semibold text-slate-500 hover:text-slate-900"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={enrollLoading || !selectedEnrollStudent || !selectedEnrollBatchId}
-                  className="bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-md shadow-[#3E2723]/30 transition disabled:opacity-50 inline-flex items-center gap-2"
+                  className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-md shadow-blue-700/30 transition disabled:opacity-50 inline-flex items-center gap-2"
                 >
                   {enrollLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   {enrollLoading ? 'Enrolling...' : 'Enroll Student'}
@@ -2482,41 +2482,41 @@ Please keep this login and password safe. Use your registered mobile number and 
       {/* Admission Success & Credentials Modal */}
       {admittedSuccess && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
-          <div className="bg-white border border-[#D7CCC8] rounded-3xl w-full max-w-xl p-5 sm:p-6 shadow-2xl text-[#2D1E18] space-y-4 my-8">
-            <div className="flex items-center justify-between pb-3 border-b border-[#EFEBE9]">
+          <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-xl p-5 sm:p-6 shadow-2xl text-slate-900 space-y-4 my-8">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center shadow-inner">
                   <CheckCircle className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-[#2D1E18]">
+                  <h3 className="text-base font-bold text-slate-900">
                     Student Admitted & Credentials Created
                   </h3>
-                  <p className="text-xs text-[#8D6E63]">{admittedSuccess.name}</p>
+                  <p className="text-xs text-slate-400">{admittedSuccess.name}</p>
                 </div>
               </div>
               <button
                 onClick={() => setAdmittedSuccess(null)}
-                className="text-[#8D6E63] hover:text-[#2D1E18] p-1.5 rounded-lg"
+                className="text-slate-400 hover:text-slate-900 p-1.5 rounded-lg"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Admission Number Highlight */}
-            <div className="bg-[#FDFBF7] border-2 border-dashed border-[#8D6E63]/40 rounded-2xl p-3.5 flex items-center justify-between">
+            <div className="bg-slate-50 border-2 border-dashed border-slate-400/40 rounded-2xl p-3.5 flex items-center justify-between">
               <div>
-                <span className="text-[10px] font-semibold tracking-wider text-[#8D6E63] uppercase block">
+                <span className="text-[10px] font-semibold tracking-wider text-slate-400 uppercase block">
                   Official Admission Number
                 </span>
-                <span className="text-xl font-mono font-black text-[#4E342E] tracking-wider select-all">
+                <span className="text-xl font-mono font-black text-blue-600 tracking-wider select-all">
                   {admittedSuccess.admissionNumber}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => copyToClipboard(admittedSuccess.admissionNumber, 'admn_no')}
-                className="px-2.5 py-1.5 rounded-xl bg-[#EFEBE9] hover:bg-[#D7CCC8] text-[#4E342E] transition flex items-center gap-1.5 text-xs font-semibold"
+                className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-blue-600 transition flex items-center gap-1.5 text-xs font-semibold"
               >
                 {copiedKey === 'admn_no' ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedKey === 'admn_no' ? 'Copied' : 'Copy'}</span>
@@ -2525,35 +2525,35 @@ Please keep this login and password safe. Use your registered mobile number and 
 
             {/* SECTION 1: Student Login Credentials */}
             {admittedSuccess.studentCredentials && (
-              <div className="p-4 rounded-2xl bg-[#F7F2EF] border border-[#D7CCC8] space-y-2.5 text-xs">
-                <div className="flex items-center justify-between pb-1.5 border-b border-[#EFEBE9]">
-                  <div className="flex items-center gap-1.5 font-bold text-[#4E342E] uppercase tracking-wider text-[11px]">
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs">
+                <div className="flex items-center justify-between pb-1.5 border-b border-slate-100">
+                  <div className="flex items-center gap-1.5 font-bold text-blue-600 uppercase tracking-wider text-[11px]">
                     <Key className="w-3.5 h-3.5" /> Student Login Credentials
                   </div>
-                  <span className="text-[10px] font-semibold bg-white border border-[#D7CCC8] text-[#4E342E] px-2 py-0.5 rounded-md">
+                  <span className="text-[10px] font-semibold bg-white border border-slate-200 text-blue-600 px-2 py-0.5 rounded-md">
                     Role: Student
                   </span>
                 </div>
 
                 <div className="space-y-1.5">
                   <div className="flex justify-between items-center py-0.5">
-                    <span className="text-[#6D4C41]">Student Name:</span>
-                    <span className="font-semibold text-[#2D1E18]">{admittedSuccess.studentCredentials.fullName}</span>
+                    <span className="text-slate-500">Student Name:</span>
+                    <span className="font-semibold text-slate-900">{admittedSuccess.studentCredentials.fullName}</span>
                   </div>
                   <div className="flex justify-between items-center py-0.5">
-                    <span className="text-[#6D4C41]">Institute Code:</span>
-                    <span className="font-mono font-bold text-[#4E342E]">{admittedSuccess.instituteCode}</span>
+                    <span className="text-slate-500">Institute Code:</span>
+                    <span className="font-mono font-bold text-blue-600">{admittedSuccess.instituteCode}</span>
                   </div>
                   <div className="flex justify-between items-center py-0.5">
-                    <span className="text-[#6D4C41]">Login Username / ID:</span>
+                    <span className="text-slate-500">Login Username / ID:</span>
                     <div className="flex items-center gap-1.5">
-                      <span className="font-mono font-bold text-[#2D1E18] bg-white border border-[#D7CCC8] px-2 py-0.5 rounded select-all">
+                      <span className="font-mono font-bold text-slate-900 bg-white border border-slate-200 px-2 py-0.5 rounded select-all">
                         {admittedSuccess.studentCredentials.identifier}
                       </span>
                       <button
                         type="button"
                         onClick={() => copyToClipboard(admittedSuccess.studentCredentials!.identifier, 'st_id')}
-                        className="text-[#8D6E63] hover:text-[#2D1E18]"
+                        className="text-slate-400 hover:text-slate-900"
                         title="Copy Login Identifier"
                       >
                         {copiedKey === 'st_id' ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5" />}
@@ -2563,7 +2563,7 @@ Please keep this login and password safe. Use your registered mobile number and 
 
                   {admittedSuccess.studentCredentials.temporaryPassword && (
                     <div className="flex justify-between items-center py-0.5">
-                      <span className="text-[#6D4C41]">Initial Password:</span>
+                      <span className="text-slate-500">Initial Password:</span>
                       <div className="flex items-center gap-1.5">
                         <span className="font-mono font-bold text-emerald-800 bg-emerald-50 border border-emerald-300 px-2 py-0.5 rounded select-all">
                           {showStudentCreatedPassword
@@ -2573,14 +2573,14 @@ Please keep this login and password safe. Use your registered mobile number and 
                         <button
                           type="button"
                           onClick={() => setShowStudentCreatedPassword(!showStudentCreatedPassword)}
-                          className="text-[#8D6E63] hover:text-[#2D1E18]"
+                          className="text-slate-400 hover:text-slate-900"
                         >
                           {showStudentCreatedPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                         </button>
                         <button
                           type="button"
                           onClick={() => copyToClipboard(admittedSuccess.studentCredentials!.temporaryPassword!, 'st_pass')}
-                          className="text-[#8D6E63] hover:text-[#2D1E18]"
+                          className="text-slate-400 hover:text-slate-900"
                           title="Copy Password"
                         >
                           {copiedKey === 'st_pass' ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5" />}
@@ -2590,8 +2590,8 @@ Please keep this login and password safe. Use your registered mobile number and 
                   )}
                 </div>
 
-                <div className="pt-2 border-t border-[#EFEBE9] flex items-center justify-between">
-                  <span className="text-[10px] text-[#8D6E63] italic">
+                <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+                  <span className="text-[10px] text-slate-400 italic">
                     Student can log in immediately with these credentials.
                   </span>
                   <button
@@ -2606,7 +2606,7 @@ Please keep this login and password safe. Use your registered mobile number and 
                         'copy_student_full'
                       )
                     }
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#4E342E] hover:text-[#2D1E18] bg-white border border-[#D7CCC8] px-2.5 py-1 rounded-lg"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-slate-900 bg-white border border-slate-200 px-2.5 py-1 rounded-lg"
                   >
                     {copiedKey === 'copy_student_full' ? <Check className="w-3 h-3 text-emerald-700" /> : <Copy className="w-3 h-3" />}
                     <span>{copiedKey === 'copy_student_full' ? 'Copied Student Login' : 'Copy Student Details'}</span>
@@ -2634,16 +2634,16 @@ Please keep this login and password safe. Use your registered mobile number and 
                 <div className="space-y-1.5">
                   <div className="flex justify-between items-center py-0.5">
                     <span className="text-amber-900/80">Guardian Name:</span>
-                    <span className="font-semibold text-[#2D1E18]">{admittedSuccess.parentCredentials.fullName}</span>
+                    <span className="font-semibold text-slate-900">{admittedSuccess.parentCredentials.fullName}</span>
                   </div>
                   <div className="flex justify-between items-center py-0.5">
                     <span className="text-amber-900/80">Linked Student:</span>
-                    <span className="font-semibold text-[#2D1E18]">{admittedSuccess.parentCredentials.studentName}</span>
+                    <span className="font-semibold text-slate-900">{admittedSuccess.parentCredentials.studentName}</span>
                   </div>
                   <div className="flex justify-between items-center py-0.5">
                     <span className="text-amber-900/80">Login ID (Phone / Email):</span>
                     <div className="flex items-center gap-1.5">
-                      <span className="font-mono font-bold text-[#2D1E18] bg-white border border-amber-200 px-2 py-0.5 rounded select-all">
+                      <span className="font-mono font-bold text-slate-900 bg-white border border-amber-200 px-2 py-0.5 rounded select-all">
                         {admittedSuccess.parentCredentials.identifier}
                       </span>
                       <button
@@ -2746,7 +2746,7 @@ ${pr?.isExistingAccount ? 'Account: Existing verified parent account\r\n' : pr?.
 Please keep credentials safe. Passwords must be changed upon first login.`;
                   copyToClipboard(text, 'copy_all');
                 }}
-                className="flex-1 inline-flex items-center justify-center gap-2 bg-[#F7F2EF] hover:bg-[#EFEBE9] border border-[#D7CCC8] text-[#4E342E] text-xs font-semibold py-2.5 px-4 rounded-xl transition shadow-sm"
+                className="flex-1 inline-flex items-center justify-center gap-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-blue-600 text-xs font-semibold py-2.5 px-4 rounded-xl transition shadow-sm"
               >
                 {copiedKey === 'copy_all' ? <Check className="w-4 h-4 text-emerald-700" /> : <Copy className="w-4 h-4" />}
                 <span>{copiedKey === 'copy_all' ? 'Copied Full Credentials Package!' : 'Copy All Login Credentials'}</span>
@@ -2754,7 +2754,7 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
               <button
                 type="button"
                 onClick={() => setAdmittedSuccess(null)}
-                className="bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-bold py-2.5 px-6 rounded-xl transition shadow-md"
+                className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-2.5 px-6 rounded-xl transition shadow-md"
               >
                 Done & Close
               </button>
@@ -2809,16 +2809,16 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
       {/* Student & Parent Login & Password Modal */}
       {viewingStudentCreds && createPortal(
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[80] flex items-center justify-center p-4">
-          <div className="bg-white border border-[#D7CCC8] rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden shadow-2xl text-[#2D1E18]">
+          <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden shadow-2xl text-slate-900">
             <div className="px-6 pt-5 pb-0 shrink-0">
-              <div className="flex items-center justify-between pb-4 border-b border-[#EFEBE9]">
+              <div className="flex items-center justify-between pb-4 border-b border-slate-100">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[#F7F2EF] border border-[#D7CCC8] flex items-center justify-center text-[#4E342E]">
+                  <div className="w-9 h-9 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-blue-600">
                     <Key className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="text-base font-bold text-[#2D1E18]">Student & Parent Login & Password</h2>
-                    <p className="text-xs text-[#6D4C41]">
+                    <h2 className="text-base font-bold text-slate-900">Student & Parent Login & Password</h2>
+                    <p className="text-xs text-slate-500">
                       Manage login credentials for {viewingStudentCreds.firstName} {viewingStudentCreds.lastName}
                     </p>
                   </div>
@@ -2826,14 +2826,14 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                 <button
                   type="button"
                   onClick={() => setViewingStudentCreds(null)}
-                  className="text-[#8D6E63] hover:text-[#2D1E18] p-1 rounded-lg cursor-pointer"
+                  className="text-slate-400 hover:text-slate-900 p-1 rounded-lg cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
               {/* Credential Role Tabs */}
-              <div className="flex border-b border-[#EFEBE9] mt-3">
+              <div className="flex border-b border-slate-100 mt-3">
                 <button
                   type="button"
                   onClick={() => {
@@ -2843,8 +2843,8 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                   }}
                   className={`pb-2.5 px-4 text-xs font-bold transition-all relative flex items-center gap-1.5 cursor-pointer ${
                     credsActiveTab === 'student'
-                      ? 'text-[#4E342E] border-b-2 border-[#4E342E]'
-                      : 'text-[#8D6E63] hover:text-[#4E342E]'
+                      ? 'text-blue-600 border-b-2 border-blue-600'
+                      : 'text-slate-400 hover:text-blue-600'
                   }`}
                 >
                   <span>🎓 Student Account</span>
@@ -2858,8 +2858,8 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                   }}
                   className={`pb-2.5 px-4 text-xs font-bold transition-all relative flex items-center gap-1.5 cursor-pointer ${
                     credsActiveTab === 'parent'
-                      ? 'text-[#4E342E] border-b-2 border-[#4E342E]'
-                      : 'text-[#8D6E63] hover:text-[#4E342E]'
+                      ? 'text-blue-600 border-b-2 border-blue-600'
+                      : 'text-slate-400 hover:text-blue-600'
                   }`}
                 >
                   <Users className="w-3.5 h-3.5" />
@@ -2885,23 +2885,23 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
               {credsActiveTab === 'student' ? (
                 <>
                   {/* Student Profile & Credential Card */}
-                  <div className="p-3.5 rounded-2xl bg-[#F7F2EF] border border-[#D7CCC8] space-y-2 text-xs">
-                    <div className="flex justify-between items-center py-0.5 border-b border-[#EFEBE9]">
-                      <span className="text-[#6D4C41]">Institute Code:</span>
-                      <span className="font-mono font-bold text-[#4E342E]">
+                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+                    <div className="flex justify-between items-center py-0.5 border-b border-slate-100">
+                      <span className="text-slate-500">Institute Code:</span>
+                      <span className="font-mono font-bold text-blue-600">
                         {activeInstitute?.code || 'INST'}
                       </span>
                     </div>
-                    <div className="flex justify-between items-center py-0.5 border-b border-[#EFEBE9]">
-                      <span className="text-[#6D4C41]">Student Name:</span>
-                      <span className="font-semibold text-[#2D1E18]">
+                    <div className="flex justify-between items-center py-0.5 border-b border-slate-100">
+                      <span className="text-slate-500">Student Name:</span>
+                      <span className="font-semibold text-slate-900">
                         {viewingStudentCreds.firstName} {viewingStudentCreds.lastName}
                       </span>
                     </div>
-                    <div className="flex justify-between items-center py-0.5 border-b border-[#EFEBE9]">
-                      <span className="text-[#6D4C41]">Admission No / Login ID:</span>
+                    <div className="flex justify-between items-center py-0.5 border-b border-slate-100">
+                      <span className="text-slate-500">Admission No / Login ID:</span>
                       <div className="flex items-center gap-1.5">
-                        <span className="font-mono font-bold text-[#2D1E18] select-all">
+                        <span className="font-mono font-bold text-slate-900 select-all">
                           {viewingStudentCreds.admissionNumber}
                         </span>
                         <button
@@ -2909,7 +2909,7 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                           onClick={() =>
                             copyCredsToClipboard(viewingStudentCreds.admissionNumber, 'view_adm')
                           }
-                          className="text-[#8D6E63] hover:text-[#2D1E18]"
+                          className="text-slate-400 hover:text-slate-900"
                           title="Copy admission number"
                         >
                           {copiedCredsKey === 'view_adm' ? (
@@ -2920,29 +2920,29 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                         </button>
                       </div>
                     </div>
-                    <div className="flex justify-between items-center py-0.5 border-b border-[#EFEBE9]">
-                      <span className="text-[#6D4C41]">Student Created Date & Time:</span>
-                      <span className="font-mono font-semibold text-[#2D1E18]">
+                    <div className="flex justify-between items-center py-0.5 border-b border-slate-100">
+                      <span className="text-slate-500">Student Created Date & Time:</span>
+                      <span className="font-mono font-semibold text-slate-900">
                         {formatKolkataDateTime(viewingStudentCreds.createdAt)}
                       </span>
                     </div>
                     {viewingStudentCreds.user?.createdAt && (
-                      <div className="flex justify-between items-center py-0.5 border-b border-[#EFEBE9]">
-                        <span className="text-[#6D4C41]">Student Login Created:</span>
-                        <span className="font-mono text-[#2D1E18]">
+                      <div className="flex justify-between items-center py-0.5 border-b border-slate-100">
+                        <span className="text-slate-500">Student Login Created:</span>
+                        <span className="font-mono text-slate-900">
                           {formatKolkataDateTime(viewingStudentCreds.user.createdAt)}
                         </span>
                       </div>
                     )}
                     {viewingStudentCreds.phone && (
-                      <div className="flex justify-between items-center py-0.5 border-b border-[#EFEBE9]">
-                        <span className="text-[#6D4C41]">Student Phone:</span>
+                      <div className="flex justify-between items-center py-0.5 border-b border-slate-100">
+                        <span className="text-slate-500">Student Phone:</span>
                         <div className="flex items-center gap-1.5">
-                          <span className="font-mono text-[#2D1E18] select-all">{viewingStudentCreds.phone}</span>
+                          <span className="font-mono text-slate-900 select-all">{viewingStudentCreds.phone}</span>
                           <button
                             type="button"
                             onClick={() => copyCredsToClipboard(viewingStudentCreds.phone, 'view_stud_phone')}
-                            className="text-[#8D6E63] hover:text-[#2D1E18]"
+                            className="text-slate-400 hover:text-slate-900"
                             title="Copy phone"
                           >
                             {copiedCredsKey === 'view_stud_phone' ? (
@@ -2955,10 +2955,10 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                       </div>
                     )}
                     {viewingStudentCreds.user?.email && (
-                      <div className="flex justify-between items-center py-0.5 border-b border-[#EFEBE9]">
-                        <span className="text-[#6D4C41]">Login Email:</span>
+                      <div className="flex justify-between items-center py-0.5 border-b border-slate-100">
+                        <span className="text-slate-500">Login Email:</span>
                         <div className="flex items-center gap-1.5">
-                          <span className="font-mono font-bold text-[#2D1E18] select-all">
+                          <span className="font-mono font-bold text-slate-900 select-all">
                             {viewingStudentCreds.user.email}
                           </span>
                           <button
@@ -2966,7 +2966,7 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                             onClick={() =>
                               copyCredsToClipboard(viewingStudentCreds.user.email, 'view_stud_email')
                             }
-                            className="text-[#8D6E63] hover:text-[#2D1E18]"
+                            className="text-slate-400 hover:text-slate-900"
                             title="Copy email"
                           >
                             {copiedCredsKey === 'view_stud_email' ? (
@@ -2979,10 +2979,10 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                       </div>
                     )}
                     <div className="flex justify-between items-center py-0.5">
-                      <span className="text-[#6D4C41]">Permanent Password:</span>
+                      <span className="text-slate-500">Permanent Password:</span>
                       {viewingStudentCreds.credentialsOnRecord?.studentPassword ? (
                         <div className="flex items-center gap-2">
-                          <span className="font-mono font-bold text-[#2D1E18] bg-white border border-[#D7CCC8] px-2 py-0.5 rounded text-xs select-all">
+                          <span className="font-mono font-bold text-slate-900 bg-white border border-slate-200 px-2 py-0.5 rounded text-xs select-all">
                             {showStudentExistingPassword
                               ? viewingStudentCreds.credentialsOnRecord.studentPassword
                               : '••••••••••••'}
@@ -2990,7 +2990,7 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                           <button
                             type="button"
                             onClick={() => setShowStudentExistingPassword(!showStudentExistingPassword)}
-                            className="text-[#8D6E63] hover:text-[#2D1E18]"
+                            className="text-slate-400 hover:text-slate-900"
                             title={showStudentExistingPassword ? 'Hide password' : 'Show password'}
                           >
                             {showStudentExistingPassword ? (
@@ -3007,7 +3007,7 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                                 'view_stud_pass'
                               )
                             }
-                            className="text-[#8D6E63] hover:text-emerald-700"
+                            className="text-slate-400 hover:text-emerald-700"
                             title="Copy password"
                           >
                             {copiedCredsKey === 'view_stud_pass' ? (
@@ -3022,7 +3022,7 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                           <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
                             <Check className="w-3 h-3 text-emerald-600" /> Password Configured & Secured
                           </span>
-                          <p className="text-[10px] text-[#8D6E63] mt-0.5">
+                          <p className="text-[10px] text-slate-400 mt-0.5">
                             Stored securely hashed at rest. Use &quot;Set / Change Permanent Password&quot; below to issue or reveal credentials.
                           </p>
                         </div>
@@ -3043,7 +3043,7 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                           'stud_full_copy'
                         )
                       }
-                      className="w-full inline-flex items-center justify-center gap-2 bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold py-2.5 px-4 rounded-xl shadow transition"
+                      className="w-full inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold py-2.5 px-4 rounded-xl shadow transition"
                     >
                       {copiedCredsKey === 'stud_full_copy' ? (
                         <Check className="w-4 h-4" />
@@ -3059,11 +3059,11 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                   {/* Set / Change Permanent Password for Student */}
                   <form
                     onSubmit={handleResetStudentPassword}
-                    className="p-4 rounded-2xl border border-[#D7CCC8] space-y-3 bg-white"
+                    className="p-4 rounded-2xl border border-slate-200 space-y-3 bg-white"
                   >
                     <div className="flex items-center justify-between">
-                      <h3 className="text-xs font-bold text-[#4E342E] flex items-center gap-1.5">
-                        <RefreshCw className="w-3.5 h-3.5 text-[#8D6E63]" /> Set / Change Permanent Password
+                      <h3 className="text-xs font-bold text-blue-600 flex items-center gap-1.5">
+                        <RefreshCw className="w-3.5 h-3.5 text-slate-400" /> Set / Change Permanent Password
                       </h3>
                       <button
                         type="button"
@@ -3071,27 +3071,27 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                           setResetStudentPasswordInput(generateStrongPassword('Stud'));
                           setShowResetStudentInputPassword(true);
                         }}
-                        className="text-[11px] text-[#4E342E] hover:text-[#2D1E18] font-bold flex items-center gap-1 bg-[#F7F2EF] border border-[#D7CCC8] px-2 py-0.5 rounded-md hover:bg-[#EFEBE9] transition"
+                        className="text-[11px] text-blue-600 hover:text-slate-900 font-bold flex items-center gap-1 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded-md hover:bg-slate-100 transition"
                       >
-                        <Sparkles className="w-3 h-3 text-[#8D6E63]" /> Auto-generate
+                        <Sparkles className="w-3 h-3 text-slate-400" /> Auto-generate
                       </button>
                     </div>
 
                     <div className="relative">
-                      <Key className="w-4 h-4 text-[#8D6E63] absolute left-3 top-2.5" />
+                      <Key className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                       <input
                         type={showResetStudentInputPassword ? 'text' : 'password'}
                         value={resetStudentPasswordInput}
                         onChange={(e) => setResetStudentPasswordInput(e.target.value)}
                         placeholder="Type new password (or click Auto-generate)..."
-                        className="w-full bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl pl-9 pr-16 py-2 text-xs font-mono text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63] select-text"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-16 py-2 text-xs font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400 select-text"
                       />
                       <div className="absolute right-2.5 top-2 flex items-center gap-1.5">
                         {resetStudentPasswordInput && (
                           <button
                             type="button"
                             onClick={() => copyCredsToClipboard(resetStudentPasswordInput, 'input_stud_pass')}
-                            className="p-0.5 text-[#8D6E63] hover:text-[#2D1E18] cursor-pointer"
+                            className="p-0.5 text-slate-400 hover:text-slate-900 cursor-pointer"
                             title="Copy password"
                           >
                             {copiedCredsKey === 'input_stud_pass' ? (
@@ -3104,7 +3104,7 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                         <button
                           type="button"
                           onClick={() => setShowResetStudentInputPassword(!showResetStudentInputPassword)}
-                          className="p-0.5 text-[#8D6E63] hover:text-[#2D1E18] cursor-pointer"
+                          className="p-0.5 text-slate-400 hover:text-slate-900 cursor-pointer"
                           title={showResetStudentInputPassword ? 'Hide password' : 'Show password'}
                         >
                           {showResetStudentInputPassword ? (
@@ -3116,7 +3116,7 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                       </div>
                     </div>
 
-                    <p className="text-[11px] text-[#6D4C41]">
+                    <p className="text-[11px] text-slate-500">
                       Updating this will immediately replace the student login password. They can use this new
                       permanent password right away.
                     </p>
@@ -3125,7 +3125,7 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                       <button
                         type="submit"
                         disabled={credsResetLoading || !resetStudentPasswordInput.trim()}
-                        className="inline-flex items-center gap-1.5 bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold px-4 py-2 rounded-xl shadow transition disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-xl shadow transition disabled:opacity-50"
                       >
                         {credsResetLoading ? 'Saving...' : 'Save Permanent Password'}
                       </button>
@@ -3144,29 +3144,29 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
 
                       return (
                         <>
-                          <div className="p-3.5 rounded-2xl bg-[#F7F2EF] border border-[#D7CCC8] space-y-2 text-xs">
-                            <div className="flex justify-between items-center py-0.5 border-b border-[#EFEBE9]">
-                              <span className="text-[#6D4C41]">Institute Code:</span>
-                              <span className="font-mono font-bold text-[#4E342E]">
+                          <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+                            <div className="flex justify-between items-center py-0.5 border-b border-slate-100">
+                              <span className="text-slate-500">Institute Code:</span>
+                              <span className="font-mono font-bold text-blue-600">
                                 {activeInstitute?.code || 'INST'}
                               </span>
                             </div>
-                            <div className="flex justify-between items-center py-0.5 border-b border-[#EFEBE9]">
-                              <span className="text-[#6D4C41]">Guardian Name:</span>
-                              <span className="font-semibold text-[#2D1E18]">
+                            <div className="flex justify-between items-center py-0.5 border-b border-slate-100">
+                              <span className="text-slate-500">Guardian Name:</span>
+                              <span className="font-semibold text-slate-900">
                                 {parentUser?.fullName} ({rel.relation})
                               </span>
                             </div>
-                            <div className="flex justify-between items-center py-0.5 border-b border-[#EFEBE9]">
-                              <span className="text-[#6D4C41]">Parent Login Phone / ID:</span>
+                            <div className="flex justify-between items-center py-0.5 border-b border-slate-100">
+                              <span className="text-slate-500">Parent Login Phone / ID:</span>
                               <div className="flex items-center gap-1.5">
-                                <span className="font-mono font-bold text-[#2D1E18] select-all">
+                                <span className="font-mono font-bold text-slate-900 select-all">
                                   {loginIdentifier}
                                 </span>
                                 <button
                                   type="button"
                                   onClick={() => copyCredsToClipboard(loginIdentifier, 'view_parent_id')}
-                                  className="text-[#8D6E63] hover:text-[#2D1E18]"
+                                  className="text-slate-400 hover:text-slate-900"
                                   title="Copy phone/login"
                                 >
                                   {copiedCredsKey === 'view_parent_id' ? (
@@ -3178,24 +3178,24 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                               </div>
                             </div>
                             {parentUser?.email && (
-                              <div className="flex justify-between items-center py-0.5 border-b border-[#EFEBE9]">
-                                <span className="text-[#6D4C41]">Parent Email:</span>
-                                <span className="font-mono text-[#2D1E18]">{parentUser.email}</span>
+                              <div className="flex justify-between items-center py-0.5 border-b border-slate-100">
+                                <span className="text-slate-500">Parent Email:</span>
+                                <span className="font-mono text-slate-900">{parentUser.email}</span>
                               </div>
                             )}
                             {parentUser?.createdAt && (
-                              <div className="flex justify-between items-center py-0.5 border-b border-[#EFEBE9]">
-                                <span className="text-[#6D4C41]">Parent Account Created:</span>
-                                <span className="font-mono text-[#2D1E18]">
+                              <div className="flex justify-between items-center py-0.5 border-b border-slate-100">
+                                <span className="text-slate-500">Parent Account Created:</span>
+                                <span className="font-mono text-slate-900">
                                   {formatKolkataDateTime(parentUser.createdAt)}
                                 </span>
                               </div>
                             )}
                             <div className="flex justify-between items-center py-0.5">
-                              <span className="text-[#6D4C41]">Permanent Password:</span>
+                              <span className="text-slate-500">Permanent Password:</span>
                               {viewingStudentCreds.credentialsOnRecord?.parentPassword ? (
                                 <div className="flex items-center gap-2">
-                                  <span className="font-mono font-bold text-[#2D1E18] bg-white border border-[#D7CCC8] px-2 py-0.5 rounded text-xs select-all">
+                                  <span className="font-mono font-bold text-slate-900 bg-white border border-slate-200 px-2 py-0.5 rounded text-xs select-all">
                                     {showParentExistingPassword
                                       ? viewingStudentCreds.credentialsOnRecord.parentPassword
                                       : '••••••••••••'}
@@ -3203,7 +3203,7 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                                   <button
                                     type="button"
                                     onClick={() => setShowParentExistingPassword(!showParentExistingPassword)}
-                                    className="text-[#8D6E63] hover:text-[#2D1E18]"
+                                    className="text-slate-400 hover:text-slate-900"
                                     title={showParentExistingPassword ? 'Hide password' : 'Show password'}
                                   >
                                     {showParentExistingPassword ? (
@@ -3220,7 +3220,7 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                                         'view_parent_pass'
                                       )
                                     }
-                                    className="text-[#8D6E63] hover:text-emerald-700"
+                                    className="text-slate-400 hover:text-emerald-700"
                                     title="Copy password"
                                   >
                                     {copiedCredsKey === 'view_parent_pass' ? (
@@ -3235,7 +3235,7 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                           <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
                             <Check className="w-3 h-3 text-emerald-600" /> Password Configured & Secured
                           </span>
-                          <p className="text-[10px] text-[#8D6E63] mt-0.5">
+                          <p className="text-[10px] text-slate-400 mt-0.5">
                             Stored securely hashed at rest. Use &quot;Set / Change Permanent Password&quot; below to issue or reveal credentials.
                           </p>
                         </div>
@@ -3257,7 +3257,7 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                                   'parent_full_copy'
                                 )
                               }
-                              className="w-full inline-flex items-center justify-center gap-2 bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold py-2.5 px-4 rounded-xl shadow transition"
+                              className="w-full inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold py-2.5 px-4 rounded-xl shadow transition"
                             >
                               {copiedCredsKey === 'parent_full_copy' ? (
                                 <Check className="w-4 h-4" />
@@ -3273,11 +3273,11 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                           {/* Set / Change Permanent Password for Parent */}
                           <form
                             onSubmit={(e) => handleResetParentPassword(e, parentId)}
-                            className="p-4 rounded-2xl border border-[#D7CCC8] space-y-3 bg-white"
+                            className="p-4 rounded-2xl border border-slate-200 space-y-3 bg-white"
                           >
                             <div className="flex items-center justify-between">
-                              <h3 className="text-xs font-bold text-[#4E342E] flex items-center gap-1.5">
-                                <RefreshCw className="w-3.5 h-3.5 text-[#8D6E63]" /> Set / Change Permanent Password
+                              <h3 className="text-xs font-bold text-blue-600 flex items-center gap-1.5">
+                                <RefreshCw className="w-3.5 h-3.5 text-slate-400" /> Set / Change Permanent Password
                               </h3>
                               <button
                                 type="button"
@@ -3285,27 +3285,27 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                                   setResetParentPasswordInput(generateStrongPassword('Parent'));
                                   setShowResetParentInputPassword(true);
                                 }}
-                                className="text-[11px] text-[#4E342E] hover:text-[#2D1E18] font-bold flex items-center gap-1 bg-[#F7F2EF] border border-[#D7CCC8] px-2 py-0.5 rounded-md hover:bg-[#EFEBE9] transition"
+                                className="text-[11px] text-blue-600 hover:text-slate-900 font-bold flex items-center gap-1 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded-md hover:bg-slate-100 transition"
                               >
-                                <Sparkles className="w-3 h-3 text-[#8D6E63]" /> Auto-generate
+                                <Sparkles className="w-3 h-3 text-slate-400" /> Auto-generate
                               </button>
                             </div>
 
                             <div className="relative">
-                              <Key className="w-4 h-4 text-[#8D6E63] absolute left-3 top-2.5" />
+                              <Key className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                               <input
                                 type={showResetParentInputPassword ? 'text' : 'password'}
                                 value={resetParentPasswordInput}
                                 onChange={(e) => setResetParentPasswordInput(e.target.value)}
                                 placeholder="Type new password (or click Auto-generate)..."
-                                className="w-full bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl pl-9 pr-16 py-2 text-xs font-mono text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63] select-text"
+                                className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-16 py-2 text-xs font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400 select-text"
                               />
                               <div className="absolute right-2.5 top-2 flex items-center gap-1.5">
                                 {resetParentPasswordInput && (
                                   <button
                                     type="button"
                                     onClick={() => copyCredsToClipboard(resetParentPasswordInput, 'input_parent_pass')}
-                                    className="p-0.5 text-[#8D6E63] hover:text-[#2D1E18] cursor-pointer"
+                                    className="p-0.5 text-slate-400 hover:text-slate-900 cursor-pointer"
                                     title="Copy password"
                                   >
                                     {copiedCredsKey === 'input_parent_pass' ? (
@@ -3318,7 +3318,7 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                                 <button
                                   type="button"
                                   onClick={() => setShowResetParentInputPassword(!showResetParentInputPassword)}
-                                  className="p-0.5 text-[#8D6E63] hover:text-[#2D1E18] cursor-pointer"
+                                  className="p-0.5 text-slate-400 hover:text-slate-900 cursor-pointer"
                                   title={showResetParentInputPassword ? 'Hide password' : 'Show password'}
                                 >
                                   {showResetParentInputPassword ? (
@@ -3330,7 +3330,7 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                               </div>
                             </div>
 
-                            <p className="text-[11px] text-[#6D4C41]">
+                            <p className="text-[11px] text-slate-500">
                               Updating this will immediately replace the parent login password. They can use this new
                               permanent password right away.
                             </p>
@@ -3339,7 +3339,7 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                               <button
                                 type="submit"
                                 disabled={credsResetLoading || !resetParentPasswordInput.trim()}
-                                className="inline-flex items-center gap-1.5 bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold px-4 py-2 rounded-xl shadow transition disabled:opacity-50"
+                                className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-xl shadow transition disabled:opacity-50"
                               >
                                 {credsResetLoading ? 'Saving...' : 'Save Permanent Password'}
                               </button>
@@ -3361,7 +3361,7 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                 <button
                   type="button"
                   onClick={() => setViewingStudentCreds(null)}
-                  className="px-4 py-2 text-xs font-semibold text-[#6D4C41] hover:text-[#2D1E18] cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-slate-500 hover:text-slate-900 cursor-pointer"
                 >
                   Close
                 </button>
@@ -3375,16 +3375,16 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
       {/* Assign Batch & Subjects Modal */}
       {assignBatchStudent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl max-w-lg w-full border border-[#D7CCC8] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 text-[#2D1E18]">
+          <div className="bg-white rounded-3xl max-w-lg w-full border border-slate-200 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 text-slate-900">
             {/* Modal Header */}
-            <div className="p-6 border-b border-[#EFEBE9] flex justify-between items-center bg-[#FDFBF7]">
+            <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-[#EFEBE9] text-[#4E342E] flex items-center justify-center">
-                  <Layers className="w-5 h-5 text-[#4E342E]" />
+                <div className="w-10 h-10 rounded-2xl bg-slate-100 text-blue-600 flex items-center justify-center">
+                  <Layers className="w-5 h-5 text-blue-600" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-[#2D1E18]">Assign Batch & Subjects</h2>
-                  <p className="text-xs text-[#6D4C41]">
+                  <h2 className="text-base font-bold text-slate-900">Assign Batch & Subjects</h2>
+                  <p className="text-xs text-slate-500">
                     {assignBatchStudent.firstName} {assignBatchStudent.lastName} ({assignBatchStudent.admissionNumber})
                   </p>
                 </div>
@@ -3392,7 +3392,7 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
               <button
                 type="button"
                 onClick={() => setAssignBatchStudent(null)}
-                className="text-[#8D6E63] hover:text-[#2D1E18] p-1.5 rounded-xl hover:bg-[#EFEBE9] transition"
+                className="text-slate-400 hover:text-slate-900 p-1.5 rounded-xl hover:bg-slate-100 transition"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -3407,14 +3407,14 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
             <form onSubmit={handleSaveBatchAssignment} className="p-6 space-y-5">
               {/* Batch Selection */}
               <div>
-                <label className="block text-xs font-bold text-[#4E342E] mb-1.5 uppercase tracking-wider">
+                <label className="block text-xs font-bold text-blue-600 mb-1.5 uppercase tracking-wider">
                   Select Academic Batch*
                 </label>
                 <select
                   required
                   value={selectedAssignBatchId}
                   onChange={(e) => handleBatchChangeInModal(e.target.value)}
-                  className="w-full bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] font-medium focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-slate-400"
                 >
                   <option value="">-- Choose an Academic Batch --</option>
                   {batches.map((b) => (
@@ -3423,7 +3423,7 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                     </option>
                   ))}
                 </select>
-                <p className="text-[11px] text-[#8D6E63] mt-1">
+                <p className="text-[11px] text-slate-400 mt-1">
                   Enrolling in a batch will link the student to the active class roster and timetable.
                 </p>
               </div>
@@ -3432,7 +3432,7 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
               {selectedAssignBatchId ? (
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <label className="block text-xs font-bold text-[#4E342E] uppercase tracking-wider">
+                    <label className="block text-xs font-bold text-blue-600 uppercase tracking-wider">
                       Select Subjects to Allocate
                     </label>
                     {(() => {
@@ -3450,7 +3450,7 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                               setSelectedAssignSubjectIds(allIds);
                             }
                           }}
-                          className="text-[11px] text-[#6D4C41] hover:text-[#2D1E18] font-semibold underline"
+                          className="text-[11px] text-slate-500 hover:text-slate-900 font-semibold underline"
                         >
                           {allSelected ? 'Deselect All' : 'Select All'}
                         </button>
@@ -3463,7 +3463,7 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                     const subjects = curBatch?.batchSubjects || [];
                     if (subjects.length === 0) {
                       return (
-                        <div className="p-3.5 rounded-xl bg-[#F7F2EF] border border-[#D7CCC8] text-[#8D6E63] text-xs">
+                        <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-400 text-xs">
                           No subjects are configured inside this batch yet.
                         </div>
                       );
@@ -3479,8 +3479,8 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                               key={subId}
                               className={`flex items-center justify-between p-2.5 rounded-xl border cursor-pointer transition select-none ${
                                 isChecked
-                                  ? 'bg-amber-50/70 border-amber-300 text-[#4E342E]'
-                                  : 'bg-[#FDFBF7] border-[#D7CCC8] text-[#6D4C41] hover:bg-[#F7F2EF]'
+                                  ? 'bg-amber-50/70 border-amber-300 text-blue-600'
+                                  : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-50'
                               }`}
                             >
                               <div className="flex items-center gap-2.5">
@@ -3488,12 +3488,12 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                                   type="checkbox"
                                   checked={isChecked}
                                   onChange={() => toggleSubjectAllocation(subId)}
-                                  className="rounded border-[#D7CCC8] text-[#4E342E] focus:ring-[#8D6E63]"
+                                  className="rounded border-slate-200 text-blue-600 focus:ring-slate-400"
                                 />
                                 <span className="text-xs font-semibold">{subName}</span>
                               </div>
                               {bs.schedule && (
-                                <span className="text-[10px] text-[#8D6E63] font-mono">
+                                <span className="text-[10px] text-slate-400 font-mono">
                                   {bs.schedule}
                                 </span>
                               )}
@@ -3505,24 +3505,24 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                   })()}
                 </div>
               ) : (
-                <div className="p-4 rounded-xl bg-[#F7F2EF] border border-[#D7CCC8] text-xs text-[#8D6E63] text-center">
+                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-400 text-center">
                   Please select an academic batch above to view and allocate subjects.
                 </div>
               )}
 
               {/* Action Buttons */}
-              <div className="pt-4 border-t border-[#EFEBE9] flex justify-end gap-2.5">
+              <div className="pt-4 border-t border-slate-100 flex justify-end gap-2.5">
                 <button
                   type="button"
                   onClick={() => setAssignBatchStudent(null)}
-                  className="px-4 py-2 text-xs font-semibold text-[#6D4C41] hover:text-[#2D1E18]"
+                  className="px-4 py-2 text-xs font-semibold text-slate-500 hover:text-slate-900"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={assignBatchLoading || !selectedAssignBatchId}
-                  className="inline-flex items-center gap-1.5 bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold px-5 py-2.5 rounded-xl shadow-md transition disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-5 py-2.5 rounded-xl shadow-md transition disabled:opacity-50"
                 >
                   {assignBatchLoading ? (
                     <>
@@ -3541,21 +3541,21 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
       {/* Edit Student Modal */}
       {editingStudent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
-          <div className="bg-white border border-[#D7CCC8] rounded-3xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl text-[#2D1E18] overflow-hidden">
+          <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl text-slate-900 overflow-hidden">
             {/* Header */}
-            <div className="p-5 border-b border-[#EFEBE9] bg-[#FDFBF7] flex items-center justify-between">
+            <div className="p-5 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-[#4E342E] text-white flex items-center justify-center shadow-sm">
+                <div className="w-10 h-10 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
                   <Pencil className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-[#2D1E18] flex items-center gap-2">
+                  <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
                     Edit Student Profile
-                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#EFEBE9] text-[#4E342E] border border-[#D7CCC8]">
+                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-100 text-blue-600 border border-slate-200">
                       {editingStudent.admissionNumber}
                     </span>
                   </h2>
-                  <p className="text-xs text-[#6D4C41]">
+                  <p className="text-xs text-slate-500">
                     Update personal information, batch enrollment, subjects, and parent contact details
                   </p>
                 </div>
@@ -3563,7 +3563,7 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
               <button
                 type="button"
                 onClick={() => setEditingStudent(null)}
-                className="text-[#8D6E63] hover:text-[#2D1E18] p-1.5 rounded-xl hover:bg-[#EFEBE9] transition"
+                className="text-slate-400 hover:text-slate-900 p-1.5 rounded-xl hover:bg-slate-100 transition"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -3579,13 +3579,13 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
               )}
 
               {/* Student Photo */}
-              <div className="p-4 rounded-2xl bg-[#FDFBF7] border border-[#D7CCC8] flex items-center gap-4">
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-4">
                 <div className="relative shrink-0">
                   {editPhotoPreview ? (
                     <img
                       src={editPhotoPreview}
                       alt="Student"
-                      className="w-16 h-16 rounded-2xl object-cover border-2 border-[#8D6E63] shadow-sm"
+                      className="w-16 h-16 rounded-2xl object-cover border-2 border-slate-400 shadow-sm"
                     />
                   ) : (
                     <StudentAvatar
@@ -3593,16 +3593,16 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                       photoUrl={editingStudent.photoUrl}
                       name={`${editingStudent.firstName} ${editingStudent.lastName}`}
                       size="lg"
-                      className="w-16 h-16 rounded-2xl border-2 border-[#D7CCC8]"
+                      className="w-16 h-16 rounded-2xl border-2 border-slate-200"
                     />
                   )}
                 </div>
                 <div className="flex-1 space-y-1">
-                  <span className="text-xs font-bold text-[#4E342E] block">Student Photograph</span>
-                  <p className="text-[11px] text-[#8D6E63]">
+                  <span className="text-xs font-bold text-blue-600 block">Student Photograph</span>
+                  <p className="text-[11px] text-slate-400">
                     Upload an updated JPG, PNG, or WebP photo (max 5MB)
                   </p>
-                  <label className="cursor-pointer px-3 py-1.5 rounded-xl bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold shadow-sm transition inline-flex items-center gap-1.5">
+                  <label className="cursor-pointer px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition inline-flex items-center gap-1.5">
                     <Camera className="w-3.5 h-3.5" />
                     <span>Choose New Photo</span>
                     <input
@@ -3617,12 +3617,12 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
 
               {/* Section 1: Basic Information */}
               <div className="space-y-3">
-                <h3 className="text-xs font-bold text-[#4E342E] uppercase tracking-wider flex items-center gap-1.5">
+                <h3 className="text-xs font-bold text-blue-600 uppercase tracking-wider flex items-center gap-1.5">
                   <User className="w-3.5 h-3.5" /> Basic Information
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
-                    <label className="block text-xs font-bold text-[#4E342E] mb-1">
+                    <label className="block text-xs font-bold text-blue-600 mb-1">
                       First Name <span className="text-rose-500">*</span>
                     </label>
                     <input
@@ -3630,11 +3630,11 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                       required
                       value={editFormData.firstName}
                       onChange={(e) => setEditFormData({ ...editFormData, firstName: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl bg-white border border-[#D7CCC8] text-[#2D1E18] text-xs focus:ring-1 focus:ring-[#8D6E63] focus:border-[#8D6E63]"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs focus:ring-1 focus:ring-slate-400 focus:border-slate-400"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#4E342E] mb-1">
+                    <label className="block text-xs font-bold text-blue-600 mb-1">
                       Last Name <span className="text-rose-500">*</span>
                     </label>
                     <input
@@ -3642,11 +3642,11 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                       required
                       value={editFormData.lastName}
                       onChange={(e) => setEditFormData({ ...editFormData, lastName: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl bg-white border border-[#D7CCC8] text-[#2D1E18] text-xs focus:ring-1 focus:ring-[#8D6E63] focus:border-[#8D6E63]"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs focus:ring-1 focus:ring-slate-400 focus:border-slate-400"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#4E342E] mb-1">
+                    <label className="block text-xs font-bold text-blue-600 mb-1">
                       Student Phone Number
                     </label>
                     <input
@@ -3654,11 +3654,11 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                       value={editFormData.studentPhone}
                       onChange={(e) => setEditFormData({ ...editFormData, studentPhone: e.target.value })}
                       placeholder="e.g. +91 9876543210"
-                      className="w-full px-3 py-2 rounded-xl bg-white border border-[#D7CCC8] text-[#2D1E18] text-xs focus:ring-1 focus:ring-[#8D6E63] focus:border-[#8D6E63]"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs focus:ring-1 focus:ring-slate-400 focus:border-slate-400"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#4E342E] mb-1">
+                    <label className="block text-xs font-bold text-blue-600 mb-1">
                       Student Email Address
                     </label>
                     <input
@@ -3666,28 +3666,28 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                       value={editFormData.studentEmail}
                       onChange={(e) => setEditFormData({ ...editFormData, studentEmail: e.target.value })}
                       placeholder="student@example.com"
-                      className="w-full px-3 py-2 rounded-xl bg-white border border-[#D7CCC8] text-[#2D1E18] text-xs focus:ring-1 focus:ring-[#8D6E63] focus:border-[#8D6E63]"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs focus:ring-1 focus:ring-slate-400 focus:border-slate-400"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#4E342E] mb-1">
+                    <label className="block text-xs font-bold text-blue-600 mb-1">
                       Date of Birth
                     </label>
                     <input
                       type="date"
                       value={editFormData.dob}
                       onChange={(e) => setEditFormData({ ...editFormData, dob: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl bg-white border border-[#D7CCC8] text-[#2D1E18] text-xs focus:ring-1 focus:ring-[#8D6E63] focus:border-[#8D6E63]"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs focus:ring-1 focus:ring-slate-400 focus:border-slate-400"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#4E342E] mb-1">
+                    <label className="block text-xs font-bold text-blue-600 mb-1">
                       Gender
                     </label>
                     <select
                       value={editFormData.gender}
                       onChange={(e) => setEditFormData({ ...editFormData, gender: e.target.value as any })}
-                      className="w-full px-3 py-2 rounded-xl bg-white border border-[#D7CCC8] text-[#2D1E18] text-xs focus:ring-1 focus:ring-[#8D6E63] focus:border-[#8D6E63]"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs focus:ring-1 focus:ring-slate-400 focus:border-slate-400"
                     >
                       <option value="MALE">Male</option>
                       <option value="FEMALE">Female</option>
@@ -3695,13 +3695,13 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                     </select>
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-bold text-[#4E342E] mb-1">
+                    <label className="block text-xs font-bold text-blue-600 mb-1">
                       Blood Group
                     </label>
                     <select
                       value={editFormData.bloodGroup}
                       onChange={(e) => setEditFormData({ ...editFormData, bloodGroup: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl bg-white border border-[#D7CCC8] text-[#2D1E18] text-xs focus:ring-1 focus:ring-[#8D6E63] focus:border-[#8D6E63]"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs focus:ring-1 focus:ring-slate-400 focus:border-slate-400"
                     >
                       <option value="">Select Blood Group (Optional)</option>
                       <option value="A+">A+</option>
@@ -3718,18 +3718,18 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
               </div>
 
               {/* Section 2: Academic Batch & Subjects */}
-              <div className="space-y-3 pt-3 border-t border-[#EFEBE9]">
-                <h3 className="text-xs font-bold text-[#4E342E] uppercase tracking-wider flex items-center gap-1.5">
+              <div className="space-y-3 pt-3 border-t border-slate-100">
+                <h3 className="text-xs font-bold text-blue-600 uppercase tracking-wider flex items-center gap-1.5">
                   <Layers className="w-3.5 h-3.5" /> Academic Batch & Subject Allocations
                 </h3>
                 <div>
-                  <label className="block text-xs font-bold text-[#4E342E] mb-1">
+                  <label className="block text-xs font-bold text-blue-600 mb-1">
                     Academic Batch
                   </label>
                   <select
                     value={editFormData.batchId}
                     onChange={(e) => handleEditBatchChange(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-white border border-[#D7CCC8] text-[#2D1E18] text-xs focus:ring-1 focus:ring-[#8D6E63] focus:border-[#8D6E63]"
+                    className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs focus:ring-1 focus:ring-slate-400 focus:border-slate-400"
                   >
                     <option value="">-- No Batch Assigned --</option>
                     {batches.map((b) => (
@@ -3743,7 +3743,7 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                 {editFormData.batchId && (
                   <div className="space-y-2 pt-1">
                     <div className="flex items-center justify-between">
-                      <label className="block text-[11px] font-bold text-[#4E342E] uppercase tracking-wider">
+                      <label className="block text-[11px] font-bold text-blue-600 uppercase tracking-wider">
                         Select Subjects to Allocate
                       </label>
                       {(() => {
@@ -3761,7 +3761,7 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                                 setEditFormData((prev) => ({ ...prev, subjectIds: allIds }));
                               }
                             }}
-                            className="text-[11px] text-[#6D4C41] hover:text-[#2D1E18] font-semibold underline"
+                            className="text-[11px] text-slate-500 hover:text-slate-900 font-semibold underline"
                           >
                             {allSelected ? 'Deselect All' : 'Select All'}
                           </button>
@@ -3774,7 +3774,7 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                       const subjects = curBatch?.batchSubjects || [];
                       if (subjects.length === 0) {
                         return (
-                          <div className="p-3 rounded-xl bg-[#F7F2EF] border border-[#D7CCC8] text-[#8D6E63] text-xs">
+                          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-400 text-xs">
                             No subjects configured in this batch.
                           </div>
                         );
@@ -3790,8 +3790,8 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                                 key={subId}
                                 className={`flex items-center justify-between p-2.5 rounded-xl border cursor-pointer transition select-none ${
                                   isChecked
-                                    ? 'bg-amber-50/70 border-amber-300 text-[#4E342E]'
-                                    : 'bg-[#FDFBF7] border-[#D7CCC8] text-[#6D4C41] hover:bg-[#F7F2EF]'
+                                    ? 'bg-amber-50/70 border-amber-300 text-blue-600'
+                                    : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-50'
                                 }`}
                               >
                                 <div className="flex items-center gap-2.5">
@@ -3799,12 +3799,12 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                                     type="checkbox"
                                     checked={isChecked}
                                     onChange={() => toggleEditSubject(subId)}
-                                    className="rounded border-[#D7CCC8] text-[#4E342E] focus:ring-[#8D6E63]"
+                                    className="rounded border-slate-200 text-blue-600 focus:ring-slate-400"
                                   />
                                   <span className="text-xs font-semibold">{subName}</span>
                                 </div>
                                 {bs.schedule && (
-                                  <span className="text-[10px] text-[#8D6E63] font-mono">
+                                  <span className="text-[10px] text-slate-400 font-mono">
                                     {bs.schedule}
                                   </span>
                                 )}
@@ -3819,13 +3819,13 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
               </div>
 
               {/* Section 3: Parent / Guardian Details */}
-              <div className="space-y-3 pt-3 border-t border-[#EFEBE9]">
-                <h3 className="text-xs font-bold text-[#4E342E] uppercase tracking-wider flex items-center gap-1.5">
+              <div className="space-y-3 pt-3 border-t border-slate-100">
+                <h3 className="text-xs font-bold text-blue-600 uppercase tracking-wider flex items-center gap-1.5">
                   <Users className="w-3.5 h-3.5" /> Parent / Guardian Details
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
-                    <label className="block text-xs font-bold text-[#4E342E] mb-1">
+                    <label className="block text-xs font-bold text-blue-600 mb-1">
                       Parent / Guardian Name
                     </label>
                     <input
@@ -3833,17 +3833,17 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                       value={editFormData.parentFullName}
                       onChange={(e) => setEditFormData({ ...editFormData, parentFullName: e.target.value })}
                       placeholder="e.g. Ramesh Kumar"
-                      className="w-full px-3 py-2 rounded-xl bg-white border border-[#D7CCC8] text-[#2D1E18] text-xs focus:ring-1 focus:ring-[#8D6E63] focus:border-[#8D6E63]"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs focus:ring-1 focus:ring-slate-400 focus:border-slate-400"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#4E342E] mb-1">
+                    <label className="block text-xs font-bold text-blue-600 mb-1">
                       Relationship
                     </label>
                     <select
                       value={editFormData.parentRelationship}
                       onChange={(e) => setEditFormData({ ...editFormData, parentRelationship: e.target.value as any })}
-                      className="w-full px-3 py-2 rounded-xl bg-white border border-[#D7CCC8] text-[#2D1E18] text-xs focus:ring-1 focus:ring-[#8D6E63] focus:border-[#8D6E63]"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs focus:ring-1 focus:ring-slate-400 focus:border-slate-400"
                     >
                       <option value="FATHER">Father</option>
                       <option value="MOTHER">Mother</option>
@@ -3851,7 +3851,7 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#4E342E] mb-1">
+                    <label className="block text-xs font-bold text-blue-600 mb-1">
                       Parent Mobile Number
                     </label>
                     <input
@@ -3859,11 +3859,11 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                       value={editFormData.parentPhone}
                       onChange={(e) => setEditFormData({ ...editFormData, parentPhone: e.target.value })}
                       placeholder="e.g. +91 9876543210"
-                      className="w-full px-3 py-2 rounded-xl bg-white border border-[#D7CCC8] text-[#2D1E18] text-xs focus:ring-1 focus:ring-[#8D6E63] focus:border-[#8D6E63]"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs focus:ring-1 focus:ring-slate-400 focus:border-slate-400"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#4E342E] mb-1">
+                    <label className="block text-xs font-bold text-blue-600 mb-1">
                       Parent Email Address
                     </label>
                     <input
@@ -3871,15 +3871,15 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                       value={editFormData.parentEmail}
                       onChange={(e) => setEditFormData({ ...editFormData, parentEmail: e.target.value })}
                       placeholder="parent@example.com"
-                      className="w-full px-3 py-2 rounded-xl bg-white border border-[#D7CCC8] text-[#2D1E18] text-xs focus:ring-1 focus:ring-[#8D6E63] focus:border-[#8D6E63]"
+                      className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs focus:ring-1 focus:ring-slate-400 focus:border-slate-400"
                     />
                   </div>
                 </div>
               </div>
 
               {/* Section 4: Notes / Remarks */}
-              <div className="space-y-3 pt-3 border-t border-[#EFEBE9]">
-                <label className="block text-xs font-bold text-[#4E342E] uppercase tracking-wider">
+              <div className="space-y-3 pt-3 border-t border-slate-100">
+                <label className="block text-xs font-bold text-blue-600 uppercase tracking-wider">
                   Remarks / Medical Notes
                 </label>
                 <textarea
@@ -3887,24 +3887,24 @@ Please keep credentials safe. Passwords must be changed upon first login.`;
                   value={editFormData.notes}
                   onChange={(e) => setEditFormData({ ...editFormData, notes: e.target.value })}
                   placeholder="Optional notes or remarks on the student..."
-                  className="w-full px-3 py-2 rounded-xl bg-white border border-[#D7CCC8] text-[#2D1E18] text-xs focus:ring-1 focus:ring-[#8D6E63] focus:border-[#8D6E63]"
+                  className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs focus:ring-1 focus:ring-slate-400 focus:border-slate-400"
                 />
               </div>
 
               {/* Action Buttons */}
-              <div className="pt-4 border-t border-[#EFEBE9] flex items-center justify-end gap-2.5">
+              <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-2.5">
                 <button
                   type="button"
                   onClick={() => setEditingStudent(null)}
                   disabled={editLoading}
-                  className="px-4 py-2 text-xs font-semibold text-[#6D4C41] hover:text-[#2D1E18] transition disabled:opacity-50"
+                  className="px-4 py-2 text-xs font-semibold text-slate-500 hover:text-slate-900 transition disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={editLoading || !editFormData.firstName || !editFormData.lastName}
-                  className="inline-flex items-center gap-1.5 bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold px-5 py-2.5 rounded-xl shadow-md transition disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-5 py-2.5 rounded-xl shadow-md transition disabled:opacity-50"
                 >
                   {editLoading ? (
                     <>

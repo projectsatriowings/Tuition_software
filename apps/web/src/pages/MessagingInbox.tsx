@@ -470,13 +470,13 @@ export const MessagingInbox: React.FC = () => {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-[#2D1E18] flex items-center gap-2.5">
-            <MessageSquare className="w-7 h-7 text-[#6D4C41]" />
+          <h1 className="text-2xl font-extrabold text-slate-900 flex items-center gap-2.5">
+            <MessageSquare className="w-7 h-7 text-slate-500" />
             <span>
               {isStudentUser ? 'Teacher Messages & Doubt Support' : 'Messages & Communication Center'}
             </span>
           </h1>
-          <p className="text-sm text-[#6D4C41] mt-1">
+          <p className="text-sm text-slate-500 mt-1">
             {isStudentUser
               ? 'Direct private channels with your batch teachers and faculty'
               : 'Separate private communication channels for Parents and Students'}
@@ -488,33 +488,33 @@ export const MessagingInbox: React.FC = () => {
             setShowNewModal(true);
             loadEligibleContacts();
           }}
-          className="flex items-center gap-2 px-4 py-2.5 bg-[#4E342E] hover:bg-[#3E2723] text-white rounded-2xl text-xs font-semibold shadow-md transition-all shrink-0 cursor-pointer"
+          className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl text-xs font-semibold shadow-md transition-all shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4" /> {isStudentUser ? 'Message a Teacher' : 'New Message'}
         </button>
       </div>
 
       {/* Main Messaging Layout */}
-      <div className="bg-white border border-[#D7CCC8] rounded-3xl shadow-sm h-[720px] flex flex-col md:flex-row overflow-hidden">
+      <div className="bg-white border border-slate-200 rounded-3xl shadow-sm h-[720px] flex flex-col md:flex-row overflow-hidden">
         {/* Left Column: Conversation Directory */}
-        <div className="w-full md:w-88 lg:w-96 border-r border-[#D7CCC8] flex flex-col bg-[#F7F2EF]/40 shrink-0">
+        <div className="w-full md:w-88 lg:w-96 border-r border-slate-200 flex flex-col bg-slate-50/40 shrink-0">
           {/* Search & Filter Bar */}
-          <div className="p-4 border-b border-[#D7CCC8] space-y-3 bg-white">
+          <div className="p-4 border-b border-slate-200 space-y-3 bg-white">
             <div className="relative">
-              <Search className="w-4 h-4 text-[#8D6E63] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 placeholder="Search parent, student, or admission #"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && loadConversations()}
-                className="w-full pl-9 pr-3 py-2 bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl text-xs text-[#2D1E18] placeholder-[#8D6E63] focus:outline-none focus:ring-2 focus:ring-[#6D4C41]"
+                className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-500"
               />
             </div>
 
             {/* Audience Separation Tabs (Parents vs Students) */}
             {!isStudentUser && (
-              <div className="grid grid-cols-3 gap-1 p-1 bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl">
+              <div className="grid grid-cols-3 gap-1 p-1 bg-slate-50 border border-slate-200 rounded-xl">
                 {(
                   [
                     { id: 'ALL', label: `All (${conversations.length})` },
@@ -528,8 +528,8 @@ export const MessagingInbox: React.FC = () => {
                     onClick={() => setAudienceFilter(tab.id)}
                     className={`py-1.5 px-2 text-[11px] font-bold rounded-lg transition-all cursor-pointer ${
                       audienceFilter === tab.id
-                        ? 'bg-[#4E342E] text-white shadow-xs'
-                        : 'text-[#6D4C41] hover:text-[#2D1E18] hover:bg-white/70'
+                        ? 'bg-blue-600 text-white shadow-xs'
+                        : 'text-slate-500 hover:text-slate-900 hover:bg-white/70'
                     }`}
                   >
                     {tab.label}
@@ -546,8 +546,8 @@ export const MessagingInbox: React.FC = () => {
                   onClick={() => setStatusFilter(mode)}
                   className={`px-3 py-1 text-[11px] font-semibold rounded-lg transition-all ${
                     statusFilter === mode
-                      ? 'bg-[#4E342E] text-white shadow-xs'
-                      : 'bg-[#F7F2EF] text-[#6D4C41] hover:bg-[#EFEBE9]'
+                      ? 'bg-blue-600 text-white shadow-xs'
+                      : 'bg-slate-50 text-slate-500 hover:bg-slate-100'
                   }`}
                 >
                   {mode === 'ALL' ? 'All Chats' : mode === 'UNREAD' ? 'Unread' : 'Read'}
@@ -556,7 +556,7 @@ export const MessagingInbox: React.FC = () => {
               <button
                 onClick={() => loadConversations()}
                 title="Refresh conversations"
-                className="ml-auto p-1 text-[#8D6E63] hover:text-[#4E342E] transition-colors"
+                className="ml-auto p-1 text-slate-400 hover:text-blue-600 transition-colors"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
               </button>
@@ -564,11 +564,11 @@ export const MessagingInbox: React.FC = () => {
           </div>
 
           {/* Conversations List */}
-          <div className="flex-1 overflow-y-auto divide-y divide-[#EFEBE9]">
+          <div className="flex-1 overflow-y-auto divide-y divide-slate-100">
             {loadingConvs ? (
               <div className="p-8 text-center space-y-2">
-                <Loader2 className="w-6 h-6 animate-spin text-[#6D4C41] mx-auto" />
-                <p className="text-xs text-[#8D6E63]">Loading active conversations...</p>
+                <Loader2 className="w-6 h-6 animate-spin text-slate-500 mx-auto" />
+                <p className="text-xs text-slate-400">Loading active conversations...</p>
               </div>
             ) : convError ? (
               <div className="p-6 text-center space-y-3">
@@ -576,18 +576,18 @@ export const MessagingInbox: React.FC = () => {
                 <p className="text-xs text-rose-700 font-medium">{convError}</p>
                 <button
                   onClick={() => loadConversations()}
-                  className="px-3 py-1.5 bg-[#4E342E] text-white text-xs rounded-xl"
+                  className="px-3 py-1.5 bg-blue-600 text-white text-xs rounded-xl"
                 >
                   Retry
                 </button>
               </div>
             ) : displayedConversations.length === 0 ? (
               <div className="p-8 text-center space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-[#D7CCC8]/30 flex items-center justify-center mx-auto text-[#6D4C41]">
+                <div className="w-12 h-12 rounded-2xl bg-slate-200/30 flex items-center justify-center mx-auto text-slate-500">
                   <MessageSquare className="w-6 h-6" />
                 </div>
-                <h4 className="text-xs font-bold text-[#2D1E18]">No conversations found</h4>
-                <p className="text-[11px] text-[#8D6E63] max-w-xs mx-auto">
+                <h4 className="text-xs font-bold text-slate-900">No conversations found</h4>
+                <p className="text-[11px] text-slate-400 max-w-xs mx-auto">
                   {statusFilter === 'UNREAD'
                     ? 'No unread messages right now.'
                     : audienceFilter === 'STUDENT'
@@ -601,7 +601,7 @@ export const MessagingInbox: React.FC = () => {
                     setShowNewModal(true);
                     loadEligibleContacts();
                   }}
-                  className="mt-2 px-3 py-1.5 bg-[#4E342E] text-white text-xs font-semibold rounded-xl hover:bg-[#3E2723]"
+                  className="mt-2 px-3 py-1.5 bg-blue-600 text-white text-xs font-semibold rounded-xl hover:bg-blue-700"
                 >
                   + New Conversation
                 </button>
@@ -625,7 +625,7 @@ export const MessagingInbox: React.FC = () => {
                     ? 'bg-sky-50 text-sky-700 border-sky-200'
                     : otherRole === 'PARENT'
                     ? 'bg-amber-50 text-amber-800 border-amber-200'
-                    : 'bg-[#EFEBE9] text-[#4E342E] border-[#D7CCC8]';
+                    : 'bg-slate-100 text-blue-600 border-slate-200';
 
                 return (
                   <button
@@ -633,19 +633,19 @@ export const MessagingInbox: React.FC = () => {
                     onClick={() => setSelectedConversation(conv)}
                     className={`w-full p-4 text-left transition-all flex items-start gap-3.5 ${
                       isSelected
-                        ? 'bg-[#4E342E]/10 border-l-4 border-[#4E342E]'
+                        ? 'bg-blue-600/10 border-l-4 border-blue-600'
                         : 'hover:bg-white'
                     }`}
                   >
                     {/* Avatar */}
-                    <div className="w-10 h-10 rounded-2xl bg-[#4E342E]/15 text-[#4E342E] border border-[#D7CCC8] flex items-center justify-center font-bold text-sm shrink-0">
+                    <div className="w-10 h-10 rounded-2xl bg-blue-600/15 text-blue-600 border border-slate-200 flex items-center justify-center font-bold text-sm shrink-0">
                       {contactUser?.fullName?.[0] || 'U'}
                     </div>
 
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-1">
                         <div className="flex items-center gap-1.5 min-w-0">
-                          <span className="font-bold text-[#2D1E18] text-xs truncate">
+                          <span className="font-bold text-slate-900 text-xs truncate">
                             {contactUser?.fullName || 'User'}
                           </span>
                           <span
@@ -655,7 +655,7 @@ export const MessagingInbox: React.FC = () => {
                           </span>
                         </div>
                         {conv.lastMessage && (
-                          <span className="text-[10px] text-[#8D6E63] font-mono shrink-0">
+                          <span className="text-[10px] text-slate-400 font-mono shrink-0">
                             {formatTime(conv.lastMessage.createdAt)}
                           </span>
                         )}
@@ -664,10 +664,10 @@ export const MessagingInbox: React.FC = () => {
                       {/* Student & Batch Context */}
                       {student && (
                         <div className="flex items-center gap-1.5 mt-0.5">
-                          <span className="text-[11px] font-semibold text-[#6D4C41] truncate">
+                          <span className="text-[11px] font-semibold text-slate-500 truncate">
                             {student.fullName}
                           </span>
-                          <span className="text-[10px] text-[#8D6E63] font-mono bg-[#EFEBE9] px-1.5 py-0.2 rounded">
+                          <span className="text-[10px] text-slate-400 font-mono bg-slate-100 px-1.5 py-0.2 rounded">
                             {student.admissionNumber}
                           </span>
                         </div>
@@ -675,18 +675,18 @@ export const MessagingInbox: React.FC = () => {
 
                       {/* Last message preview */}
                       <div className="flex items-center justify-between mt-1 gap-2">
-                        <p className="text-[11px] text-[#8D6E63] truncate">
+                        <p className="text-[11px] text-slate-400 truncate">
                           {conv.lastMessage ? (
                             conv.lastMessage.attachmentType === 'AUDIO' ? (
-                              <span className="flex items-center gap-1 text-[#6D4C41] font-medium">
+                              <span className="flex items-center gap-1 text-slate-500 font-medium">
                                 <Volume2 className="w-3 h-3" /> Voice message
                               </span>
                             ) : conv.lastMessage.attachmentType === 'IMAGE' ? (
-                              <span className="flex items-center gap-1 text-[#6D4C41] font-medium">
+                              <span className="flex items-center gap-1 text-slate-500 font-medium">
                                 <ImageIcon className="w-3 h-3" /> Image attachment
                               </span>
                             ) : conv.lastMessage.attachmentType === 'DOCUMENT' ? (
-                              <span className="flex items-center gap-1 text-[#6D4C41] font-medium">
+                              <span className="flex items-center gap-1 text-slate-500 font-medium">
                                 <FileText className="w-3 h-3" /> Document
                               </span>
                             ) : (
@@ -698,7 +698,7 @@ export const MessagingInbox: React.FC = () => {
                         </p>
 
                         {conv.unreadCount > 0 && (
-                          <span className="px-1.5 py-0.5 bg-[#4E342E] text-white text-[10px] font-bold rounded-full shrink-0">
+                          <span className="px-1.5 py-0.5 bg-blue-600 text-white text-[10px] font-bold rounded-full shrink-0">
                             {conv.unreadCount}
                           </span>
                         )}
@@ -716,23 +716,23 @@ export const MessagingInbox: React.FC = () => {
           {selectedConversation ? (
             <>
               {/* Chat Header */}
-              <div className="p-4 border-b border-[#D7CCC8] bg-white flex items-center justify-between shadow-xs">
+              <div className="p-4 border-b border-slate-200 bg-white flex items-center justify-between shadow-xs">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-2xl bg-[#4E342E] text-white flex items-center justify-center font-bold text-sm shrink-0">
+                  <div className="w-10 h-10 rounded-2xl bg-blue-600 text-white flex items-center justify-center font-bold text-sm shrink-0">
                     {(selectedConversation.parent?.fullName || selectedConversation.otherUser?.fullName)?.[0] || 'P'}
                   </div>
                   <div className="min-w-0">
-                    <h3 className="font-bold text-[#2D1E18] text-sm truncate">
+                    <h3 className="font-bold text-slate-900 text-sm truncate">
                       {selectedConversation.parent?.fullName || selectedConversation.otherUser?.fullName || 'Guardian'}
                     </h3>
-                    <div className="flex items-center gap-2 text-[11px] text-[#6D4C41] truncate">
+                    <div className="flex items-center gap-2 text-[11px] text-slate-500 truncate">
                       {selectedConversation.student && (
                         <span>
                           Student: <strong>{selectedConversation.student.fullName}</strong> ({selectedConversation.student.admissionNumber})
                         </span>
                       )}
                       {selectedConversation.batch?.name && (
-                        <span className="bg-[#F7F2EF] px-2 py-0.5 rounded text-[10px] font-semibold text-[#4E342E]">
+                        <span className="bg-slate-50 px-2 py-0.5 rounded text-[10px] font-semibold text-blue-600">
                           {selectedConversation.batch.name}
                         </span>
                       )}
@@ -751,8 +751,8 @@ export const MessagingInbox: React.FC = () => {
               {/* Message History Body */}
               <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
                 {loadingMessages ? (
-                  <div className="h-full flex items-center justify-center text-xs text-[#8D6E63] gap-2">
-                    <Loader2 className="w-5 h-5 animate-spin text-[#6D4C41]" />
+                  <div className="h-full flex items-center justify-center text-xs text-slate-400 gap-2">
+                    <Loader2 className="w-5 h-5 animate-spin text-slate-500" />
                     <span>Loading message history...</span>
                   </div>
                 ) : messageError ? (
@@ -760,9 +760,9 @@ export const MessagingInbox: React.FC = () => {
                     {messageError}
                   </div>
                 ) : messages.length === 0 ? (
-                  <div className="h-full flex flex-col items-center justify-center text-[#8D6E63] text-xs space-y-2">
-                    <MessageSquare className="w-8 h-8 text-[#BCAAA4]" />
-                    <p className="font-semibold text-[#4E342E]">No messages exchanged yet</p>
+                  <div className="h-full flex flex-col items-center justify-center text-slate-400 text-xs space-y-2">
+                    <MessageSquare className="w-8 h-8 text-slate-300" />
+                    <p className="font-semibold text-blue-600">No messages exchanged yet</p>
                     <p className="text-[11px] max-w-xs text-center">
                       Send a message, share student progress updates, or attach homework instructions.
                     </p>
@@ -792,20 +792,20 @@ export const MessagingInbox: React.FC = () => {
                         <div
                           className={`max-w-[85%] sm:max-w-md p-3.5 rounded-2xl text-xs space-y-2 shadow-sm ${
                             isMe
-                              ? 'bg-[#4E342E] text-white rounded-br-none'
-                              : 'bg-[#F7F2EF] text-[#2D1E18] rounded-bl-none border border-[#D7CCC8]'
+                              ? 'bg-blue-600 text-white rounded-br-none'
+                              : 'bg-slate-50 text-slate-900 rounded-bl-none border border-slate-200'
                           }`}
                         >
                           <div className="flex items-center gap-2">
                             <span
                               className={`text-[10px] font-semibold ${
-                                isMe ? 'text-[#D7CCC8]' : 'text-[#4E342E]'
+                                isMe ? 'text-slate-200' : 'text-blue-600'
                               }`}
                             >
                               {isMe ? 'You' : msg.sender?.fullName || 'Parent'}
                             </span>
                             {!isMe && (
-                              <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-white border border-[#D7CCC8] text-[#6D4C41]">
+                              <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-white border border-slate-200 text-slate-500">
                                 {roleBadgeLabel}
                               </span>
                             )}
@@ -847,7 +847,7 @@ export const MessagingInbox: React.FC = () => {
                               className={`w-full text-left flex items-center gap-2.5 p-2.5 rounded-xl border transition-all cursor-pointer ${
                                 isMe
                                   ? 'bg-white/10 border-white/20 hover:bg-white/20 text-white'
-                                  : 'bg-white border-[#D7CCC8] hover:bg-[#EFEBE9] text-[#2D1E18]'
+                                  : 'bg-white border-slate-200 hover:bg-slate-100 text-slate-900'
                               }`}
                             >
                               <FileText className="w-5 h-5 shrink-0" />
@@ -868,7 +868,7 @@ export const MessagingInbox: React.FC = () => {
                         </div>
 
                         {/* Timestamp & read receipt */}
-                        <div className="flex items-center gap-1.5 text-[10px] text-[#8D6E63] mt-1 px-1 font-mono">
+                        <div className="flex items-center gap-1.5 text-[10px] text-slate-400 mt-1 px-1 font-mono">
                           <span>{formatTime(msg.createdAt)}</span>
                           {isMe && (
                             msg.isReadByRecipient ? (
@@ -877,7 +877,7 @@ export const MessagingInbox: React.FC = () => {
                                 <span>Read</span>
                               </span>
                             ) : (
-                              <span className="flex items-center gap-0.5 text-[10px] text-[#8D6E63]" title="Delivered">
+                              <span className="flex items-center gap-0.5 text-[10px] text-slate-400" title="Delivered">
                                 <Check className="w-3.5 h-3.5" />
                                 <span>Delivered</span>
                               </span>
@@ -901,7 +901,7 @@ export const MessagingInbox: React.FC = () => {
 
               {/* Active Voice Recording Bar */}
               {isRecording ? (
-                <div className="p-4 border-t border-[#D7CCC8] bg-gradient-to-r from-rose-50 via-white to-rose-50 flex items-center justify-between gap-4">
+                <div className="p-4 border-t border-slate-200 bg-gradient-to-r from-rose-50 via-white to-rose-50 flex items-center justify-between gap-4">
                   <div className="flex items-center gap-2.5 shrink-0">
                     <span className="w-3 h-3 rounded-full bg-rose-600 animate-ping" />
                     <span className="text-xs font-bold text-rose-800 font-mono">
@@ -928,7 +928,7 @@ export const MessagingInbox: React.FC = () => {
                     <button
                       type="button"
                       onClick={cancelRecording}
-                      className="px-3 py-1.5 text-xs text-[#6D4C41] hover:bg-rose-100 rounded-xl"
+                      className="px-3 py-1.5 text-xs text-slate-500 hover:bg-rose-100 rounded-xl"
                     >
                       Cancel
                     </button>
@@ -945,7 +945,7 @@ export const MessagingInbox: React.FC = () => {
                 /* Standard Message Input Bar */
                 <form
                   onSubmit={handleSendMessage}
-                  className="p-3 sm:p-4 border-t border-[#D7CCC8] bg-white flex items-center gap-2 sm:gap-3"
+                  className="p-3 sm:p-4 border-t border-slate-200 bg-white flex items-center gap-2 sm:gap-3"
                 >
                   {/* Hidden file inputs */}
                   <input
@@ -974,12 +974,12 @@ export const MessagingInbox: React.FC = () => {
                   />
 
                   {/* Attachment Buttons */}
-                  <div className="flex items-center gap-1 text-[#8D6E63]">
+                  <div className="flex items-center gap-1 text-slate-400">
                     <button
                       type="button"
                       onClick={() => imageInputRef.current?.click()}
                       title="Attach photo"
-                      className="p-2 hover:bg-[#F7F2EF] rounded-xl hover:text-[#4E342E] transition-colors"
+                      className="p-2 hover:bg-slate-50 rounded-xl hover:text-blue-600 transition-colors"
                     >
                       <ImageIcon className="w-4 h-4" />
                     </button>
@@ -987,7 +987,7 @@ export const MessagingInbox: React.FC = () => {
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
                       title="Attach PDF Document"
-                      className="p-2 hover:bg-[#F7F2EF] rounded-xl hover:text-[#4E342E] transition-colors"
+                      className="p-2 hover:bg-slate-50 rounded-xl hover:text-blue-600 transition-colors"
                     >
                       <Paperclip className="w-4 h-4" />
                     </button>
@@ -995,7 +995,7 @@ export const MessagingInbox: React.FC = () => {
                       type="button"
                       onClick={startRecording}
                       title="Record Voice Note"
-                      className="p-2 hover:bg-[#F7F2EF] rounded-xl hover:text-rose-600 transition-colors"
+                      className="p-2 hover:bg-slate-50 rounded-xl hover:text-rose-600 transition-colors"
                     >
                       <Mic className="w-4 h-4" />
                     </button>
@@ -1007,14 +1007,14 @@ export const MessagingInbox: React.FC = () => {
                     placeholder={isStudentUser ? 'Type your message to teacher...' : 'Type your message...'}
                     value={messageBody}
                     onChange={(e) => setMessageBody(e.target.value)}
-                    className="flex-1 bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-4 py-2.5 text-xs sm:text-sm text-[#2D1E18] placeholder-[#8D6E63] focus:outline-none focus:ring-2 focus:ring-[#6D4C41]"
+                    className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-500"
                   />
 
                   {/* Send Button */}
                   <button
                     type="submit"
                     disabled={sending || !messageBody.trim()}
-                    className="p-2.5 bg-[#4E342E] hover:bg-[#3E2723] text-white rounded-xl shadow-sm disabled:opacity-50 transition-all shrink-0"
+                    className="p-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-sm disabled:opacity-50 transition-all shrink-0"
                   >
                     {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                   </button>
@@ -1022,11 +1022,11 @@ export const MessagingInbox: React.FC = () => {
               )}
             </>
           ) : (
-            <div className="h-full flex flex-col items-center justify-center p-8 text-center text-[#8D6E63] text-xs space-y-3">
-              <div className="w-16 h-16 rounded-3xl bg-[#D7CCC8]/30 flex items-center justify-center text-[#6D4C41]">
+            <div className="h-full flex flex-col items-center justify-center p-8 text-center text-slate-400 text-xs space-y-3">
+              <div className="w-16 h-16 rounded-3xl bg-slate-200/30 flex items-center justify-center text-slate-500">
                 <MessageSquare className="w-8 h-8" />
               </div>
-              <h3 className="text-sm font-bold text-[#2D1E18]">Select a conversation to start chatting</h3>
+              <h3 className="text-sm font-bold text-slate-900">Select a conversation to start chatting</h3>
               <p className="text-[11px] max-w-sm">
                 Choose a parent message thread from the left directory, or start a new conversation regarding any student in your assigned batches.
               </p>
@@ -1035,7 +1035,7 @@ export const MessagingInbox: React.FC = () => {
                   setShowNewModal(true);
                   loadEligibleContacts();
                 }}
-                className="mt-2 px-4 py-2 bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold rounded-2xl shadow-sm"
+                className="mt-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-2xl shadow-sm"
               >
                 + Start New Message
               </button>
@@ -1047,14 +1047,14 @@ export const MessagingInbox: React.FC = () => {
       {/* New Conversation Modal (Direct Contact Picker) */}
       {showNewModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white border border-[#D7CCC8] rounded-3xl p-6 max-w-lg w-full space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#EFEBE9] pb-3">
+          <div className="bg-white border border-slate-200 rounded-3xl p-6 max-w-lg w-full space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <h2 className="text-lg font-bold text-[#2D1E18] flex items-center gap-2">
-                  <Plus className="w-5 h-5 text-[#6D4C41]" />
+                <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                  <Plus className="w-5 h-5 text-slate-500" />
                   {isStudentUser ? 'Message a Teacher / Faculty' : 'Message Parent or Student'}
                 </h2>
-                <p className="text-xs text-[#6D4C41] mt-0.5">
+                <p className="text-xs text-slate-500 mt-0.5">
                   {isStudentUser
                     ? 'Select a faculty member assigned to your enrolled batches'
                     : 'Select an authorized parent or student from your assigned batches'}
@@ -1062,7 +1062,7 @@ export const MessagingInbox: React.FC = () => {
               </div>
               <button
                 onClick={() => setShowNewModal(false)}
-                className="text-[#8D6E63] hover:text-[#2D1E18]"
+                className="text-slate-400 hover:text-slate-900"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1070,14 +1070,14 @@ export const MessagingInbox: React.FC = () => {
 
             {/* Separate Parents vs Students Tabs in New Message Modal */}
             {!isStudentUser && (
-              <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl">
+              <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-50 border border-slate-200 rounded-xl">
                 <button
                   type="button"
                   onClick={() => setModalContactTab('PARENT')}
                   className={`py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                     modalContactTab === 'PARENT'
-                      ? 'bg-[#4E342E] text-white shadow-xs'
-                      : 'text-[#6D4C41] hover:text-[#2D1E18]'
+                      ? 'bg-blue-600 text-white shadow-xs'
+                      : 'text-slate-500 hover:text-slate-900'
                   }`}
                 >
                   Parents / Guardians
@@ -1087,8 +1087,8 @@ export const MessagingInbox: React.FC = () => {
                   onClick={() => setModalContactTab('STUDENT')}
                   className={`py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                     modalContactTab === 'STUDENT'
-                      ? 'bg-[#4E342E] text-white shadow-xs'
-                      : 'text-[#6D4C41] hover:text-[#2D1E18]'
+                      ? 'bg-blue-600 text-white shadow-xs'
+                      : 'text-slate-500 hover:text-slate-900'
                   }`}
                 >
                   Students (Direct)
@@ -1098,25 +1098,25 @@ export const MessagingInbox: React.FC = () => {
 
             {/* Quick Contact Search */}
             <div className="relative">
-              <Search className="w-4 h-4 text-[#8D6E63] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 placeholder={isStudentUser ? 'Search teacher, subject, or batch...' : 'Search student or parent name...'}
                 value={contactSearch}
                 onChange={(e) => setContactSearch(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl text-xs text-[#2D1E18] focus:ring-2 focus:ring-[#6D4C41]"
+                className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:ring-2 focus:ring-slate-500"
               />
             </div>
 
             {/* Contact Cards List */}
             <div className="max-h-80 overflow-y-auto space-y-2 pr-1">
               {loadingContacts ? (
-                <div className="py-8 text-center text-xs text-[#8D6E63] flex items-center justify-center gap-2">
-                  <Loader2 className="w-4 h-4 animate-spin text-[#6D4C41]" />
+                <div className="py-8 text-center text-xs text-slate-400 flex items-center justify-center gap-2">
+                  <Loader2 className="w-4 h-4 animate-spin text-slate-500" />
                   <span>{isStudentUser ? 'Loading your batch teachers...' : 'Loading eligible students & parents...'}</span>
                 </div>
               ) : filteredContacts.length === 0 ? (
-                <div className="py-8 text-center text-xs text-[#8D6E63]">
+                <div className="py-8 text-center text-xs text-slate-400">
                   No eligible contacts found matching '{contactSearch}'.
                 </div>
               ) : (
@@ -1124,17 +1124,17 @@ export const MessagingInbox: React.FC = () => {
                   contact.contactType === 'TEACHER' ? (
                     <div
                       key={contact.teacherUserId}
-                      className="p-3.5 rounded-2xl border border-[#D7CCC8] bg-[#FAF8F6] hover:bg-white hover:border-[#6D4C41] transition-all flex items-center justify-between gap-3"
+                      className="p-3.5 rounded-2xl border border-slate-200 bg-[#FAF8F6] hover:bg-white hover:border-slate-500 transition-all flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-xs text-[#2D1E18]">{contact.teacherName}</span>
-                          <span className="text-[10px] text-[#6D4C41] bg-[#EFEBE9] px-1.5 py-0.5 rounded font-semibold">
+                          <span className="font-bold text-xs text-slate-900">{contact.teacherName}</span>
+                          <span className="text-[10px] text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded font-semibold">
                             {contact.designation || 'Faculty'}
                           </span>
                         </div>
-                        <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#8D6E63] mt-0.5">
-                          <span className="text-[#4E342E] font-medium">{contact.batchName}</span>
+                        <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400 mt-0.5">
+                          <span className="text-blue-600 font-medium">{contact.batchName}</span>
                           {Array.isArray(contact.subjects) && contact.subjects.length > 0 && (
                             <>
                               <span>&bull;</span>
@@ -1147,7 +1147,7 @@ export const MessagingInbox: React.FC = () => {
                       <button
                         onClick={() => handleStartChatWithContact(contact, 'TEACHER')}
                         disabled={startingChat}
-                        className="px-3.5 py-1.5 bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold rounded-xl shadow-xs shrink-0 transition-all cursor-pointer"
+                        className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-xs shrink-0 transition-all cursor-pointer"
                       >
                         Chat
                       </button>
@@ -1157,30 +1157,30 @@ export const MessagingInbox: React.FC = () => {
                       contact.parentUserId ? (
                         <div
                           key={`${contact.studentId}_parent_${contact.parentUserId}`}
-                          className="p-3.5 rounded-2xl border border-[#D7CCC8] bg-[#FAF8F6] hover:bg-white hover:border-[#6D4C41] transition-all flex items-center justify-between gap-3"
+                          className="p-3.5 rounded-2xl border border-slate-200 bg-[#FAF8F6] hover:bg-white hover:border-slate-500 transition-all flex items-center justify-between gap-3"
                         >
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2">
-                              <span className="font-bold text-xs text-[#2D1E18]">
+                              <span className="font-bold text-xs text-slate-900">
                                 {contact.parentName}
                               </span>
                               <span className="text-[10px] text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded font-semibold">
                                 {contact.relation}
                               </span>
                             </div>
-                            <div className="flex items-center gap-2 text-[11px] text-[#8D6E63] mt-0.5">
+                            <div className="flex items-center gap-2 text-[11px] text-slate-400 mt-0.5">
                               <span>
                                 Student: <strong>{contact.studentName}</strong> ({contact.admissionNumber})
                               </span>
                               <span>&bull;</span>
-                              <span className="text-[#4E342E] font-medium">{contact.batchName}</span>
+                              <span className="text-blue-600 font-medium">{contact.batchName}</span>
                             </div>
                           </div>
 
                           <button
                             onClick={() => handleStartChatWithContact(contact, 'PARENT')}
                             disabled={startingChat}
-                            className="px-3.5 py-1.5 bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold rounded-xl shadow-xs shrink-0 transition-all cursor-pointer"
+                            className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-xs shrink-0 transition-all cursor-pointer"
                           >
                             Chat Parent
                           </button>
@@ -1189,28 +1189,28 @@ export const MessagingInbox: React.FC = () => {
                     ) : contact.studentUserId ? (
                       <div
                         key={`${contact.studentId}_student_${contact.studentUserId}`}
-                        className="p-3.5 rounded-2xl border border-[#D7CCC8] bg-[#FAF8F6] hover:bg-white hover:border-[#6D4C41] transition-all flex items-center justify-between gap-3"
+                        className="p-3.5 rounded-2xl border border-slate-200 bg-[#FAF8F6] hover:bg-white hover:border-slate-500 transition-all flex items-center justify-between gap-3"
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
-                            <span className="font-bold text-xs text-[#2D1E18]">
+                            <span className="font-bold text-xs text-slate-900">
                               {contact.studentName}
                             </span>
                             <span className="text-[10px] text-sky-700 bg-sky-50 border border-sky-200 px-1.5 py-0.5 rounded font-semibold">
                               Student
                             </span>
                           </div>
-                          <div className="flex items-center gap-2 text-[11px] text-[#8D6E63] mt-0.5">
+                          <div className="flex items-center gap-2 text-[11px] text-slate-400 mt-0.5">
                             <span className="font-mono">{contact.admissionNumber}</span>
                             <span>&bull;</span>
-                            <span className="text-[#4E342E] font-medium">{contact.batchName}</span>
+                            <span className="text-blue-600 font-medium">{contact.batchName}</span>
                           </div>
                         </div>
 
                         <button
                           onClick={() => handleStartChatWithContact(contact, 'STUDENT')}
                           disabled={startingChat}
-                          className="px-3.5 py-1.5 bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold rounded-xl shadow-xs shrink-0 transition-all cursor-pointer"
+                          className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-xs shrink-0 transition-all cursor-pointer"
                         >
                           Chat Student
                         </button>
@@ -1221,11 +1221,11 @@ export const MessagingInbox: React.FC = () => {
               )}
             </div>
 
-            <div className="pt-2 flex justify-end border-t border-[#EFEBE9]">
+            <div className="pt-2 flex justify-end border-t border-slate-100">
               <button
                 type="button"
                 onClick={() => setShowNewModal(false)}
-                className="px-4 py-2 text-xs font-semibold text-[#6D4C41] hover:bg-[#F7F2EF] rounded-xl"
+                className="px-4 py-2 text-xs font-semibold text-slate-500 hover:bg-slate-50 rounded-xl"
               >
                 Close
               </button>
@@ -1248,7 +1248,7 @@ export const MessagingInbox: React.FC = () => {
             />
             <button
               onClick={() => setLightboxImg(null)}
-              className="absolute -top-3 -right-3 p-2 bg-white rounded-full text-[#2D1E18] shadow-lg hover:bg-[#EFEBE9]"
+              className="absolute -top-3 -right-3 p-2 bg-white rounded-full text-slate-900 shadow-lg hover:bg-slate-100"
             >
               <X className="w-4 h-4" />
             </button>

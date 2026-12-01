@@ -361,35 +361,35 @@ export const StaffManagement: React.FC = () => {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-[#2D1E18]">Staff & Faculty Management</h1>
-          <p className="text-sm text-[#6D4C41] mt-1">
+          <h1 className="text-2xl font-extrabold text-slate-900">Staff & Faculty Management</h1>
+          <p className="text-sm text-slate-500 mt-1">
             Manage teaching faculty, staff profiles, and login credentials
           </p>
         </div>
         <button
           onClick={() => setShowAddModal(true)}
-          className="inline-flex items-center gap-2 bg-[#4E342E] hover:bg-[#3E2723] text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-md shadow-[#3E2723]/25 transition-all self-start"
+          className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-md shadow-blue-700/25 transition-all self-start"
         >
           <Plus className="w-4 h-4" /> Add New Staff Member
         </button>
       </div>
 
       {/* Directory Table */}
-      <div className="bg-white border border-[#D7CCC8] rounded-2xl p-6 shadow-sm">
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
         <div className="flex items-center justify-between gap-4 mb-6">
           <div className="w-full sm:w-80 relative">
-            <Search className="w-4 h-4 text-[#8D6E63] absolute left-3.5 top-3" />
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by name, email, code..."
-              className="w-full bg-[#FDFBF7] border border-[#D7CCC8] rounded-xl pl-10 pr-4 py-2 text-xs text-[#2D1E18] placeholder-[#A1887F] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-400"
             />
           </div>
-          <div className="text-xs text-[#6D4C41] font-medium hidden sm:block">
+          <div className="text-xs text-slate-500 font-medium hidden sm:block">
             Institute Code:{' '}
-            <span className="font-mono font-bold text-[#4E342E] bg-[#F7F2EF] px-2 py-0.5 rounded border border-[#D7CCC8]">
+            <span className="font-mono font-bold text-blue-600 bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
               {activeInstitute?.code || 'INST-001'}
             </span>
           </div>
@@ -398,7 +398,7 @@ export const StaffManagement: React.FC = () => {
         <div className="overflow-x-auto min-h-[360px]">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#D7CCC8] text-[#6D4C41] bg-[#F7F2EF] uppercase tracking-wider">
+              <tr className="border-b border-slate-200 text-slate-500 bg-slate-50 uppercase tracking-wider">
                 <th className="py-3 px-4 font-bold">Faculty / Staff</th>
                 <th className="py-3 px-4 font-bold">Employee Code</th>
                 <th className="py-3 px-4 font-bold">Designation</th>
@@ -407,16 +407,16 @@ export const StaffManagement: React.FC = () => {
                 <th className="py-3 px-4 font-bold text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EFEBE9]">
+            <tbody className="divide-y divide-slate-100">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-[#6D4C41]">
+                  <td colSpan={6} className="py-8 text-center text-slate-500">
                     Loading staff directory...
                   </td>
                 </tr>
               ) : staff.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-[#6D4C41]">
+                  <td colSpan={6} className="py-8 text-center text-slate-500">
                     No staff members found.
                   </td>
                 </tr>
@@ -436,38 +436,38 @@ export const StaffManagement: React.FC = () => {
                           size="sm"
                         />
                         <div>
-                          <div className="font-bold text-[#2D1E18] text-sm group-hover:underline group-hover:text-[#4E342E] text-left transition-colors">
+                          <div className="font-bold text-slate-900 text-sm group-hover:underline group-hover:text-blue-600 text-left transition-colors">
                             {item.user.fullName}
                           </div>
-                          <div className="text-[11px] text-[#6D4C41] flex items-center gap-2 mt-0.5">
+                          <div className="text-[11px] text-slate-500 flex items-center gap-2 mt-0.5">
                             <span className="flex items-center gap-1">
-                              <Mail className="w-3 h-3 text-[#8D6E63]" /> {item.user.email}
+                              <Mail className="w-3 h-3 text-slate-400" /> {item.user.email}
                             </span>
                             {item.user.phone && (
                               <span className="flex items-center gap-1">
-                                <Phone className="w-3 h-3 text-[#8D6E63]" /> {item.user.phone}
+                                <Phone className="w-3 h-3 text-slate-400" /> {item.user.phone}
                               </span>
                             )}
                           </div>
                         </div>
                       </div>
                     </td>
-                    <td className="py-3.5 px-4 font-mono font-semibold text-[#4E342E]">
+                    <td className="py-3.5 px-4 font-mono font-semibold text-blue-600">
                       {item.employeeCode ? (
-                        <span className="bg-[#F7F2EF] border border-[#D7CCC8] px-2 py-0.5 rounded text-xs">
+                        <span className="bg-slate-50 border border-slate-200 px-2 py-0.5 rounded text-xs">
                           {item.employeeCode}
                         </span>
                       ) : (
                         '—'
                       )}
                     </td>
-                    <td className="py-3.5 px-4 text-[#2D1E18] font-medium">
+                    <td className="py-3.5 px-4 text-slate-900 font-medium">
                       <div>{item.designation}</div>
                       {item.department && (
-                        <div className="text-[11px] text-[#8D6E63]">{item.department}</div>
+                        <div className="text-[11px] text-slate-400">{item.department}</div>
                       )}
                     </td>
-                    <td className="py-3.5 px-4 text-[#5D4037]">
+                    <td className="py-3.5 px-4 text-slate-700">
                       {item.assignments && item.assignments.length > 0 ? (
                         <div className="flex flex-wrap gap-1.5 max-w-xs">
                           {item.assignments.map((a) => {
@@ -477,22 +477,22 @@ export const StaffManagement: React.FC = () => {
                             return (
                               <span
                                 key={a.id}
-                                className="inline-flex flex-col px-2 py-1 rounded-lg bg-[#F7F2EF] text-[11px] text-[#4E342E] border border-[#D7CCC8]"
+                                className="inline-flex flex-col px-2 py-1 rounded-lg bg-slate-50 text-[11px] text-blue-600 border border-slate-200"
                               >
                                 <span className="font-bold">{a.batch.name}</span>
                                 {assignedSubjectsForBatch.length > 0 ? (
-                                  <span className="text-[10px] text-[#8D6E63] font-medium">
+                                  <span className="text-[10px] text-slate-400 font-medium">
                                     {assignedSubjectsForBatch.map((bs) => bs.subject.name).join(', ')}
                                   </span>
                                 ) : (
-                                  <span className="text-[9px] text-[#A1887F] italic">All / General</span>
+                                  <span className="text-[9px] text-slate-400 italic">All / General</span>
                                 )}
                               </span>
                             );
                           })}
                         </div>
                       ) : (
-                        <span className="text-[#A1887F] italic">None</span>
+                        <span className="text-slate-400 italic">None</span>
                       )}
                     </td>
                     <td className="py-3.5 px-4">
@@ -516,8 +516,8 @@ export const StaffManagement: React.FC = () => {
                           }}
                           className={`p-2 rounded-lg border transition shadow-sm ${
                             openMenuStaffId === item.id
-                              ? 'bg-[#4E342E] text-white border-[#4E342E]'
-                              : 'bg-white text-[#6D4C41] border-[#D7CCC8] hover:bg-[#FAF8F5] hover:text-[#2D1E18]'
+                              ? 'bg-blue-600 text-white border-blue-600'
+                              : 'bg-white text-slate-500 border-slate-200 hover:bg-[#FAF8F5] hover:text-slate-900'
                           }`}
                           title="Actions menu"
                           aria-label="Actions menu"
@@ -528,7 +528,7 @@ export const StaffManagement: React.FC = () => {
                         {openMenuStaffId === item.id && (
                           <div
                             onClick={(e) => e.stopPropagation()}
-                            className="absolute right-0 mt-1 w-48 bg-white border border-[#D7CCC8] rounded-xl shadow-xl py-1.5 z-50 text-xs font-medium text-[#2D1E18] text-left"
+                            className="absolute right-0 mt-1 w-48 bg-white border border-slate-200 rounded-xl shadow-xl py-1.5 z-50 text-xs font-medium text-slate-900 text-left"
                           >
                             <button
                               type="button"
@@ -537,9 +537,9 @@ export const StaffManagement: React.FC = () => {
                                 setOpenMenuStaffId(null);
                                 setSelectedStaff(item);
                               }}
-                              className="w-full text-left px-3.5 py-2 hover:bg-[#FAF8F5] hover:text-[#4E342E] flex items-center gap-2.5 transition-colors"
+                              className="w-full text-left px-3.5 py-2 hover:bg-[#FAF8F5] hover:text-blue-600 flex items-center gap-2.5 transition-colors"
                             >
-                              <User className="w-4 h-4 text-[#8D6E63]" />
+                              <User className="w-4 h-4 text-slate-400" />
                               <span>View Profile</span>
                             </button>
 
@@ -550,9 +550,9 @@ export const StaffManagement: React.FC = () => {
                                 setOpenMenuStaffId(null);
                                 handleOpenAssignmentModal(item);
                               }}
-                              className="w-full text-left px-3.5 py-2 hover:bg-[#FAF8F5] hover:text-[#4E342E] flex items-center gap-2.5 transition-colors"
+                              className="w-full text-left px-3.5 py-2 hover:bg-[#FAF8F5] hover:text-blue-600 flex items-center gap-2.5 transition-colors"
                             >
-                              <BookOpen className="w-4 h-4 text-[#8D6E63]" />
+                              <BookOpen className="w-4 h-4 text-slate-400" />
                               <span>Assign Batches</span>
                             </button>
 
@@ -563,13 +563,13 @@ export const StaffManagement: React.FC = () => {
                                 setOpenMenuStaffId(null);
                                 handleOpenCredentialsModal(item);
                               }}
-                              className="w-full text-left px-3.5 py-2 hover:bg-[#FAF8F5] hover:text-[#4E342E] flex items-center gap-2.5 transition-colors"
+                              className="w-full text-left px-3.5 py-2 hover:bg-[#FAF8F5] hover:text-blue-600 flex items-center gap-2.5 transition-colors"
                             >
-                              <Key className="w-4 h-4 text-[#8D6E63]" />
+                              <Key className="w-4 h-4 text-slate-400" />
                               <span>Login Credentials</span>
                             </button>
 
-                            <div className="my-1 border-t border-[#EFEBE9]" />
+                            <div className="my-1 border-t border-slate-100" />
 
                             <button
                               type="button"
@@ -625,9 +625,9 @@ export const StaffManagement: React.FC = () => {
       {/* Created Credential Modal */}
       {createdCredential && createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white border border-[#D7CCC8] rounded-3xl w-full max-w-lg p-6 shadow-2xl text-[#2D1E18]">
-            <div className="flex items-center justify-between pb-4 border-b border-[#EFEBE9]">
-              <h2 className="text-lg font-bold text-[#2D1E18] flex items-center gap-2">
+          <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-lg p-6 shadow-2xl text-slate-900">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+              <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
                 <CheckCircle className="w-5 h-5 text-emerald-600" /> Permanent Staff Login Created
               </h2>
               <button
@@ -635,49 +635,49 @@ export const StaffManagement: React.FC = () => {
                   setCreatedCredential(null);
                   setCreatedStaffId(null);
                 }}
-                className="text-[#8D6E63] hover:text-[#2D1E18] p-1 rounded-lg"
+                className="text-slate-400 hover:text-slate-900 p-1 rounded-lg"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="my-5 p-5 rounded-2xl bg-emerald-50 border border-emerald-300 text-[#2D1E18] space-y-4">
-              <p className="text-xs text-[#5D4037] leading-relaxed">
+            <div className="my-5 p-5 rounded-2xl bg-emerald-50 border border-emerald-300 text-slate-900 space-y-4">
+              <p className="text-xs text-slate-700 leading-relaxed">
                 The permanent login account and profile have been created. You can hand over these login
                 details directly to the staff member.
               </p>
 
               <div className="p-4 rounded-xl bg-white border border-emerald-200 text-xs space-y-2.5">
                 <div className="flex justify-between items-center py-1 border-b border-emerald-100">
-                  <span className="text-[#6D4C41]">Staff Name:</span>
-                  <span className="font-bold text-[#2D1E18]">{createdCredential.fullName}</span>
+                  <span className="text-slate-500">Staff Name:</span>
+                  <span className="font-bold text-slate-900">{createdCredential.fullName}</span>
                 </div>
                 {createdCredential.employeeCode && (
                   <div className="flex justify-between items-center py-1 border-b border-emerald-100">
-                    <span className="text-[#6D4C41]">Employee Code:</span>
-                    <span className="font-mono font-bold text-[#4E342E] bg-white border border-[#D7CCC8] px-2 py-0.5 rounded text-xs">
+                    <span className="text-slate-500">Employee Code:</span>
+                    <span className="font-mono font-bold text-blue-600 bg-white border border-slate-200 px-2 py-0.5 rounded text-xs">
                       {createdCredential.employeeCode}
                     </span>
                   </div>
                 )}
                 {createdCredential.instituteCode && (
                   <div className="flex justify-between items-center py-1 border-b border-emerald-100">
-                    <span className="text-[#6D4C41]">Institute Code:</span>
-                    <span className="font-mono font-bold text-[#4E342E]">
+                    <span className="text-slate-500">Institute Code:</span>
+                    <span className="font-mono font-bold text-blue-600">
                       {createdCredential.instituteCode}
                     </span>
                   </div>
                 )}
                 <div className="flex justify-between items-center py-1 border-b border-emerald-100">
-                  <span className="text-[#6D4C41]">Login Email:</span>
+                  <span className="text-slate-500">Login Email:</span>
                   <div className="flex items-center gap-1.5">
-                    <span className="font-mono font-semibold text-[#2D1E18] select-all">
+                    <span className="font-mono font-semibold text-slate-900 select-all">
                       {createdCredential.email}
                     </span>
                     <button
                       type="button"
                       onClick={() => copyToClipboard(createdCredential.email, 'created_email')}
-                      className="text-[#8D6E63] hover:text-[#2D1E18] p-0.5"
+                      className="text-slate-400 hover:text-slate-900 p-0.5"
                     >
                       {copiedKey === 'created_email' ? (
                         <Check className="w-3.5 h-3.5 text-emerald-600" />
@@ -688,22 +688,22 @@ export const StaffManagement: React.FC = () => {
                   </div>
                 </div>
                 <div className="flex justify-between items-center py-1">
-                  <span className="text-[#6D4C41]">Permanent Password:</span>
+                  <span className="text-slate-500">Permanent Password:</span>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono font-bold text-[#2D1E18] bg-emerald-50/70 border border-emerald-200 px-2.5 py-0.5 rounded text-xs select-all">
+                    <span className="font-mono font-bold text-slate-900 bg-emerald-50/70 border border-emerald-200 px-2.5 py-0.5 rounded text-xs select-all">
                       {showCreatedPassword ? createdCredential.permanentPassword : '••••••••••••'}
                     </span>
                     <button
                       type="button"
                       onClick={() => setShowCreatedPassword(!showCreatedPassword)}
-                      className="text-[#8D6E63] hover:text-[#2D1E18]"
+                      className="text-slate-400 hover:text-slate-900"
                     >
                       {showCreatedPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                     </button>
                     <button
                       type="button"
                       onClick={() => copyToClipboard(createdCredential.permanentPassword, 'created_pass')}
-                      className="text-[#8D6E63] hover:text-emerald-700"
+                      className="text-slate-400 hover:text-emerald-700"
                     >
                       {copiedKey === 'created_pass' ? (
                         <Check className="w-3.5 h-3.5 text-emerald-600" />
@@ -742,7 +742,7 @@ export const StaffManagement: React.FC = () => {
                       setCreatedStaffId(null);
                       setSelectedStaff(staff.find((s) => s.id === id) || ({ id } as any));
                     }}
-                    className="inline-flex items-center justify-center gap-1.5 bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold py-2.5 px-4 rounded-xl transition"
+                    className="inline-flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold py-2.5 px-4 rounded-xl transition"
                   >
                     <User className="w-4 h-4" />
                     <span>View Profile</span>
@@ -754,7 +754,7 @@ export const StaffManagement: React.FC = () => {
                     setCreatedCredential(null);
                     setCreatedStaffId(null);
                   }}
-                  className="border border-[#D7CCC8] hover:bg-white text-[#4E342E] text-xs font-semibold py-2.5 px-4 rounded-xl transition"
+                  className="border border-slate-200 hover:bg-white text-blue-600 text-xs font-semibold py-2.5 px-4 rounded-xl transition"
                 >
                   Done
                 </button>
@@ -768,10 +768,10 @@ export const StaffManagement: React.FC = () => {
       {/* Existing Credentials View / Reset Modal */}
       {viewingStaffCreds && createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white border border-[#D7CCC8] rounded-3xl w-full max-w-md p-6 shadow-2xl text-[#2D1E18]">
-            <div className="flex items-center justify-between pb-3 border-b border-[#EFEBE9]">
+          <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-md p-6 shadow-2xl text-slate-900">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <div className="w-9 h-9 rounded-xl bg-[#4E342E] text-white flex items-center justify-center font-bold text-sm">
+                <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-sm">
                   {viewingStaffCreds.user.fullName
                     .split(' ')
                     .map((n) => n[0])
@@ -780,17 +780,17 @@ export const StaffManagement: React.FC = () => {
                     .toUpperCase()}
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-[#2D1E18]">
+                  <h2 className="text-base font-bold text-slate-900">
                     {viewingStaffCreds.user.fullName}
                   </h2>
-                  <div className="text-[11px] font-mono text-[#8D6E63]">
+                  <div className="text-[11px] font-mono text-slate-400">
                     {viewingStaffCreds.employeeCode || 'No Employee Code'}
                   </div>
                 </div>
               </div>
               <button
                 onClick={() => setViewingStaffCreds(null)}
-                className="text-[#8D6E63] hover:text-[#2D1E18] p-1 rounded-lg"
+                className="text-slate-400 hover:text-slate-900 p-1 rounded-lg"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -811,21 +811,21 @@ export const StaffManagement: React.FC = () => {
               )}
 
               {/* Profile Details Card */}
-              <div className="p-3.5 rounded-2xl bg-[#F7F2EF] border border-[#D7CCC8] space-y-2 text-xs">
-                <div className="flex justify-between items-center py-0.5 border-b border-[#EFEBE9]">
-                  <span className="text-[#6D4C41]">Institute Code:</span>
-                  <span className="font-mono font-bold text-[#4E342E]">
+              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+                <div className="flex justify-between items-center py-0.5 border-b border-slate-100">
+                  <span className="text-slate-500">Institute Code:</span>
+                  <span className="font-mono font-bold text-blue-600">
                     {activeInstitute?.code || 'INST'}
                   </span>
                 </div>
-                <div className="flex justify-between items-center py-0.5 border-b border-[#EFEBE9]">
-                  <span className="text-[#6D4C41]">Designation:</span>
-                  <span className="font-semibold text-[#2D1E18]">{viewingStaffCreds.designation}</span>
+                <div className="flex justify-between items-center py-0.5 border-b border-slate-100">
+                  <span className="text-slate-500">Designation:</span>
+                  <span className="font-semibold text-slate-900">{viewingStaffCreds.designation}</span>
                 </div>
-                <div className="flex justify-between items-center py-0.5 border-b border-[#EFEBE9]">
-                  <span className="text-[#6D4C41]">Login Email:</span>
+                <div className="flex justify-between items-center py-0.5 border-b border-slate-100">
+                  <span className="text-slate-500">Login Email:</span>
                   <div className="flex items-center gap-1.5">
-                    <span className="font-mono font-bold text-[#2D1E18] select-all">
+                    <span className="font-mono font-bold text-slate-900 select-all">
                       {viewingStaffCreds.user.email}
                     </span>
                     <button
@@ -833,7 +833,7 @@ export const StaffManagement: React.FC = () => {
                       onClick={() =>
                         copyToClipboard(viewingStaffCreds.user.email || '', 'view_email')
                       }
-                      className="text-[#8D6E63] hover:text-[#2D1E18]"
+                      className="text-slate-400 hover:text-slate-900"
                       title="Copy email"
                     >
                       {copiedKey === 'view_email' ? (
@@ -847,10 +847,10 @@ export const StaffManagement: React.FC = () => {
 
                 {/* Permanent Password on Record */}
                 <div className="flex justify-between items-center py-0.5">
-                  <span className="text-[#6D4C41]">Permanent Password:</span>
+                  <span className="text-slate-500">Permanent Password:</span>
                   {viewingStaffCreds.permissionsJson?.permanentPassword ? (
                     <div className="flex items-center gap-2">
-                      <span className="font-mono font-bold text-[#2D1E18] bg-white border border-[#D7CCC8] px-2 py-0.5 rounded text-xs select-all">
+                      <span className="font-mono font-bold text-slate-900 bg-white border border-slate-200 px-2 py-0.5 rounded text-xs select-all">
                         {showExistingPassword
                           ? viewingStaffCreds.permissionsJson.permanentPassword
                           : '••••••••••••'}
@@ -858,7 +858,7 @@ export const StaffManagement: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setShowExistingPassword(!showExistingPassword)}
-                        className="text-[#8D6E63] hover:text-[#2D1E18]"
+                        className="text-slate-400 hover:text-slate-900"
                       >
                         {showExistingPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                       </button>
@@ -870,7 +870,7 @@ export const StaffManagement: React.FC = () => {
                             'view_pass'
                           )
                         }
-                        className="text-[#8D6E63] hover:text-[#2D1E18]"
+                        className="text-slate-400 hover:text-slate-900"
                       >
                         {copiedKey === 'view_pass' ? (
                           <Check className="w-3.5 h-3.5 text-emerald-600" />
@@ -880,7 +880,7 @@ export const StaffManagement: React.FC = () => {
                       </button>
                     </div>
                   ) : (
-                    <span className="text-[#8D6E63] italic text-[11px]">
+                    <span className="text-slate-400 italic text-[11px]">
                       Not visible (enter new password below to reset)
                     </span>
                   )}
@@ -890,7 +890,7 @@ export const StaffManagement: React.FC = () => {
               {/* Set / Reset Password Form */}
               <form onSubmit={handleResetPassword} className="space-y-3 pt-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-[#4E342E]">Set New Permanent Password</label>
+                  <label className="text-xs font-bold text-blue-600">Set New Permanent Password</label>
                   <button
                     type="button"
                     onClick={() => {
@@ -898,7 +898,7 @@ export const StaffManagement: React.FC = () => {
                       setResetPasswordInput(newPass);
                       setShowResetInputPassword(true);
                     }}
-                    className="text-[11px] font-semibold text-[#8D6E63] hover:text-[#4E342E] flex items-center gap-1"
+                    className="text-[11px] font-semibold text-slate-400 hover:text-blue-600 flex items-center gap-1"
                   >
                     <Sparkles className="w-3 h-3" /> Auto-generate
                   </button>
@@ -910,12 +910,12 @@ export const StaffManagement: React.FC = () => {
                     value={resetPasswordInput}
                     onChange={(e) => setResetPasswordInput(e.target.value)}
                     placeholder="Type or click Auto-generate"
-                    className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl pl-3 pr-10 py-2 text-xs font-mono text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                    className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl pl-3 pr-10 py-2 text-xs font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                   />
                   <button
                     type="button"
                     onClick={() => setShowResetInputPassword(!showResetInputPassword)}
-                    className="absolute right-3 top-2.5 text-[#8D6E63] hover:text-[#4E342E]"
+                    className="absolute right-3 top-2.5 text-slate-400 hover:text-blue-600"
                   >
                     {showResetInputPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -925,14 +925,14 @@ export const StaffManagement: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setViewingStaffCreds(null)}
-                    className="px-4 py-2 border border-[#D7CCC8] rounded-xl text-xs font-semibold text-[#6D4C41] hover:bg-[#F7F2EF]"
+                    className="px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-50"
                   >
                     Close
                   </button>
                   <button
                     type="submit"
                     disabled={resetLoading || !resetPasswordInput}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#4E342E] text-white text-xs font-semibold rounded-xl hover:bg-[#3E2723] transition disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 text-white text-xs font-semibold rounded-xl hover:bg-blue-700 transition disabled:opacity-50"
                   >
                     {resetLoading && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                     <span>{resetLoading ? 'Updating...' : 'Update Password'}</span>
@@ -948,10 +948,10 @@ export const StaffManagement: React.FC = () => {
       {/* Batch & Subject Assignment Modal */}
       {viewingStaffAssignments && createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white border border-[#D7CCC8] rounded-3xl w-full max-w-2xl p-6 shadow-2xl text-[#2D1E18] max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-4 border-b border-[#EFEBE9]">
+          <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-2xl p-6 shadow-2xl text-slate-900 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-[#4E342E] text-white flex items-center justify-center font-bold text-sm shadow-sm">
+                <div className="w-10 h-10 rounded-2xl bg-blue-600 text-white flex items-center justify-center font-bold text-sm shadow-sm">
                   {viewingStaffAssignments.user.fullName
                     .split(' ')
                     .map((n) => n[0])
@@ -960,17 +960,17 @@ export const StaffManagement: React.FC = () => {
                     .toUpperCase()}
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-[#2D1E18]">
+                  <h2 className="text-base font-bold text-slate-900">
                     Assign Batches & Subjects
                   </h2>
-                  <p className="text-xs text-[#6D4C41]">
+                  <p className="text-xs text-slate-500">
                     {viewingStaffAssignments.user.fullName} ({viewingStaffAssignments.designation})
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setViewingStaffAssignments(null)}
-                className="text-[#8D6E63] hover:text-[#2D1E18] p-1 rounded-lg"
+                className="text-slate-400 hover:text-slate-900 p-1 rounded-lg"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -992,7 +992,7 @@ export const StaffManagement: React.FC = () => {
             <form onSubmit={handleSaveAssignments} className="mt-4 space-y-4">
               <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
                 {batches.length === 0 ? (
-                  <div className="text-center py-8 text-xs text-[#8D6E63] bg-[#FAF8F5] rounded-xl border border-dashed border-[#D7CCC8]">
+                  <div className="text-center py-8 text-xs text-slate-400 bg-[#FAF8F5] rounded-xl border border-dashed border-slate-200">
                     No batches available. Please create batches first in Academic Management.
                   </div>
                 ) : (
@@ -1006,8 +1006,8 @@ export const StaffManagement: React.FC = () => {
                         key={b.id}
                         className={`p-3.5 rounded-2xl border transition-all ${
                           isBatchSelected
-                            ? 'bg-[#FDFBF7] border-[#8D6E63] shadow-sm'
-                            : 'bg-white border-[#EFEBE9] hover:border-[#D7CCC8]'
+                            ? 'bg-slate-50 border-slate-400 shadow-sm'
+                            : 'bg-white border-slate-100 hover:border-slate-200'
                         }`}
                       >
                         <div className="flex items-start justify-between gap-3">
@@ -1016,13 +1016,13 @@ export const StaffManagement: React.FC = () => {
                               type="checkbox"
                               checked={isBatchSelected}
                               onChange={() => handleToggleBatch(b.id)}
-                              className="w-4 h-4 rounded text-[#4E342E] border-[#D7CCC8] focus:ring-[#8D6E63] cursor-pointer"
+                              className="w-4 h-4 rounded text-blue-600 border-slate-200 focus:ring-slate-400 cursor-pointer"
                             />
                             <div>
-                              <div className="font-bold text-xs text-[#2D1E18]">
+                              <div className="font-bold text-xs text-slate-900">
                                 {b.name}
                               </div>
-                              <div className="text-[11px] text-[#8D6E63]">
+                              <div className="text-[11px] text-slate-400">
                                 Year: {b.academicYear} {b.code ? `• Code: ${b.code}` : ''}
                               </div>
                             </div>
@@ -1033,15 +1033,15 @@ export const StaffManagement: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => handleSelectAllSubjectsForBatch(b.id)}
-                                className="text-[10px] font-semibold text-[#4E342E] hover:underline"
+                                className="text-[10px] font-semibold text-blue-600 hover:underline"
                               >
                                 All Subjects
                               </button>
-                              <span className="text-[#D7CCC8]">|</span>
+                              <span className="text-slate-200">|</span>
                               <button
                                 type="button"
                                 onClick={() => handleClearSubjectsForBatch(b.id)}
-                                className="text-[10px] font-semibold text-[#8D6E63] hover:underline"
+                                className="text-[10px] font-semibold text-slate-400 hover:underline"
                               >
                                 Clear
                               </button>
@@ -1051,13 +1051,13 @@ export const StaffManagement: React.FC = () => {
 
                         {/* Subjects list for this batch */}
                         {isBatchSelected && (
-                          <div className="mt-3 pt-3 border-t border-[#EFEBE9] pl-6 space-y-2">
-                            <div className="text-[11px] font-bold text-[#6D4C41]">
+                          <div className="mt-3 pt-3 border-t border-slate-100 pl-6 space-y-2">
+                            <div className="text-[11px] font-bold text-slate-500">
                               Subjects taught by this staff member:
                             </div>
 
                             {batchSubjects.length === 0 ? (
-                              <div className="text-[11px] text-[#A1887F] italic">
+                              <div className="text-[11px] text-slate-400 italic">
                                 No distinct subjects configured in this batch. Staff will have general batch access.
                               </div>
                             ) : (
@@ -1069,15 +1069,15 @@ export const StaffManagement: React.FC = () => {
                                       key={bs.id}
                                       className={`flex items-center gap-2 p-2 rounded-xl border text-xs cursor-pointer transition ${
                                         isSubjectSelected
-                                          ? 'bg-white border-[#8D6E63] text-[#2D1E18] font-semibold shadow-xs'
-                                          : 'bg-[#F7F2EF]/60 border-transparent text-[#6D4C41]'
+                                          ? 'bg-white border-slate-400 text-slate-900 font-semibold shadow-xs'
+                                          : 'bg-slate-50/60 border-transparent text-slate-500'
                                       }`}
                                     >
                                       <input
                                         type="checkbox"
                                         checked={isSubjectSelected}
                                         onChange={() => handleToggleSubject(b.id, bs.subjectId)}
-                                        className="w-3.5 h-3.5 rounded text-[#4E342E] border-[#D7CCC8] focus:ring-[#8D6E63] cursor-pointer"
+                                        className="w-3.5 h-3.5 rounded text-blue-600 border-slate-200 focus:ring-slate-400 cursor-pointer"
                                       />
                                       <span className="truncate">
                                         {bs.subject.name}
@@ -1096,19 +1096,19 @@ export const StaffManagement: React.FC = () => {
                 )}
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#EFEBE9]">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => setViewingStaffAssignments(null)}
                   disabled={assignmentLoading}
-                  className="px-4 py-2 text-xs font-semibold text-[#6D4C41] hover:text-[#2D1E18] disabled:opacity-50"
+                  className="px-4 py-2 text-xs font-semibold text-slate-500 hover:text-slate-900 disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={assignmentLoading}
-                  className="inline-flex items-center gap-2 bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold px-5 py-2.5 rounded-xl shadow-md transition disabled:opacity-50"
+                  className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-5 py-2.5 rounded-xl shadow-md transition disabled:opacity-50"
                 >
                   {assignmentLoading ? 'Saving Assignments...' : 'Save Assignments'}
                 </button>

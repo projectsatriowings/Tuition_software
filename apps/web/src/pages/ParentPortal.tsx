@@ -164,8 +164,8 @@ export const ParentPortal: React.FC<ParentPortalProps> = ({ initialTab = 'dashbo
     return (
       <div className="p-8 rounded-3xl bg-amber-50 border border-amber-200 text-amber-900 text-sm text-center space-y-4 max-w-lg mx-auto mt-12 shadow-sm">
         <AlertCircle className="w-10 h-10 mx-auto text-amber-600" />
-        <h3 className="font-bold text-base text-[#3E2723]">Parent Portal Access Only</h3>
-        <p className="text-xs text-[#5D4037]">
+        <h3 className="font-bold text-base text-amber-700">Parent Portal Access Only</h3>
+        <p className="text-xs text-stone-700">
           You are currently signed in as <strong>{user.fullName}</strong> ({user.role?.replace('_', ' ')}).
           The Parent Portal is reserved for registered student guardians.
         </p>
@@ -174,7 +174,7 @@ export const ParentPortal: React.FC<ParentPortalProps> = ({ initialTab = 'dashbo
             const dest = user.role === 'ACADEMIC_ADMIN' ? 'academic_dashboard' : user.role === 'STAFF' ? 'my_attendance' : 'super_admin_dashboard';
             window.location.href = '/' + dest;
           }}
-          className="px-5 py-2.5 rounded-xl bg-[#4E342E] hover:bg-[#3E2723] text-white font-bold text-xs inline-flex items-center gap-2 shadow-sm transition-all"
+          className="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs inline-flex items-center gap-2 shadow-sm transition-all"
         >
           Return to My Dashboard
         </button>
@@ -184,9 +184,9 @@ export const ParentPortal: React.FC<ParentPortalProps> = ({ initialTab = 'dashbo
 
   if (loading) {
     return (
-      <div className="p-16 text-center text-sm text-[#8D6E63] flex flex-col items-center justify-center gap-3">
-        <div className="w-5 h-5 rounded-full bg-[#6D4C41] animate-ping"></div>
-        <span className="font-semibold text-[#4E342E]">Connecting to Parent Portal...</span>
+      <div className="p-16 text-center text-sm text-stone-400 flex flex-col items-center justify-center gap-3">
+        <div className="w-5 h-5 rounded-full bg-stone-500 animate-ping"></div>
+        <span className="font-semibold text-amber-600">Connecting to Parent Portal...</span>
       </div>
     );
   }
@@ -209,12 +209,12 @@ export const ParentPortal: React.FC<ParentPortalProps> = ({ initialTab = 'dashbo
 
   if (children.length === 0) {
     return (
-      <div className="p-12 text-center rounded-3xl bg-white border border-[#D7CCC8] text-[#8D6E63] text-sm shadow-sm space-y-3 max-w-xl mx-auto my-12">
-        <div className="w-12 h-12 rounded-2xl bg-[#4E342E]/10 text-[#4E342E] flex items-center justify-center mx-auto">
+      <div className="p-12 text-center rounded-3xl bg-white border border-amber-200/80 text-stone-400 text-sm shadow-sm space-y-3 max-w-xl mx-auto my-12">
+        <div className="w-12 h-12 rounded-2xl bg-amber-600/10 text-amber-600 flex items-center justify-center mx-auto">
           <GraduationCap className="w-6 h-6" />
         </div>
-        <h3 className="font-bold text-base text-[#2D1E18]">No Linked Students Found</h3>
-        <p className="text-xs text-[#6D4C41] leading-relaxed">
+        <h3 className="font-bold text-base text-stone-900">No Linked Students Found</h3>
+        <p className="text-xs text-stone-500 leading-relaxed">
           No student records are currently linked to your verified parent account. Please contact your tuition institute administration with your registered phone number to establish the guardian relationship.
         </p>
       </div>
@@ -224,31 +224,31 @@ export const ParentPortal: React.FC<ParentPortalProps> = ({ initialTab = 'dashbo
   return (
     <div className="space-y-6">
       {/* Top Header & Child Switcher Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-3xl border border-[#D7CCC8] shadow-sm">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-3xl border border-amber-200/80 shadow-sm">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-[#4E342E] text-white flex items-center justify-center font-bold text-lg shadow-sm">
+          <div className="w-11 h-11 rounded-2xl bg-amber-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
             {activeStudent?.firstName?.[0] || 'S'}
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-lg font-black text-[#2D1E18]">
+              <h2 className="text-lg font-black text-stone-900">
                 {activeStudent?.firstName} {activeStudent?.lastName}
               </h2>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#D7CCC8]/40 text-[#4E342E] border border-[#BCAAA4]">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-200/80/40 text-amber-600 border border-amber-300">
                 {activeChildRelation?.relationship || 'Student'}
               </span>
             </div>
-            <p className="text-xs text-[#6D4C41]">
-              Admission No: <strong className="font-mono text-[#2D1E18]">{activeStudent?.admissionNumber}</strong> &bull; Batch:{' '}
-              <strong className="text-[#2D1E18]">{activeStudent?.enrollments?.[0]?.batch?.name || 'Assigned'}</strong>
+            <p className="text-xs text-stone-500">
+              Admission No: <strong className="font-mono text-stone-900">{activeStudent?.admissionNumber}</strong> &bull; Batch:{' '}
+              <strong className="text-stone-900">{activeStudent?.enrollments?.[0]?.batch?.name || 'Assigned'}</strong>
             </p>
           </div>
         </div>
 
         {/* Multi-Child Switcher Buttons (if parent has > 1 child) */}
         {children.length > 1 && (
-          <div className="flex items-center gap-1.5 flex-wrap bg-[#F7F2EF] p-1.5 rounded-2xl border border-[#D7CCC8]">
-            <span className="text-[10px] font-bold uppercase text-[#8D6E63] px-2 flex items-center gap-1">
+          <div className="flex items-center gap-1.5 flex-wrap bg-amber-50/60 p-1.5 rounded-2xl border border-amber-200/80">
+            <span className="text-[10px] font-bold uppercase text-stone-400 px-2 flex items-center gap-1">
               <Users className="w-3.5 h-3.5" /> Select Child:
             </span>
             {children.map((rel) => {
@@ -259,8 +259,8 @@ export const ParentPortal: React.FC<ParentPortalProps> = ({ initialTab = 'dashbo
                   onClick={() => setSelectedStudentId(rel.student.id)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                     isSelected
-                      ? 'bg-[#4E342E] text-white shadow-xs'
-                      : 'text-[#6D4C41] hover:text-[#2D1E18] hover:bg-white/60'
+                      ? 'bg-amber-600 text-white shadow-xs'
+                      : 'text-stone-500 hover:text-stone-900 hover:bg-white/60'
                   }`}
                 >
                   {rel.student.firstName}
@@ -272,7 +272,7 @@ export const ParentPortal: React.FC<ParentPortalProps> = ({ initialTab = 'dashbo
       </div>
 
       {/* Navigation Sub-Tabs */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-[#D7CCC8]/80 select-none no-scrollbar">
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-amber-200/80/80 select-none no-scrollbar">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -282,8 +282,8 @@ export const ParentPortal: React.FC<ParentPortalProps> = ({ initialTab = 'dashbo
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                 isActive
-                  ? 'bg-[#4E342E] text-white shadow-sm'
-                  : 'bg-white hover:bg-[#F7F2EF] text-[#6D4C41] hover:text-[#2D1E18] border border-[#D7CCC8]'
+                  ? 'bg-amber-600 text-white shadow-sm'
+                  : 'bg-white hover:bg-amber-50/60 text-stone-500 hover:text-stone-900 border border-amber-200/80'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -291,7 +291,7 @@ export const ParentPortal: React.FC<ParentPortalProps> = ({ initialTab = 'dashbo
               {Boolean(tab.badge && tab.badge > 0) && (
                 <span
                   className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-                    isActive ? 'bg-amber-400 text-[#3E2723]' : 'bg-rose-500 text-white'
+                    isActive ? 'bg-amber-400 text-amber-700' : 'bg-rose-500 text-white'
                   }`}
                 >
                   {tab.badge}

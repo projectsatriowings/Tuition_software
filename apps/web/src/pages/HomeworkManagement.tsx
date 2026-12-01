@@ -339,12 +339,12 @@ export const HomeworkManagement: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Module Navigation Tabs (Phase 5 vs Phase 6) */}
-      <div className="flex items-center gap-2 border-b border-[#D7CCC8] pb-3">
+      <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
         <button
           onClick={() => setActiveSection('HOMEWORK')}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${activeSection === 'HOMEWORK'
-              ? 'bg-[#4E342E] text-white shadow-sm'
-              : 'bg-white text-[#6D4C41] border border-[#D7CCC8] hover:bg-[#F7F2EF]'
+              ? 'bg-teal-600 text-white shadow-sm'
+              : 'bg-white text-slate-500 border border-slate-200 hover:bg-slate-50'
             }`}
         >
           <FileText className="w-4 h-4" /> Homework & Tasks
@@ -352,8 +352,8 @@ export const HomeworkManagement: React.FC = () => {
         <button
           onClick={() => setActiveSection('QUIZZES')}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${activeSection === 'QUIZZES'
-              ? 'bg-[#4E342E] text-white shadow-sm'
-              : 'bg-white text-[#6D4C41] border border-[#D7CCC8] hover:bg-[#F7F2EF]'
+              ? 'bg-teal-600 text-white shadow-sm'
+              : 'bg-white text-slate-500 border border-slate-200 hover:bg-slate-50'
             }`}
         >
           <HelpCircle className="w-4 h-4" /> Interactive Quizzes & Assessments
@@ -371,11 +371,11 @@ export const HomeworkManagement: React.FC = () => {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-extrabold text-[#2D1E18] flex items-center gap-2.5">
-                <FileText className="w-7 h-7 text-[#6D4C41]" />
+              <h1 className="text-2xl font-extrabold text-slate-900 flex items-center gap-2.5">
+                <FileText className="w-7 h-7 text-slate-500" />
                 <span>Homework & Academic Assignments</span>
               </h1>
-              <p className="text-sm text-[#6D4C41] mt-1">
+              <p className="text-sm text-slate-500 mt-1">
                 Track assignment deadlines, verify student submissions, and review grades
               </p>
             </div>
@@ -383,7 +383,7 @@ export const HomeworkManagement: React.FC = () => {
             {isStaffOrAdmin && (
               <button
                 onClick={() => setShowCreateModal(true)}
-                className="flex items-center gap-2 px-4 py-2.5 bg-[#4E342E] hover:bg-[#3E2723] text-white rounded-xl font-semibold text-sm shadow-sm transition-all self-start sm:self-auto"
+                className="flex items-center gap-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-semibold text-sm shadow-sm transition-all self-start sm:self-auto"
               >
                 <Plus className="w-4 h-4" /> Create Homework / Task
               </button>
@@ -408,15 +408,15 @@ export const HomeworkManagement: React.FC = () => {
           )}
 
           {/* Filter Bar */}
-          <div className="p-4 rounded-2xl bg-white border border-[#D7CCC8] shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="relative w-full md:w-80">
-              <Search className="w-4 h-4 text-[#8D6E63] absolute left-3.5 top-3" />
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
               <input
                 type="text"
                 placeholder="Search assignments, topics..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl pl-10 pr-4 py-2 text-sm text-[#2D1E18] placeholder-[#8D6E63] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-400"
               />
             </div>
 
@@ -425,7 +425,7 @@ export const HomeworkManagement: React.FC = () => {
                 <select
                   value={selectedBatchFilter}
                   onChange={(e) => setSelectedBatchFilter(e.target.value)}
-                  className="bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                  className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                 >
                   <option value="ALL">All Batches</option>
                   {batches.map((b) => (
@@ -440,7 +440,7 @@ export const HomeworkManagement: React.FC = () => {
                 <select
                   value={selectedStatusFilter}
                   onChange={(e) => setSelectedStatusFilter(e.target.value)}
-                  className="bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                  className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                 >
                   <option value="ALL">All Assignments</option>
                   <option value="PENDING">Pending / Not Started</option>
@@ -453,15 +453,15 @@ export const HomeworkManagement: React.FC = () => {
 
           {/* Homework Cards */}
           {loading ? (
-            <div className="p-12 text-center text-[#8D6E63] text-sm flex items-center justify-center gap-3">
-              <div className="w-4 h-4 rounded-full bg-[#6D4C41] animate-ping"></div>
+            <div className="p-12 text-center text-slate-400 text-sm flex items-center justify-center gap-3">
+              <div className="w-4 h-4 rounded-full bg-slate-500 animate-ping"></div>
               <span>Loading homework assignments...</span>
             </div>
           ) : filteredHomework.length === 0 ? (
-            <div className="p-12 text-center rounded-2xl bg-white border border-[#D7CCC8] text-[#8D6E63] text-sm shadow-sm space-y-2">
-              <FileText className="w-8 h-8 text-[#BCAAA4] mx-auto" />
+            <div className="p-12 text-center rounded-2xl bg-white border border-slate-200 text-slate-400 text-sm shadow-sm space-y-2">
+              <FileText className="w-8 h-8 text-slate-300 mx-auto" />
               <p className="font-medium">No homework assignments found.</p>
-              <p className="text-xs text-[#A1887F]">All upcoming tasks and assignments will appear here.</p>
+              <p className="text-xs text-slate-400">All upcoming tasks and assignments will appear here.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -473,17 +473,17 @@ export const HomeworkManagement: React.FC = () => {
                 return (
                   <div
                     key={hw.id}
-                    className={`p-5 rounded-2xl bg-white border shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between space-y-4 ${!hw.isPublished ? 'border-amber-300 bg-amber-50/20' : 'border-[#D7CCC8]'
+                    className={`p-5 rounded-2xl bg-white border shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between space-y-4 ${!hw.isPublished ? 'border-amber-300 bg-amber-50/20' : 'border-slate-200'
                       }`}
                   >
                     <div className="space-y-3">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#D7CCC8]/40 text-[#4E342E] border border-[#BCAAA4]">
+                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-200/40 text-teal-600 border border-slate-300">
                             {hw.subject?.name ? hw.subject.name : 'Batch-wide'}
                           </span>
                           {hw.batch?.name && (
-                            <span className="px-2 py-0.5 rounded text-[10px] bg-[#F7F2EF] text-[#6D4C41] border border-[#EFEBE9]">
+                            <span className="px-2 py-0.5 rounded text-[10px] bg-slate-50 text-slate-500 border border-slate-100">
                               {hw.batch.name}
                             </span>
                           )}
@@ -505,13 +505,13 @@ export const HomeworkManagement: React.FC = () => {
                       </div>
 
                       <div>
-                        <h3 className="font-bold text-[#2D1E18] text-base leading-snug">{hw.title}</h3>
-                        {hw.description && <p className="text-xs text-[#6D4C41] mt-1 line-clamp-2">{hw.description}</p>}
+                        <h3 className="font-bold text-slate-900 text-base leading-snug">{hw.title}</h3>
+                        {hw.description && <p className="text-xs text-slate-500 mt-1 line-clamp-2">{hw.description}</p>}
                       </div>
 
-                      <div className="pt-2 flex flex-wrap items-center gap-3 text-xs text-[#6D4C41]">
+                      <div className="pt-2 flex flex-wrap items-center gap-3 text-xs text-slate-500">
                         <span className="flex items-center gap-1.5">
-                          <Clock className="w-3.5 h-3.5 text-[#8D6E63]" />
+                          <Clock className="w-3.5 h-3.5 text-slate-400" />
                           <span>Due: {hw.dueDate ? new Date(hw.dueDate).toLocaleDateString() : 'No date'}</span>
                         </span>
                       </div>
@@ -522,7 +522,7 @@ export const HomeworkManagement: React.FC = () => {
                             href={getMaterialDownloadUrl(hw.id, false)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-xs text-[#4E342E] hover:underline font-semibold"
+                            className="inline-flex items-center gap-1 text-xs text-teal-600 hover:underline font-semibold"
                             title="Open/Preview Worksheet in new tab"
                           >
                             <ExternalLink className="w-3.5 h-3.5" /> View Worksheet
@@ -530,7 +530,7 @@ export const HomeworkManagement: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => downloadFileToDevice(getMaterialDownloadUrl(hw.id, true), hw.fileName || 'worksheet')}
-                            className="inline-flex items-center gap-1 text-xs text-[#4E342E] hover:text-[#2D1E18] font-semibold bg-[#4E342E]/10 px-2 py-0.5 rounded-lg border border-[#D7CCC8]"
+                            className="inline-flex items-center gap-1 text-xs text-teal-600 hover:text-slate-900 font-semibold bg-teal-600/10 px-2 py-0.5 rounded-lg border border-slate-200"
                             title="Download and save worksheet to device"
                           >
                             <Download className="w-3.5 h-3.5" /> Save
@@ -555,23 +555,23 @@ export const HomeworkManagement: React.FC = () => {
                                 {isLate && <span className="text-[10px] text-amber-800 font-bold bg-amber-100 px-1.5 py-0.5 rounded">Late</span>}
                               </div>
 
-                              <div className="text-[11px] text-[#6D4C41]">
+                              <div className="text-[11px] text-slate-500">
                                 Submitted on {new Date(hw.mySubmission.submittedAt).toLocaleString()}
                               </div>
 
                               {hw.mySubmission.studentNotes && (
-                                <p className="text-[11px] text-[#2D1E18] bg-white/80 p-2 rounded border border-emerald-200">
+                                <p className="text-[11px] text-slate-900 bg-white/80 p-2 rounded border border-emerald-200">
                                   "{hw.mySubmission.studentNotes}"
                                 </p>
                               )}
 
                               {hw.mySubmission.grade && (
-                                <div className="text-[11px] text-[#2D1E18] pt-1 border-t border-emerald-200 flex items-center justify-between">
+                                <div className="text-[11px] text-slate-900 pt-1 border-t border-emerald-200 flex items-center justify-between">
                                   <span>
                                     Grade: <strong className="text-amber-800 font-bold">{hw.mySubmission.grade}</strong>
                                   </span>
                                   {hw.mySubmission.feedback && (
-                                    <span className="text-[#6D4C41] italic">"{hw.mySubmission.feedback}"</span>
+                                    <span className="text-slate-500 italic">"{hw.mySubmission.feedback}"</span>
                                   )}
                                 </div>
                               )}
@@ -587,7 +587,7 @@ export const HomeworkManagement: React.FC = () => {
 
                               <button
                                 onClick={() => setSelectedHwForSubmit(hw)}
-                                className="flex-1 py-2 bg-[#4E342E] hover:bg-[#3E2723] text-white rounded-xl text-xs font-semibold shadow-sm flex items-center justify-center gap-1 transition-all"
+                                className="flex-1 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-semibold shadow-sm flex items-center justify-center gap-1 transition-all"
                               >
                                 <Upload className="w-3.5 h-3.5" /> Submit Work
                               </button>
@@ -599,9 +599,9 @@ export const HomeworkManagement: React.FC = () => {
                       {/* Staff Completion Summary Metrics */}
                       {isStaffOrAdmin && hw.summary && (
                         <div className="pt-2 grid grid-cols-4 gap-1 text-center text-[10px]">
-                          <div className="p-1.5 rounded-lg bg-[#F7F2EF] border border-[#EFEBE9]">
-                            <span className="text-[#8D6E63] block">Eligible</span>
-                            <strong className="text-[#2D1E18] font-bold text-xs">{hw.summary.totalEligible}</strong>
+                          <div className="p-1.5 rounded-lg bg-slate-50 border border-slate-100">
+                            <span className="text-slate-400 block">Eligible</span>
+                            <strong className="text-slate-900 font-bold text-xs">{hw.summary.totalEligible}</strong>
                           </div>
                           <div className="p-1.5 rounded-lg bg-emerald-50 border border-emerald-200">
                             <span className="text-emerald-800 block">Done</span>
@@ -609,9 +609,9 @@ export const HomeworkManagement: React.FC = () => {
                               {hw.summary.submittedCount + hw.summary.completedCount}
                             </strong>
                           </div>
-                          <div className="p-1.5 rounded-lg bg-[#FAF7F5] border border-[#D7CCC8]">
-                            <span className="text-[#8D6E63] block">Pending</span>
-                            <strong className="text-[#6D4C41] font-bold text-xs">{hw.summary.notStartedCount}</strong>
+                          <div className="p-1.5 rounded-lg bg-[#FAF7F5] border border-slate-200">
+                            <span className="text-slate-400 block">Pending</span>
+                            <strong className="text-slate-500 font-bold text-xs">{hw.summary.notStartedCount}</strong>
                           </div>
                           <div className="p-1.5 rounded-lg bg-rose-50 border border-rose-200">
                             <span className="text-rose-800 block">Overdue</span>
@@ -623,14 +623,14 @@ export const HomeworkManagement: React.FC = () => {
 
                     {/* Staff Actions */}
                     {isStaffOrAdmin && (
-                      <div className="pt-3 border-t border-[#EFEBE9] flex items-center justify-between text-xs">
-                        <span className="text-[#8D6E63] text-[11px] flex items-center gap-1">
+                      <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <span className="text-slate-400 text-[11px] flex items-center gap-1">
                           <Users className="w-3.5 h-3.5" />
                           {hw.submissions?.length || 0} Submissions
                         </span>
                         <button
                           onClick={() => openReviewDrawer(hw)}
-                          className="px-3 py-1.5 rounded-xl bg-[#4E342E]/10 hover:bg-[#4E342E] text-[#4E342E] hover:text-white border border-[#D7CCC8] font-semibold text-xs flex items-center gap-1.5 transition-colors"
+                          className="px-3 py-1.5 rounded-xl bg-teal-600/10 hover:bg-teal-600 text-teal-600 hover:text-white border border-slate-200 font-semibold text-xs flex items-center gap-1.5 transition-colors"
                         >
                           <Eye className="w-3.5 h-3.5" /> View Progress & Grade
                         </button>
@@ -663,20 +663,20 @@ export const HomeworkManagement: React.FC = () => {
               }}
             >
               <div
-                className="bg-white border border-[#D7CCC8] rounded-2xl sm:rounded-3xl p-5 sm:p-7 max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden min-w-0"
+                className="bg-white border border-slate-200 rounded-2xl sm:rounded-3xl p-5 sm:p-7 max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden min-w-0"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="completion-progress-title"
                 onClick={(e) => e.stopPropagation()}
               >
                 {/* Modal Header */}
-                <div className="flex items-center justify-between border-b border-[#EFEBE9] pb-3 mb-3 shrink-0 min-w-0">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-3 shrink-0 min-w-0">
                   <div className="min-w-0 pr-3">
-                    <h2 id="completion-progress-title" className="text-lg sm:text-xl font-bold text-[#2D1E18] flex items-center gap-2 truncate">
-                      <FileCheck className="w-5 h-5 text-[#6D4C41] shrink-0" />
+                    <h2 id="completion-progress-title" className="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2 truncate">
+                      <FileCheck className="w-5 h-5 text-slate-500 shrink-0" />
                       <span className="truncate">Completion Progress: {selectedHwForReview.title}</span>
                     </h2>
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#6D4C41] mt-1">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 mt-1">
                       <span className="font-semibold">Batch: {selectedHwForReview.batch?.name}</span>
                       <span>&bull;</span>
                       <span>Due: {new Date(selectedHwForReview.dueDate).toLocaleString()}</span>
@@ -685,7 +685,7 @@ export const HomeworkManagement: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setSelectedHwForReview(null)}
-                    className="p-1.5 rounded-xl text-[#8D6E63] hover:text-[#2D1E18] hover:bg-[#F7F2EF] transition-colors shrink-0"
+                    className="p-1.5 rounded-xl text-slate-400 hover:text-slate-900 hover:bg-slate-50 transition-colors shrink-0"
                     title="Close (Esc)"
                     aria-label="Close modal"
                   >
@@ -694,9 +694,9 @@ export const HomeworkManagement: React.FC = () => {
                 </div>
 
                 {loadingReview ? (
-                  <div className="p-12 text-center text-[#8D6E63] text-sm flex-1 flex items-center justify-center">
+                  <div className="p-12 text-center text-slate-400 text-sm flex-1 flex items-center justify-center">
                     <div className="flex items-center gap-2">
-                      <div className="w-3.5 h-3.5 rounded-full bg-[#6D4C41] animate-ping" />
+                      <div className="w-3.5 h-3.5 rounded-full bg-slate-500 animate-ping" />
                       <span>Loading student completion data...</span>
                     </div>
                   </div>
@@ -705,17 +705,17 @@ export const HomeworkManagement: React.FC = () => {
                     {/* Summary Metric Badges (Informative counts, TuitionOS neutral palette) */}
                     {reviewData.summary && (
                       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 text-center mb-3 shrink-0 min-w-0">
-                        <div className="p-2 sm:p-2.5 rounded-xl bg-[#FAF8F5] border border-[#EFEBE9]">
-                          <span className="text-[10px] uppercase font-bold tracking-wider text-[#8D6E63] block truncate">Enrolled</span>
-                          <strong className="text-sm font-bold text-[#2D1E18]">{reviewData.summary.totalEligible ?? 0}</strong>
+                        <div className="p-2 sm:p-2.5 rounded-xl bg-[#FAF8F5] border border-slate-100">
+                          <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block truncate">Enrolled</span>
+                          <strong className="text-sm font-bold text-slate-900">{reviewData.summary.totalEligible ?? 0}</strong>
                         </div>
                         <div className="p-2 sm:p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-100">
                           <span className="text-[10px] uppercase font-bold tracking-wider text-emerald-800 block truncate">Completed</span>
                           <strong className="text-sm font-bold text-emerald-800">{reviewData.summary.completedCount ?? 0}</strong>
                         </div>
-                        <div className="p-2 sm:p-2.5 rounded-xl bg-[#F7F2EF] border border-[#EFEBE9]">
-                          <span className="text-[10px] uppercase font-bold tracking-wider text-[#6D4C41] block truncate">Not Started</span>
-                          <strong className="text-sm font-bold text-[#6D4C41]">{reviewData.summary.notCompletedCount ?? reviewData.summary.notStartedCount ?? 0}</strong>
+                        <div className="p-2 sm:p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                          <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 block truncate">Not Started</span>
+                          <strong className="text-sm font-bold text-slate-500">{reviewData.summary.notCompletedCount ?? reviewData.summary.notStartedCount ?? 0}</strong>
                         </div>
                         <div className="p-2 sm:p-2.5 rounded-xl bg-indigo-50/60 border border-indigo-100">
                           <span className="text-[10px] uppercase font-bold tracking-wider text-indigo-800 block truncate">Submitted</span>
@@ -735,7 +735,7 @@ export const HomeworkManagement: React.FC = () => {
                     {/* Compact Filter Dropdown & Search Toolbar */}
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 mb-3 shrink-0 min-w-0">
                       <div className="flex items-center gap-2 min-w-0">
-                        <label htmlFor="roster-status-filter" className="text-xs font-semibold text-[#6D4C41] shrink-0">
+                        <label htmlFor="roster-status-filter" className="text-xs font-semibold text-slate-500 shrink-0">
                           Filter:
                         </label>
                         <div className="relative min-w-[170px] sm:min-w-[210px]">
@@ -743,7 +743,7 @@ export const HomeworkManagement: React.FC = () => {
                             id="roster-status-filter"
                             value={rosterFilter}
                             onChange={(e) => setRosterFilter(e.target.value as any)}
-                            className="w-full pl-3 pr-8 py-1.5 text-xs bg-white border border-[#D7CCC8] rounded-xl text-[#2D1E18] font-semibold focus:ring-1 focus:ring-[#8D6E63] focus:border-[#6D4C41] focus:outline-none transition-colors cursor-pointer appearance-none shadow-xs"
+                            className="w-full pl-3 pr-8 py-1.5 text-xs bg-white border border-slate-200 rounded-xl text-slate-900 font-semibold focus:ring-1 focus:ring-slate-400 focus:border-slate-500 focus:outline-none transition-colors cursor-pointer appearance-none shadow-xs"
                           >
                             <option value="ALL">All Students ({reviewData.summary?.totalEligible ?? 0})</option>
                             <option value="COMPLETED">Completed ({reviewData.summary?.completedCount ?? 0})</option>
@@ -752,20 +752,20 @@ export const HomeworkManagement: React.FC = () => {
                             <option value="AWAITING_REVIEW">Awaiting Review ({reviewData.summary?.awaitingReviewCount ?? 0})</option>
                             <option value="OVERDUE">Overdue ({reviewData.summary?.overdueCount ?? 0})</option>
                           </select>
-                          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-[#8D6E63]">
+                          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-400">
                             <ChevronDown className="w-4 h-4" />
                           </div>
                         </div>
                       </div>
 
                       <div className="relative min-w-0 flex-1 sm:max-w-xs">
-                        <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#8D6E63]" />
+                        <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                         <input
                           type="text"
                           placeholder="Search student or admission no..."
                           value={rosterSearch}
                           onChange={(e) => setRosterSearch(e.target.value)}
-                          className="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-[#D7CCC8] rounded-xl focus:ring-1 focus:ring-[#8D6E63] focus:border-[#6D4C41] text-[#2D1E18] focus:outline-none placeholder-[#8D6E63]/60 transition-colors"
+                          className="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-xl focus:ring-1 focus:ring-slate-400 focus:border-slate-500 text-slate-900 focus:outline-none placeholder-slate-400/60 transition-colors"
                         />
                       </div>
                     </div>
@@ -799,7 +799,7 @@ export const HomeworkManagement: React.FC = () => {
 
                         if (items.length === 0) {
                           return (
-                            <div className="p-8 text-center text-xs text-[#8D6E63] bg-[#F7F2EF] rounded-xl border border-[#D7CCC8]">
+                            <div className="p-8 text-center text-xs text-slate-400 bg-slate-50 rounded-xl border border-slate-200">
                               No students match the selected filter criteria.
                             </div>
                           );
@@ -817,18 +817,18 @@ export const HomeworkManagement: React.FC = () => {
                           return (
                             <div
                               key={st.id}
-                              className="p-3.5 sm:p-4 rounded-xl bg-[#F7F2EF] border border-[#D7CCC8] space-y-3 min-w-0"
+                              className="p-3.5 sm:p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3 min-w-0"
                             >
                               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 min-w-0">
                                 <div className="flex items-center gap-3 min-w-0">
-                                  <div className="w-9 h-9 rounded-full bg-[#6D4C41] text-white flex items-center justify-center font-bold text-sm shrink-0">
+                                  <div className="w-9 h-9 rounded-full bg-slate-500 text-white flex items-center justify-center font-bold text-sm shrink-0">
                                     {st.firstName?.[0] || 'S'}
                                   </div>
                                   <div className="min-w-0">
-                                    <span className="font-bold text-[#2D1E18] text-sm block truncate">
+                                    <span className="font-bold text-slate-900 text-sm block truncate">
                                       {st.firstName} {st.lastName}
                                     </span>
-                                    <span className="text-xs text-[#6D4C41] font-mono block truncate">
+                                    <span className="text-xs text-slate-500 font-mono block truncate">
                                       Adm: {st.admissionNumber}
                                     </span>
                                   </div>
@@ -836,7 +836,7 @@ export const HomeworkManagement: React.FC = () => {
 
                                 <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                                   {r.submissionType && r.submissionType !== 'NONE' && (
-                                    <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-white border border-[#D7CCC8] text-[#6D4C41]">
+                                    <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-white border border-slate-200 text-slate-500">
                                       {r.submissionType === 'FILE_UPLOAD' ? 'File Upload' : r.submissionType === 'TEXT_SUBMISSION' ? 'Text Response' : 'Self-Marked'}
                                     </span>
                                   )}
@@ -859,14 +859,14 @@ export const HomeworkManagement: React.FC = () => {
                               </div>
 
                               {sub && (
-                                <div className="space-y-2 pt-2 border-t border-[#D7CCC8]/60 text-xs min-w-0">
-                                  <div className="flex flex-wrap items-center justify-between text-[#8D6E63] text-[11px] gap-1">
+                                <div className="space-y-2 pt-2 border-t border-slate-200/60 text-xs min-w-0">
+                                  <div className="flex flex-wrap items-center justify-between text-slate-400 text-[11px] gap-1">
                                     <span>Submitted: {new Date(sub.submittedAt).toLocaleString()}</span>
                                     {sub.isLate && <strong className="text-rose-800">Late Submission</strong>}
                                   </div>
 
                                   {sub.studentNotes && (
-                                    <p className="text-xs text-[#2D1E18] bg-white p-2.5 rounded-lg border border-[#D7CCC8] break-words">
+                                    <p className="text-xs text-slate-900 bg-white p-2.5 rounded-lg border border-slate-200 break-words">
                                       "{sub.studentNotes}"
                                     </p>
                                   )}
@@ -883,14 +883,14 @@ export const HomeworkManagement: React.FC = () => {
                                           mimeType: sub.mimeType,
                                           type: 'DOCUMENT',
                                         })}
-                                        className="inline-flex items-center gap-1.5 text-xs text-[#4E342E] hover:underline font-semibold"
+                                        className="inline-flex items-center gap-1.5 text-xs text-teal-600 hover:underline font-semibold"
                                       >
                                         <Eye className="w-3.5 h-3.5" /> Preview Submission File
                                       </button>
                                       <a
                                         href={getSubmissionDownloadUrl(sub.id)}
                                         download={sub.fileName || 'submission'}
-                                        className="inline-flex items-center gap-1 text-xs text-[#6D4C41] hover:underline"
+                                        className="inline-flex items-center gap-1 text-xs text-slate-500 hover:underline"
                                       >
                                         <Download className="w-3 h-3" /> Save File
                                       </a>
@@ -899,35 +899,35 @@ export const HomeworkManagement: React.FC = () => {
 
                                   {/* Grading input */}
                                   {evaluatingSubId === sub.id ? (
-                                    <div className="pt-2 space-y-2 bg-white p-3 rounded-xl border border-[#D7CCC8] min-w-0">
+                                    <div className="pt-2 space-y-2 bg-white p-3 rounded-xl border border-slate-200 min-w-0">
                                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                                         <input
                                           type="text"
                                           placeholder="Grade (e.g. A+ or 18/20)"
                                           value={gradeInput}
                                           onChange={(e) => setGradeInput(e.target.value)}
-                                          className="bg-[#F7F2EF] border border-[#D7CCC8] rounded-lg px-2.5 py-1.5 text-xs text-[#2D1E18] focus:ring-1 focus:ring-[#8D6E63]"
+                                          className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 focus:ring-1 focus:ring-slate-400"
                                         />
                                         <input
                                           type="text"
                                           placeholder="Feedback / Remarks"
                                           value={feedbackInput}
                                           onChange={(e) => setFeedbackInput(e.target.value)}
-                                          className="sm:col-span-2 bg-[#F7F2EF] border border-[#D7CCC8] rounded-lg px-2.5 py-1.5 text-xs text-[#2D1E18] focus:ring-1 focus:ring-[#8D6E63]"
+                                          className="sm:col-span-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 focus:ring-1 focus:ring-slate-400"
                                         />
                                       </div>
                                       <div className="flex justify-end gap-2 pt-1">
                                         <button
                                           type="button"
                                           onClick={() => setEvaluatingSubId(null)}
-                                          className="px-2.5 py-1 text-xs text-[#8D6E63] hover:text-[#2D1E18]"
+                                          className="px-2.5 py-1 text-xs text-slate-400 hover:text-slate-900"
                                         >
                                           Cancel
                                         </button>
                                         <button
                                           type="button"
                                           onClick={() => handleGradeSubmission(sub.id)}
-                                          className="px-3 py-1 bg-[#4E342E] hover:bg-[#3E2723] text-white rounded-lg text-xs font-semibold"
+                                          className="px-3 py-1 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-semibold"
                                         >
                                           Save Grade
                                         </button>
@@ -935,9 +935,9 @@ export const HomeworkManagement: React.FC = () => {
                                     </div>
                                   ) : (
                                     <div className="flex flex-wrap items-center justify-between gap-2 pt-1 min-w-0">
-                                      <span className="text-[#2D1E18] text-xs">
-                                        Grade: <strong className="text-[#6D4C41]">{sub.grade || 'Not Graded Yet'}</strong>
-                                        {sub.feedback && <span className="ml-2 text-[#8D6E63] italic">"{sub.feedback}"</span>}
+                                      <span className="text-slate-900 text-xs">
+                                        Grade: <strong className="text-slate-500">{sub.grade || 'Not Graded Yet'}</strong>
+                                        {sub.feedback && <span className="ml-2 text-slate-400 italic">"{sub.feedback}"</span>}
                                       </span>
                                       <button
                                         type="button"
@@ -946,7 +946,7 @@ export const HomeworkManagement: React.FC = () => {
                                           setGradeInput(sub.grade || '');
                                           setFeedbackInput(sub.feedback || '');
                                         }}
-                                        className="px-2.5 py-1 rounded-lg bg-[#4E342E]/10 hover:bg-[#4E342E] text-[#4E342E] hover:text-white border border-[#D7CCC8] text-xs font-medium transition-colors shrink-0"
+                                        className="px-2.5 py-1 rounded-lg bg-teal-600/10 hover:bg-teal-600 text-teal-600 hover:text-white border border-slate-200 text-xs font-medium transition-colors shrink-0"
                                       >
                                         {sub.grade ? 'Edit Grade' : 'Assign Grade'}
                                       </button>
@@ -968,17 +968,17 @@ export const HomeworkManagement: React.FC = () => {
           {/* Student Confirm Mark Completed Modal */}
           {confirmCompleteHw && (
             <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-              <div className="bg-white border border-[#D7CCC8] rounded-3xl p-6 sm:p-8 max-w-sm w-full space-y-4 shadow-2xl text-center">
+              <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 max-w-sm w-full space-y-4 shadow-2xl text-center">
                 <CheckCircle className="w-12 h-12 text-emerald-600 mx-auto" />
-                <h2 className="text-lg font-bold text-[#2D1E18]">Mark Task as Completed?</h2>
-                <p className="text-xs text-[#6D4C41]">
+                <h2 className="text-lg font-bold text-slate-900">Mark Task as Completed?</h2>
+                <p className="text-xs text-slate-500">
                   Confirm that you have finished <strong>"{confirmCompleteHw.title}"</strong>. This will notify your faculty that the task is complete.
                 </p>
                 <div className="pt-2 flex justify-center gap-2">
                   <button
                     type="button"
                     onClick={() => setConfirmCompleteHw(null)}
-                    className="px-4 py-2 rounded-xl text-xs font-semibold text-[#6D4C41] hover:bg-[#F7F2EF] border border-[#D7CCC8]"
+                    className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-50 border border-slate-200"
                   >
                     Cancel
                   </button>
@@ -998,20 +998,20 @@ export const HomeworkManagement: React.FC = () => {
           {/* Student Submit Work Modal */}
           {selectedHwForSubmit && (
             <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-              <div className="bg-white border border-[#D7CCC8] rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-4 shadow-2xl my-6">
-                <div className="flex items-center justify-between border-b border-[#EFEBE9] pb-3">
+              <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-4 shadow-2xl my-6">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                   <div>
-                    <h2 className="text-lg font-bold text-[#2D1E18]">Submit Work: {selectedHwForSubmit.title}</h2>
-                    <p className="text-xs text-[#6D4C41]">Enter answers or attach your completed solution sheet</p>
+                    <h2 className="text-lg font-bold text-slate-900">Submit Work: {selectedHwForSubmit.title}</h2>
+                    <p className="text-xs text-slate-500">Enter answers or attach your completed solution sheet</p>
                   </div>
-                  <button onClick={() => setSelectedHwForSubmit(null)} className="text-[#8D6E63] hover:text-[#2D1E18]">
+                  <button onClick={() => setSelectedHwForSubmit(null)} className="text-slate-400 hover:text-slate-900">
                     <X className="w-5 h-5" />
                   </button>
                 </div>
 
                 <form onSubmit={handleStudentSubmit} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-semibold text-[#4E342E] mb-1">
+                    <label className="block text-xs font-semibold text-teal-600 mb-1">
                       Submission Notes / Explanations / Answers *
                     </label>
                     <textarea
@@ -1020,35 +1020,35 @@ export const HomeworkManagement: React.FC = () => {
                       placeholder="Detail your completed answers, question steps, or work summary..."
                       value={studentNotes}
                       onChange={(e) => setStudentNotes(e.target.value)}
-                      className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3 py-2 text-sm text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#4E342E] mb-1">
+                    <label className="block text-xs font-semibold text-teal-600 mb-1">
                       Attach Solution File (Optional)
                     </label>
                     <input
                       type="file"
                       accept="application/pdf,image/*"
                       onChange={(e) => setSubmissionFile(e.target.files?.[0] || null)}
-                      className="w-full text-xs text-[#6D4C41] file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-[#4E342E] file:text-white"
+                      className="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-teal-600 file:text-white"
                     />
-                    <p className="text-[11px] text-[#8D6E63] mt-1">Accepts PDF and images up to 25MB.</p>
+                    <p className="text-[11px] text-slate-400 mt-1">Accepts PDF and images up to 25MB.</p>
                   </div>
 
-                  <div className="pt-2 flex justify-end gap-2 border-t border-[#EFEBE9]">
+                  <div className="pt-2 flex justify-end gap-2 border-t border-slate-100">
                     <button
                       type="button"
                       onClick={() => setSelectedHwForSubmit(null)}
-                      className="px-3 py-2 rounded-xl text-xs text-[#6D4C41] hover:bg-[#F7F2EF]"
+                      className="px-3 py-2 rounded-xl text-xs text-slate-500 hover:bg-slate-50"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="px-4 py-2 bg-[#4E342E] hover:bg-[#3E2723] text-white rounded-xl text-xs font-semibold shadow-sm flex items-center gap-1.5"
+                      className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-semibold shadow-sm flex items-center gap-1.5"
                     >
                       <Send className="w-3.5 h-3.5" />
                       {submitting ? 'Submitting...' : 'Confirm Submission'}
@@ -1062,32 +1062,32 @@ export const HomeworkManagement: React.FC = () => {
           {/* Staff Create Homework Modal */}
           {showCreateModal && (
             <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-              <div className="bg-white border border-[#D7CCC8] rounded-3xl p-6 sm:p-8 max-w-lg w-full space-y-4 shadow-2xl my-8">
-                <div className="flex items-center justify-between border-b border-[#EFEBE9] pb-3">
-                  <h2 className="text-xl font-bold text-[#2D1E18] flex items-center gap-2">
-                    <Plus className="w-5 h-5 text-[#6D4C41]" /> Create Homework / Task
+              <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 max-w-lg w-full space-y-4 shadow-2xl my-8">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+                    <Plus className="w-5 h-5 text-slate-500" /> Create Homework / Task
                   </h2>
-                  <button onClick={() => setShowCreateModal(false)} className="text-[#8D6E63] hover:text-[#2D1E18]">
+                  <button onClick={() => setShowCreateModal(false)} className="text-slate-400 hover:text-slate-900">
                     <X className="w-5 h-5" />
                   </button>
                 </div>
 
                 <form onSubmit={handleCreateHomework} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-semibold text-[#4E342E] mb-1">Assignment Title *</label>
+                    <label className="block text-xs font-semibold text-teal-600 mb-1">Assignment Title *</label>
                     <input
                       type="text"
                       required
                       placeholder="e.g. Chemical Bonding Practice Set & Exercise Questions"
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
-                      className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3 py-2 text-sm text-[#2D1E18] focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-900 focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-semibold text-[#4E342E] mb-1">Batch *</label>
+                      <label className="block text-xs font-semibold text-teal-600 mb-1">Batch *</label>
                       <select
                         required
                         value={batchId}
@@ -1095,7 +1095,7 @@ export const HomeworkManagement: React.FC = () => {
                           setBatchId(e.target.value);
                           setSubjectId('');
                         }}
-                        className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:ring-2 focus:ring-[#8D6E63]"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:ring-2 focus:ring-slate-400"
                       >
                         <option value="">Select Batch</option>
                         {batches.map((b) => (
@@ -1107,12 +1107,12 @@ export const HomeworkManagement: React.FC = () => {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#4E342E] mb-1">Subject Allocation</label>
+                      <label className="block text-xs font-semibold text-teal-600 mb-1">Subject Allocation</label>
                       <select
                         value={subjectId}
                         onChange={(e) => setSubjectId(e.target.value)}
                         disabled={!batchId}
-                        className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:ring-2 focus:ring-[#8D6E63] disabled:opacity-50"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:ring-2 focus:ring-slate-400 disabled:opacity-50"
                       >
                         <option value="">Entire Batch (Batch-wide)</option>
                         {availableSubjects.map((s) => (
@@ -1126,33 +1126,33 @@ export const HomeworkManagement: React.FC = () => {
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="sm:col-span-2">
-                      <label className="block text-xs font-semibold text-[#4E342E] mb-1">Due Date *</label>
+                      <label className="block text-xs font-semibold text-teal-600 mb-1">Due Date *</label>
                       <input
                         type="date"
                         required
                         value={dueDate}
                         onChange={(e) => setDueDate(e.target.value)}
-                        className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3 py-2 text-sm text-[#2D1E18] focus:ring-2 focus:ring-[#8D6E63]"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-900 focus:ring-2 focus:ring-slate-400"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#4E342E] mb-1">Due Time</label>
+                      <label className="block text-xs font-semibold text-teal-600 mb-1">Due Time</label>
                       <input
                         type="time"
                         value={dueTime}
                         onChange={(e) => setDueTime(e.target.value)}
-                        className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3 py-2 text-sm text-[#2D1E18] focus:ring-2 focus:ring-[#8D6E63]"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-900 focus:ring-2 focus:ring-slate-400"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#4E342E] mb-1">Publication Status *</label>
+                    <label className="block text-xs font-semibold text-teal-600 mb-1">Publication Status *</label>
                     <select
                       value={isPublished ? 'PUBLISHED' : 'DRAFT'}
                       onChange={(e) => setIsPublished(e.target.value === 'PUBLISHED')}
-                      className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs text-[#2D1E18] focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:ring-2 focus:ring-slate-400"
                     >
                       <option value="PUBLISHED">Publish to Students Immediately</option>
                       <option value="DRAFT">Save as Draft (Faculty Only)</option>
@@ -1160,40 +1160,40 @@ export const HomeworkManagement: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#4E342E] mb-1">Instructions / Description</label>
+                    <label className="block text-xs font-semibold text-teal-600 mb-1">Instructions / Description</label>
                     <textarea
                       rows={2}
                       placeholder="Instructions for exercises, questions, or completion guidelines..."
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
-                      className="w-full bg-[#F7F2EF] border border-[#D7CCC8] rounded-xl px-3 py-2 text-sm text-[#2D1E18] focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-900 focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#4E342E] mb-1">
+                    <label className="block text-xs font-semibold text-teal-600 mb-1">
                       Attachment Worksheet / PDF (Optional)
                     </label>
                     <input
                       type="file"
                       accept="application/pdf,image/*"
                       onChange={(e) => setAttachmentFile(e.target.files?.[0] || null)}
-                      className="w-full text-xs text-[#6D4C41] file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-[#4E342E] file:text-white"
+                      className="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-teal-600 file:text-white"
                     />
                   </div>
 
-                  <div className="pt-2 flex justify-end gap-2 border-t border-[#EFEBE9]">
+                  <div className="pt-2 flex justify-end gap-2 border-t border-slate-100">
                     <button
                       type="button"
                       onClick={() => setShowCreateModal(false)}
-                      className="px-3 py-2 text-xs text-[#6D4C41] hover:bg-[#F7F2EF] rounded-xl"
+                      className="px-3 py-2 text-xs text-slate-500 hover:bg-slate-50 rounded-xl"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="px-4 py-2 bg-[#4E342E] hover:bg-[#3E2723] text-white rounded-xl text-xs font-semibold shadow-sm disabled:opacity-50"
+                      className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-semibold shadow-sm disabled:opacity-50"
                     >
                       {submitting ? 'Publishing...' : isPublished ? 'Publish Homework' : 'Save Draft'}
                     </button>

@@ -564,18 +564,18 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setSelectedBatchDetails(null)}
-                className="p-2 rounded-xl bg-[#F7F2EF] hover:bg-[#EFEBE9] text-[#4E342E] transition"
+                className="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-blue-600 transition"
                 title="Back to Batches"
               >
                 <ArrowLeft className="w-5 h-5" />
               </button>
               <div>
                 <div className="flex items-center gap-2.5 flex-wrap">
-                  <h1 className="text-2xl font-black text-[#2D1E18] tracking-tight">
+                  <h1 className="text-2xl font-black text-slate-900 tracking-tight">
                     {selectedBatchDetails.name}
                   </h1>
                   {selectedBatchDetails.code && (
-                    <span className="font-mono text-xs font-bold px-2.5 py-0.5 rounded-lg bg-[#EFEBE9] text-[#4E342E] border border-[#D7CCC8]">
+                    <span className="font-mono text-xs font-bold px-2.5 py-0.5 rounded-lg bg-slate-100 text-blue-600 border border-slate-200">
                       {selectedBatchDetails.code}
                     </span>
                   )}
@@ -590,13 +590,13 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                     {selectedBatchDetails.isActive ? 'Active Batch' : 'Inactive'}
                   </span>
                 </div>
-                <p className="text-xs text-[#8D6E63] mt-1 flex items-center gap-2">
-                  <span>Academic Year: <strong className="text-[#4E342E]">{selectedBatchDetails.academicYear}</strong></span>
+                <p className="text-xs text-slate-400 mt-1 flex items-center gap-2">
+                  <span>Academic Year: <strong className="text-blue-600">{selectedBatchDetails.academicYear}</strong></span>
                   {selectedBatchDetails.schedule && (
                     <>
                       <span>•</span>
                       <span className="flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5 text-[#8D6E63]" /> {selectedBatchDetails.schedule}
+                        <Clock className="w-3.5 h-3.5 text-slate-400" /> {selectedBatchDetails.schedule}
                       </span>
                     </>
                   )}
@@ -614,16 +614,16 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                     info('Navigate to Attendance Management to record attendance for this batch');
                   }
                 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#D7CCC8] hover:bg-[#F7F2EF] text-xs font-bold text-[#4E342E] shadow-sm transition"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-bold text-blue-600 shadow-sm transition"
               >
-                <Calendar className="w-3.5 h-3.5 text-[#6D4C41]" />
+                <Calendar className="w-3.5 h-3.5 text-slate-500" />
                 <span>View Attendance</span>
               </button>
               <button
                 onClick={() => handleOpenEditBatch(selectedBatchDetails)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#D7CCC8] hover:bg-[#F7F2EF] text-xs font-bold text-[#4E342E] shadow-sm transition"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-bold text-blue-600 shadow-sm transition"
               >
-                <Edit2 className="w-3.5 h-3.5 text-[#6D4C41]" />
+                <Edit2 className="w-3.5 h-3.5 text-slate-500" />
                 <span>Edit Batch</span>
               </button>
               <button
@@ -639,7 +639,7 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                   });
                   setShowAddSubjectModal(true);
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#4E342E] hover:bg-[#3E2723] text-xs font-bold text-white shadow-sm transition"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs font-bold text-white shadow-sm transition"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Subject</span>
@@ -653,8 +653,8 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
               onClick={() => setBatchDetailTab('overview')}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0 ${
                 batchDetailTab === 'overview'
-                  ? 'bg-[#4E342E] text-white shadow-sm'
-                  : 'text-[#6D4C41] hover:bg-[#F7F2EF]'
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : 'text-slate-500 hover:bg-slate-50'
               }`}
             >
               <Info className="w-3.5 h-3.5" />
@@ -664,8 +664,8 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
               onClick={() => setBatchDetailTab('subjects')}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0 ${
                 batchDetailTab === 'subjects'
-                  ? 'bg-[#4E342E] text-white shadow-sm'
-                  : 'text-[#6D4C41] hover:bg-[#F7F2EF]'
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : 'text-slate-500 hover:bg-slate-50'
               }`}
             >
               <BookOpen className="w-3.5 h-3.5" />
@@ -675,8 +675,8 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
               onClick={() => setBatchDetailTab('students')}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0 ${
                 batchDetailTab === 'students'
-                  ? 'bg-[#4E342E] text-white shadow-sm'
-                  : 'text-[#6D4C41] hover:bg-[#F7F2EF]'
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : 'text-slate-500 hover:bg-slate-50'
               }`}
             >
               <GraduationCap className="w-3.5 h-3.5" />
@@ -686,8 +686,8 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
               onClick={() => setBatchDetailTab('allocations')}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0 ${
                 batchDetailTab === 'allocations'
-                  ? 'bg-[#4E342E] text-white shadow-sm'
-                  : 'text-[#6D4C41] hover:bg-[#F7F2EF]'
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : 'text-slate-500 hover:bg-slate-50'
               }`}
             >
               <BookMarked className="w-3.5 h-3.5" />
@@ -697,8 +697,8 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
               onClick={() => setBatchDetailTab('staff')}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shrink-0 ${
                 batchDetailTab === 'staff'
-                  ? 'bg-[#4E342E] text-white shadow-sm'
-                  : 'text-[#6D4C41] hover:bg-[#F7F2EF]'
+                  ? 'bg-blue-600 text-white shadow-sm'
+                  : 'text-slate-500 hover:bg-slate-50'
               }`}
             >
               <Users className="w-3.5 h-3.5" />
@@ -711,44 +711,44 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
         {batchDetailTab === 'overview' && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             <div className="md:col-span-2 bg-white rounded-3xl p-6 border border-[#E8DFD8] shadow-sm space-y-4">
-              <h3 className="text-sm font-bold text-[#2D1E18] uppercase tracking-wider border-b border-[#F5F0EB] pb-2 flex items-center gap-2">
-                <Info className="w-4 h-4 text-[#6D4C41]" />
+              <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider border-b border-[#F5F0EB] pb-2 flex items-center gap-2">
+                <Info className="w-4 h-4 text-slate-500" />
                 <span>Batch Information</span>
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                <div className="p-3.5 bg-[#FAF8F5] rounded-2xl border border-[#EFEBE9]">
-                  <span className="text-[#8D6E63] block mb-0.5 font-medium">Batch Name</span>
-                  <span className="text-sm font-bold text-[#2D1E18]">{selectedBatchDetails.name}</span>
+                <div className="p-3.5 bg-[#FAF8F5] rounded-2xl border border-slate-100">
+                  <span className="text-slate-400 block mb-0.5 font-medium">Batch Name</span>
+                  <span className="text-sm font-bold text-slate-900">{selectedBatchDetails.name}</span>
                 </div>
-                <div className="p-3.5 bg-[#FAF8F5] rounded-2xl border border-[#EFEBE9]">
-                  <span className="text-[#8D6E63] block mb-0.5 font-medium">Batch Code</span>
-                  <span className="font-mono text-sm font-bold text-[#4E342E]">{selectedBatchDetails.code || 'None'}</span>
+                <div className="p-3.5 bg-[#FAF8F5] rounded-2xl border border-slate-100">
+                  <span className="text-slate-400 block mb-0.5 font-medium">Batch Code</span>
+                  <span className="font-mono text-sm font-bold text-blue-600">{selectedBatchDetails.code || 'None'}</span>
                 </div>
-                <div className="p-3.5 bg-[#FAF8F5] rounded-2xl border border-[#EFEBE9]">
-                  <span className="text-[#8D6E63] block mb-0.5 font-medium">Academic Year</span>
-                  <span className="text-sm font-bold text-[#2D1E18]">{selectedBatchDetails.academicYear}</span>
+                <div className="p-3.5 bg-[#FAF8F5] rounded-2xl border border-slate-100">
+                  <span className="text-slate-400 block mb-0.5 font-medium">Academic Year</span>
+                  <span className="text-sm font-bold text-slate-900">{selectedBatchDetails.academicYear}</span>
                 </div>
-                <div className="p-3.5 bg-[#FAF8F5] rounded-2xl border border-[#EFEBE9]">
-                  <span className="text-[#8D6E63] block mb-0.5 font-medium">Schedule & Timings</span>
-                  <span className="text-sm font-semibold text-[#2D1E18]">{selectedBatchDetails.schedule || 'Not scheduled'}</span>
+                <div className="p-3.5 bg-[#FAF8F5] rounded-2xl border border-slate-100">
+                  <span className="text-slate-400 block mb-0.5 font-medium">Schedule & Timings</span>
+                  <span className="text-sm font-semibold text-slate-900">{selectedBatchDetails.schedule || 'Not scheduled'}</span>
                 </div>
-                <div className="p-3.5 bg-[#FAF8F5] rounded-2xl border border-[#EFEBE9]">
-                  <span className="text-[#8D6E63] block mb-0.5 font-medium">Start Date</span>
-                  <span className="text-sm font-semibold text-[#2D1E18]">
+                <div className="p-3.5 bg-[#FAF8F5] rounded-2xl border border-slate-100">
+                  <span className="text-slate-400 block mb-0.5 font-medium">Start Date</span>
+                  <span className="text-sm font-semibold text-slate-900">
                     {selectedBatchDetails.startDate ? new Date(selectedBatchDetails.startDate).toLocaleDateString() : 'N/A'}
                   </span>
                 </div>
-                <div className="p-3.5 bg-[#FAF8F5] rounded-2xl border border-[#EFEBE9]">
-                  <span className="text-[#8D6E63] block mb-0.5 font-medium">End Date</span>
-                  <span className="text-sm font-semibold text-[#2D1E18]">
+                <div className="p-3.5 bg-[#FAF8F5] rounded-2xl border border-slate-100">
+                  <span className="text-slate-400 block mb-0.5 font-medium">End Date</span>
+                  <span className="text-sm font-semibold text-slate-900">
                     {selectedBatchDetails.endDate ? new Date(selectedBatchDetails.endDate).toLocaleDateString() : 'Ongoing'}
                   </span>
                 </div>
               </div>
               {selectedBatchDetails.description && (
-                <div className="p-4 bg-[#FAF8F5] rounded-2xl border border-[#EFEBE9] text-xs">
-                  <span className="text-[#8D6E63] block mb-1 font-medium">Description</span>
-                  <p className="text-[#2D1E18] leading-relaxed">{selectedBatchDetails.description}</p>
+                <div className="p-4 bg-[#FAF8F5] rounded-2xl border border-slate-100 text-xs">
+                  <span className="text-slate-400 block mb-1 font-medium">Description</span>
+                  <p className="text-slate-900 leading-relaxed">{selectedBatchDetails.description}</p>
                 </div>
               )}
             </div>
@@ -757,30 +757,30 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
             <div className="space-y-4">
               <div className="bg-white rounded-3xl p-5 border border-[#E8DFD8] shadow-sm flex items-center justify-between">
                 <div>
-                  <span className="text-xs font-semibold text-[#8D6E63]">Curriculum Subjects</span>
-                  <div className="text-2xl font-black text-[#2D1E18] mt-1">{subjectsInBatch.length}</div>
+                  <span className="text-xs font-semibold text-slate-400">Curriculum Subjects</span>
+                  <div className="text-2xl font-black text-slate-900 mt-1">{subjectsInBatch.length}</div>
                 </div>
-                <div className="w-12 h-12 rounded-2xl bg-[#F7F2EF] text-[#4E342E] flex items-center justify-center">
+                <div className="w-12 h-12 rounded-2xl bg-slate-50 text-blue-600 flex items-center justify-center">
                   <BookOpen className="w-6 h-6" />
                 </div>
               </div>
 
               <div className="bg-white rounded-3xl p-5 border border-[#E8DFD8] shadow-sm flex items-center justify-between">
                 <div>
-                  <span className="text-xs font-semibold text-[#8D6E63]">Enrolled Students</span>
-                  <div className="text-2xl font-black text-[#2D1E18] mt-1">{enrolledStudents.length}</div>
+                  <span className="text-xs font-semibold text-slate-400">Enrolled Students</span>
+                  <div className="text-2xl font-black text-slate-900 mt-1">{enrolledStudents.length}</div>
                 </div>
-                <div className="w-12 h-12 rounded-2xl bg-[#F7F2EF] text-[#4E342E] flex items-center justify-center">
+                <div className="w-12 h-12 rounded-2xl bg-slate-50 text-blue-600 flex items-center justify-center">
                   <GraduationCap className="w-6 h-6" />
                 </div>
               </div>
 
               <div className="bg-white rounded-3xl p-5 border border-[#E8DFD8] shadow-sm flex items-center justify-between">
                 <div>
-                  <span className="text-xs font-semibold text-[#8D6E63]">Assigned Faculty</span>
-                  <div className="text-2xl font-black text-[#2D1E18] mt-1">{facultyAssigned.length}</div>
+                  <span className="text-xs font-semibold text-slate-400">Assigned Faculty</span>
+                  <div className="text-2xl font-black text-slate-900 mt-1">{facultyAssigned.length}</div>
                 </div>
-                <div className="w-12 h-12 rounded-2xl bg-[#F7F2EF] text-[#4E342E] flex items-center justify-center">
+                <div className="w-12 h-12 rounded-2xl bg-slate-50 text-blue-600 flex items-center justify-center">
                   <Users className="w-6 h-6" />
                 </div>
               </div>
@@ -793,8 +793,8 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
           <div className="bg-white rounded-3xl p-6 border border-[#E8DFD8] shadow-sm space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-[#F5F0EB]">
               <div>
-                <h3 className="text-base font-bold text-[#2D1E18]">Curriculum Subjects</h3>
-                <p className="text-xs text-[#8D6E63]">
+                <h3 className="text-base font-bold text-slate-900">Curriculum Subjects</h3>
+                <p className="text-xs text-slate-400">
                   Subjects configured directly inside this batch with designated faculty and schedule.
                 </p>
               </div>
@@ -811,7 +811,7 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                   });
                   setShowAddSubjectModal(true);
                 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#4E342E] hover:bg-[#3E2723] text-xs font-bold text-white shadow-sm transition"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs font-bold text-white shadow-sm transition"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Subject</span>
@@ -819,15 +819,15 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
             </div>
 
             {subjectsInBatch.length === 0 ? (
-              <div className="p-10 text-center bg-[#FAF8F5] border border-dashed border-[#D7CCC8] rounded-2xl">
-                <BookOpen className="w-10 h-10 text-[#A1887F] mx-auto mb-2" />
-                <h4 className="text-sm font-bold text-[#4E342E]">No subjects assigned yet</h4>
-                <p className="text-xs text-[#8D6E63] max-w-sm mx-auto mt-1 mb-4">
+              <div className="p-10 text-center bg-[#FAF8F5] border border-dashed border-slate-200 rounded-2xl">
+                <BookOpen className="w-10 h-10 text-slate-400 mx-auto mb-2" />
+                <h4 className="text-sm font-bold text-blue-600">No subjects assigned yet</h4>
+                <p className="text-xs text-slate-400 max-w-sm mx-auto mt-1 mb-4">
                   Add subjects like Mathematics, Physics, or English directly into this batch.
                 </p>
                 <button
                   onClick={() => setShowAddSubjectModal(true)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#4E342E] text-white text-xs font-bold"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold"
                 >
                   <Plus className="w-4 h-4" /> Add First Subject
                 </button>
@@ -837,14 +837,14 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                 {subjectsInBatch.map((bs: any) => (
                   <div
                     key={bs.id || bs.subjectId}
-                    className="p-4 bg-[#FAF8F5] rounded-2xl border border-[#EFEBE9] hover:border-[#D7CCC8] transition space-y-3"
+                    className="p-4 bg-[#FAF8F5] rounded-2xl border border-slate-100 hover:border-slate-200 transition space-y-3"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="flex items-center gap-2">
-                          <h4 className="text-sm font-bold text-[#2D1E18]">{bs.subject.name}</h4>
+                          <h4 className="text-sm font-bold text-slate-900">{bs.subject.name}</h4>
                           {bs.subject.code && (
-                            <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-white text-[#4E342E] border border-[#D7CCC8]">
+                            <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-white text-blue-600 border border-slate-200">
                               {bs.subject.code}
                             </span>
                           )}
@@ -857,8 +857,8 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                           </span>
                         </div>
                         {bs.schedule && (
-                          <span className="text-[11px] text-[#8D6E63] flex items-center gap-1 mt-1">
-                            <Clock className="w-3 h-3 text-[#A1887F]" /> {bs.schedule}
+                          <span className="text-[11px] text-slate-400 flex items-center gap-1 mt-1">
+                            <Clock className="w-3 h-3 text-slate-400" /> {bs.schedule}
                           </span>
                         )}
                       </div>
@@ -876,7 +876,7 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                             });
                             setShowAddSubjectModal(true);
                           }}
-                          className="p-1.5 text-[#6D4C41] hover:text-[#2D1E18] hover:bg-white rounded-lg transition"
+                          className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-white rounded-lg transition"
                           title="Edit Subject"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
@@ -897,16 +897,16 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between text-xs pt-2 border-t border-[#EFEBE9]">
-                      <span className="text-[#8D6E63]">Faculty:</span>
-                      <span className="font-semibold text-[#4E342E] flex items-center gap-1.5">
-                        <Users className="w-3.5 h-3.5 text-[#8D6E63]" />
+                    <div className="flex items-center justify-between text-xs pt-2 border-t border-slate-100">
+                      <span className="text-slate-400">Faculty:</span>
+                      <span className="font-semibold text-blue-600 flex items-center gap-1.5">
+                        <Users className="w-3.5 h-3.5 text-slate-400" />
                         {bs.staffProfile?.user?.fullName || 'Batch Faculty'}
                       </span>
                     </div>
 
                     {bs.description && (
-                      <p className="text-[11px] text-[#8D6E63] line-clamp-2">{bs.description}</p>
+                      <p className="text-[11px] text-slate-400 line-clamp-2">{bs.description}</p>
                     )}
                   </div>
                 ))}
@@ -920,8 +920,8 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
           <div className="bg-white rounded-3xl p-6 border border-[#E8DFD8] shadow-sm space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#F5F0EB]">
               <div>
-                <h3 className="text-base font-bold text-[#2D1E18]">Enrolled Student Roster</h3>
-                <p className="text-xs text-[#8D6E63]">Students actively admitted and enrolled in this batch.</p>
+                <h3 className="text-base font-bold text-slate-900">Enrolled Student Roster</h3>
+                <p className="text-xs text-slate-400">Students actively admitted and enrolled in this batch.</p>
               </div>
               <button
                 onClick={() => {
@@ -929,7 +929,7 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                   setStudentSearchQuery('');
                   setShowEnrollModal(true);
                 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#4E342E] hover:bg-[#3E2723] text-xs font-bold text-white shadow-sm transition"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs font-bold text-white shadow-sm transition"
               >
                 <Plus className="w-4 h-4" />
                 <span>Enroll Student</span>
@@ -937,15 +937,15 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
             </div>
 
             {enrolledStudents.length === 0 ? (
-              <div className="p-10 text-center bg-[#FAF8F5] border border-dashed border-[#D7CCC8] rounded-2xl">
-                <GraduationCap className="w-10 h-10 text-[#A1887F] mx-auto mb-2" />
-                <h4 className="text-sm font-bold text-[#4E342E]">No students enrolled in this batch</h4>
-                <p className="text-xs text-[#8D6E63] max-w-sm mx-auto mt-1 mb-4">
+              <div className="p-10 text-center bg-[#FAF8F5] border border-dashed border-slate-200 rounded-2xl">
+                <GraduationCap className="w-10 h-10 text-slate-400 mx-auto mb-2" />
+                <h4 className="text-sm font-bold text-blue-600">No students enrolled in this batch</h4>
+                <p className="text-xs text-slate-400 max-w-sm mx-auto mt-1 mb-4">
                   Enroll students to build the class roster and allocate them to batch subjects.
                 </p>
                 <button
                   onClick={() => setShowEnrollModal(true)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#4E342E] text-white text-xs font-bold"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold"
                 >
                   <Plus className="w-4 h-4" /> Enroll Student
                 </button>
@@ -954,7 +954,7 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#EFEBE9] text-[#8D6E63] font-semibold">
+                    <tr className="border-b border-slate-100 text-slate-400 font-semibold">
                       <th className="py-2.5 px-3">Student</th>
                       <th className="py-2.5 px-3">Admission No</th>
                       <th className="py-2.5 px-3">Contact</th>
@@ -974,30 +974,30 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                               size="sm"
                             />
                             <div>
-                              <span className="font-bold text-[#2D1E18] block">
+                              <span className="font-bold text-slate-900 block">
                                 {st.firstName} {st.lastName}
                               </span>
-                              <span className="text-[10px] text-[#8D6E63]">
+                              <span className="text-[10px] text-slate-400">
                                 Enrolled: {st.enrolledAt ? new Date(st.enrolledAt).toLocaleDateString() : 'Active'}
                               </span>
                             </div>
                           </div>
                         </td>
-                        <td className="py-3 px-3 font-mono font-bold text-[#4E342E]">{st.admissionNumber}</td>
-                        <td className="py-3 px-3 text-[#6D4C41]">{st.phone || '—'}</td>
+                        <td className="py-3 px-3 font-mono font-bold text-blue-600">{st.admissionNumber}</td>
+                        <td className="py-3 px-3 text-slate-500">{st.phone || '—'}</td>
                         <td className="py-3 px-3">
                           <div className="flex flex-wrap gap-1 max-w-xs">
                             {st.allocatedSubjects && st.allocatedSubjects.length > 0 ? (
                               st.allocatedSubjects.map((sub: any) => (
                                 <span
                                   key={sub.id}
-                                  className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-[#FAF0E6] text-[#4E342E] border border-[#E0D5C9]"
+                                  className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-[#FAF0E6] text-blue-600 border border-[#E0D5C9]"
                                 >
                                   {sub.name}
                                 </span>
                               ))
                             ) : (
-                              <span className="text-[10px] text-[#8D6E63] italic">None (attend all batch)</span>
+                              <span className="text-[10px] text-slate-400 italic">None (attend all batch)</span>
                             )}
                           </div>
                         </td>
@@ -1005,7 +1005,7 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                           <div className="flex items-center justify-end gap-1.5">
                             <button
                               onClick={() => handleOpenAllocationModal(st)}
-                              className="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-[#EFEBE9] hover:bg-[#D7CCC8] text-[#4E342E] transition"
+                              className="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-slate-100 hover:bg-slate-200 text-blue-600 transition"
                             >
                               Allocate Subjects
                             </button>
@@ -1032,22 +1032,22 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
           <div className="bg-white rounded-3xl p-6 border border-[#E8DFD8] shadow-sm space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#F5F0EB]">
               <div>
-                <h3 className="text-base font-bold text-[#2D1E18]">Student Subject Allocations</h3>
-                <p className="text-xs text-[#8D6E63]">
+                <h3 className="text-base font-bold text-slate-900">Student Subject Allocations</h3>
+                <p className="text-xs text-slate-400">
                   Configure which curriculum subjects each enrolled student attends in this batch.
                 </p>
               </div>
             </div>
 
             {enrolledStudents.length === 0 ? (
-              <p className="text-xs text-[#8D6E63]">No students enrolled in this batch yet.</p>
+              <p className="text-xs text-slate-400">No students enrolled in this batch yet.</p>
             ) : subjectsInBatch.length === 0 ? (
-              <p className="text-xs text-[#8D6E63]">Please add curriculum subjects to this batch first.</p>
+              <p className="text-xs text-slate-400">Please add curriculum subjects to this batch first.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#EFEBE9] text-[#8D6E63] font-semibold">
+                    <tr className="border-b border-slate-100 text-slate-400 font-semibold">
                       <th className="py-2.5 px-3">Student Name</th>
                       <th className="py-2.5 px-3">Admission No</th>
                       <th className="py-2.5 px-3">Allocated Subjects</th>
@@ -1057,10 +1057,10 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                   <tbody className="divide-y divide-[#F5F0EB]">
                     {enrolledStudents.map((st: any) => (
                       <tr key={st.id} className="hover:bg-[#FAF8F5] transition">
-                        <td className="py-3 px-3 font-bold text-[#2D1E18]">
+                        <td className="py-3 px-3 font-bold text-slate-900">
                           {st.firstName} {st.lastName}
                         </td>
-                        <td className="py-3 px-3 font-mono font-semibold text-[#4E342E]">{st.admissionNumber}</td>
+                        <td className="py-3 px-3 font-mono font-semibold text-blue-600">{st.admissionNumber}</td>
                         <td className="py-3 px-3">
                           <div className="flex flex-wrap gap-1.5">
                             {st.allocatedSubjects && st.allocatedSubjects.length > 0 ? (
@@ -1082,7 +1082,7 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                         <td className="py-3 px-3 text-right">
                           <button
                             onClick={() => handleOpenAllocationModal(st)}
-                            className="inline-flex items-center gap-1 text-xs font-bold text-[#4E342E] hover:underline"
+                            className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:underline"
                           >
                             <Edit2 className="w-3 h-3" />
                             <span>Manage</span>
@@ -1102,8 +1102,8 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
           <div className="bg-white rounded-3xl p-6 border border-[#E8DFD8] shadow-sm space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-[#F5F0EB]">
               <div>
-                <h3 className="text-base font-bold text-[#2D1E18]">Assigned Faculty & Staff</h3>
-                <p className="text-xs text-[#8D6E63]">
+                <h3 className="text-base font-bold text-slate-900">Assigned Faculty & Staff</h3>
+                <p className="text-xs text-slate-400">
                   Teachers and staff members authorized to teach and view students in this batch.
                 </p>
               </div>
@@ -1112,7 +1112,7 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                   setSelectedStaffToAssign('');
                   setShowAssignStaffModal(true);
                 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#4E342E] hover:bg-[#3E2723] text-xs font-bold text-white shadow-sm transition"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs font-bold text-white shadow-sm transition"
               >
                 <Plus className="w-4 h-4" />
                 <span>Assign Faculty</span>
@@ -1120,26 +1120,26 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
             </div>
 
             {facultyAssigned.length === 0 ? (
-              <div className="p-8 text-center bg-[#FAF8F5] border border-dashed border-[#D7CCC8] rounded-2xl">
-                <Users className="w-8 h-8 text-[#A1887F] mx-auto mb-2" />
-                <p className="text-xs text-[#8D6E63]">No staff members assigned to this batch yet.</p>
+              <div className="p-8 text-center bg-[#FAF8F5] border border-dashed border-slate-200 rounded-2xl">
+                <Users className="w-8 h-8 text-slate-400 mx-auto mb-2" />
+                <p className="text-xs text-slate-400">No staff members assigned to this batch yet.</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                 {facultyAssigned.map((fa: any) => (
                   <div
                     key={fa.id || fa.staffProfileId}
-                    className="p-3.5 bg-[#FAF8F5] rounded-2xl border border-[#EFEBE9] flex items-center justify-between"
+                    className="p-3.5 bg-[#FAF8F5] rounded-2xl border border-slate-100 flex items-center justify-between"
                   >
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-full bg-[#EFEBE9] text-[#4E342E] font-bold text-xs flex items-center justify-center">
+                      <div className="w-8 h-8 rounded-full bg-slate-100 text-blue-600 font-bold text-xs flex items-center justify-center">
                         {fa.staffProfile?.user?.fullName?.[0] || 'T'}
                       </div>
                       <div>
-                        <span className="text-xs font-bold text-[#2D1E18] block">
+                        <span className="text-xs font-bold text-slate-900 block">
                           {fa.staffProfile?.user?.fullName}
                         </span>
-                        <span className="text-[10px] text-[#8D6E63]">
+                        <span className="text-[10px] text-slate-400">
                           {fa.staffProfile?.user?.email || fa.staffProfile?.user?.phone || 'Authorized Staff'}
                         </span>
                       </div>
@@ -1163,24 +1163,24 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
         {/* Add/Edit Subject inside Batch Modal */}
         {showAddSubjectModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-fadeIn">
-            <div className="bg-white border border-[#D7CCC8] rounded-3xl shadow-2xl max-w-2xl w-full p-6 sm:p-8 space-y-5 animate-scaleUp">
+            <div className="bg-white border border-slate-200 rounded-3xl shadow-2xl max-w-2xl w-full p-6 sm:p-8 space-y-5 animate-scaleUp">
               {/* Modal Header */}
-              <div className="flex items-start justify-between pb-4 border-b border-[#EFEBE9]">
+              <div className="flex items-start justify-between pb-4 border-b border-slate-100">
                 <div>
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FAF8F5] border border-[#D7CCC8] text-[#6D4C41] text-[10px] font-bold uppercase tracking-wider mb-1.5">
-                    <BookOpen className="w-3 h-3 text-[#4E342E]" /> Curriculum Subject
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FAF8F5] border border-slate-200 text-slate-500 text-[10px] font-bold uppercase tracking-wider mb-1.5">
+                    <BookOpen className="w-3 h-3 text-blue-600" /> Curriculum Subject
                   </div>
-                  <h2 className="text-xl font-extrabold text-[#2D1E18]">
+                  <h2 className="text-xl font-extrabold text-slate-900">
                     {editingBatchSubject ? 'Edit Subject in Batch' : `Add Subject to ${selectedBatchDetails.name}`}
                   </h2>
-                  <p className="text-xs text-[#6D4C41] mt-0.5">
+                  <p className="text-xs text-slate-500 mt-0.5">
                     Define subject curriculum details and weekly class schedule
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowAddSubjectModal(false)}
-                  className="text-[#8D6E63] hover:text-[#2D1E18] p-1"
+                  className="text-slate-400 hover:text-slate-900 p-1"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1189,7 +1189,7 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
               <form onSubmit={handleSaveBatchSubject} className="space-y-4 text-xs">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                    <label className="block text-xs font-semibold text-slate-900 mb-1">
                       Subject Name *
                     </label>
                     <input
@@ -1198,19 +1198,19 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                       placeholder="e.g. Mathematics, Physics, Chemistry"
                       value={subjectForm.name}
                       onChange={(e) => setSubjectForm({ ...subjectForm, name: e.target.value })}
-                      className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
-                      Subject Code <span className="font-normal text-[#8D6E63]">(Optional)</span>
+                    <label className="block text-xs font-semibold text-slate-900 mb-1">
+                      Subject Code <span className="font-normal text-slate-400">(Optional)</span>
                     </label>
                     <input
                       type="text"
                       placeholder="e.g. MATH101, PHY-01"
                       value={subjectForm.code}
                       onChange={(e) => setSubjectForm({ ...subjectForm, code: e.target.value })}
-                      className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs font-mono text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
                 </div>
@@ -1224,15 +1224,15 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
-                      Description <span className="font-normal text-[#8D6E63]">(Optional)</span>
+                    <label className="block text-xs font-semibold text-slate-900 mb-1">
+                      Description <span className="font-normal text-slate-400">(Optional)</span>
                     </label>
                     <input
                       type="text"
                       placeholder="Brief syllabus overview or notes"
                       value={subjectForm.description}
                       onChange={(e) => setSubjectForm({ ...subjectForm, description: e.target.value })}
-                      className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3.5 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
                   <div className="pt-4">
@@ -1241,25 +1241,25 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                         type="checkbox"
                         checked={subjectForm.isActive}
                         onChange={(e) => setSubjectForm({ ...subjectForm, isActive: e.target.checked })}
-                        className="rounded border-[#D7CCC8] text-[#4E342E] focus:ring-[#8D6E63]"
+                        className="rounded border-slate-200 text-blue-600 focus:ring-slate-400"
                       />
-                      <span className="text-xs font-semibold text-[#2D1E18]">Active in Batch</span>
+                      <span className="text-xs font-semibold text-slate-900">Active in Batch</span>
                     </label>
                   </div>
                 </div>
 
                 {/* Footer Buttons */}
-                <div className="flex items-center justify-between pt-4 border-t border-[#EFEBE9] mt-2">
+                <div className="flex items-center justify-between pt-4 border-t border-slate-100 mt-2">
                   <button
                     type="button"
                     onClick={() => setShowAddSubjectModal(false)}
-                    className="px-4 py-2 border border-[#D7CCC8] rounded-xl text-xs font-semibold text-[#6D4C41] hover:bg-[#F7F2EF] transition"
+                    className="px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-50 transition"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold rounded-xl shadow-md shadow-[#3E2723]/25 transition-all"
+                    className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-md shadow-blue-700/25 transition-all"
                   >
                     <span>{editingBatchSubject ? 'Save Subject Changes' : 'Add Subject to Batch'}</span>
                   </button>
@@ -1272,14 +1272,14 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
         {/* Enroll Student Modal */}
         {showEnrollModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-            <div className="bg-white rounded-3xl max-w-md w-full border border-[#D7CCC8] shadow-2xl p-6 space-y-4 animate-scaleUp">
+            <div className="bg-white rounded-3xl max-w-md w-full border border-slate-200 shadow-2xl p-6 space-y-4 animate-scaleUp">
               <div className="flex items-center justify-between border-b border-[#F5F0EB] pb-3">
-                <h3 className="text-base font-black text-[#2D1E18]">
+                <h3 className="text-base font-black text-slate-900">
                   Enroll Student into {selectedBatchDetails.name}
                 </h3>
                 <button
                   onClick={() => setShowEnrollModal(false)}
-                  className="p-1.5 rounded-xl hover:bg-[#F7F2EF] text-[#6D4C41]"
+                  className="p-1.5 rounded-xl hover:bg-slate-50 text-slate-500"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1287,26 +1287,26 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
 
               <form onSubmit={handleEnrollStudent} className="space-y-3.5 text-xs">
                 <div>
-                  <label className="block font-bold text-[#4E342E] mb-1">Search Student</label>
+                  <label className="block font-bold text-blue-600 mb-1">Search Student</label>
                   <div className="relative">
-                    <Search className="w-3.5 h-3.5 text-[#8D6E63] absolute left-3 top-2.5" />
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
                     <input
                       type="text"
                       placeholder="Search by student name or admission number..."
                       value={studentSearchQuery}
                       onChange={(e) => setStudentSearchQuery(e.target.value)}
-                      className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl pl-8 pr-3 py-2 text-xs focus:ring-2 focus:ring-[#8D6E63] focus:outline-none"
+                      className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl pl-8 pr-3 py-2 text-xs focus:ring-2 focus:ring-slate-400 focus:outline-none"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block font-bold text-[#4E342E] mb-1">Select Student *</label>
+                  <label className="block font-bold text-blue-600 mb-1">Select Student *</label>
                   <select
                     required
                     value={selectedStudentToEnroll}
                     onChange={(e) => setSelectedStudentToEnroll(e.target.value)}
-                    className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#8D6E63] focus:outline-none"
+                    className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-slate-400 focus:outline-none"
                   >
                     <option value="">-- Choose Student --</option>
                     {availableStudentsForEnroll.map((st) => (
@@ -1321,14 +1321,14 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                   <button
                     type="button"
                     onClick={() => setShowEnrollModal(false)}
-                    className="px-4 py-2 rounded-xl text-xs font-bold text-[#6D4C41] hover:bg-[#F7F2EF] transition"
+                    className="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-50 transition"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={!selectedStudentToEnroll}
-                    className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-[#4E342E] hover:bg-[#3E2723] shadow-md transition disabled:opacity-50"
+                    className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-md transition disabled:opacity-50"
                   >
                     Enroll Student
                   </button>
@@ -1341,14 +1341,14 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
         {/* Assign Staff Modal */}
         {showAssignStaffModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-            <div className="bg-white rounded-3xl max-w-md w-full border border-[#D7CCC8] shadow-2xl p-6 space-y-4 animate-scaleUp">
+            <div className="bg-white rounded-3xl max-w-md w-full border border-slate-200 shadow-2xl p-6 space-y-4 animate-scaleUp">
               <div className="flex items-center justify-between border-b border-[#F5F0EB] pb-3">
-                <h3 className="text-base font-black text-[#2D1E18]">
+                <h3 className="text-base font-black text-slate-900">
                   Assign Faculty to {selectedBatchDetails.name}
                 </h3>
                 <button
                   onClick={() => setShowAssignStaffModal(false)}
-                  className="p-1.5 rounded-xl hover:bg-[#F7F2EF] text-[#6D4C41]"
+                  className="p-1.5 rounded-xl hover:bg-slate-50 text-slate-500"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1356,12 +1356,12 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
 
               <form onSubmit={handleAssignStaff} className="space-y-3.5 text-xs">
                 <div>
-                  <label className="block font-bold text-[#4E342E] mb-1">Select Staff Member *</label>
+                  <label className="block font-bold text-blue-600 mb-1">Select Staff Member *</label>
                   <select
                     required
                     value={selectedStaffToAssign}
                     onChange={(e) => setSelectedStaffToAssign(e.target.value)}
-                    className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-[#8D6E63] focus:outline-none"
+                    className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-slate-400 focus:outline-none"
                   >
                     <option value="">-- Choose Faculty / Teacher --</option>
                     {availableStaff.map((st) => (
@@ -1376,14 +1376,14 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                   <button
                     type="button"
                     onClick={() => setShowAssignStaffModal(false)}
-                    className="px-4 py-2 rounded-xl text-xs font-bold text-[#6D4C41] hover:bg-[#F7F2EF] transition"
+                    className="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-50 transition"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={!selectedStaffToAssign}
-                    className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-[#4E342E] hover:bg-[#3E2723] shadow-md transition disabled:opacity-50"
+                    className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-md transition disabled:opacity-50"
                   >
                     Assign Staff
                   </button>
@@ -1413,10 +1413,10 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#EFEBE9]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-100">
         <div>
-          <h1 className="text-2xl font-black text-[#2D1E18] tracking-tight">Academic Batches & Curriculum</h1>
-          <p className="text-xs text-[#6D4C41] mt-1">
+          <h1 className="text-2xl font-black text-slate-900 tracking-tight">Academic Batches & Curriculum</h1>
+          <p className="text-xs text-slate-500 mt-1">
             Batch-centric academic management: configure classes, add subjects directly inside batches, assign faculty, and allocate students.
           </p>
         </div>
@@ -1443,7 +1443,7 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
               });
               setShowBatchModal(true);
             }}
-            className="inline-flex items-center gap-1.5 text-xs font-bold bg-[#4E342E] hover:bg-[#3E2723] text-white px-4 py-2.5 rounded-xl shadow-md transition"
+            className="inline-flex items-center gap-1.5 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl shadow-md transition"
           >
             <Plus className="w-4 h-4" />
             <span>Create New Batch</span>
@@ -1454,13 +1454,13 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
       {/* Filter and Search Bar */}
       <div className="bg-white rounded-2xl p-4 border border-[#E8DFD8] shadow-sm flex flex-col md:flex-row items-center gap-3">
         <div className="relative flex-1 w-full">
-          <Search className="w-4 h-4 text-[#8D6E63] absolute left-3.5 top-3" />
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
           <input
             type="text"
             placeholder="Search batches by name, code (e.g. B-10A), or year..."
             value={batchSearch}
             onChange={(e) => setBatchSearch(e.target.value)}
-            className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl pl-9 pr-3 py-2 text-xs text-[#2D1E18] focus:ring-2 focus:ring-[#8D6E63] focus:outline-none"
+            className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-900 focus:ring-2 focus:ring-slate-400 focus:outline-none"
           />
         </div>
 
@@ -1469,7 +1469,7 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as any)}
-            className="bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs font-semibold text-[#4E342E] focus:outline-none"
+            className="bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-blue-600 focus:outline-none"
           >
             <option value="ALL">All Status</option>
             <option value="ACTIVE">Active Only</option>
@@ -1480,7 +1480,7 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
           <select
             value={yearFilter}
             onChange={(e) => setYearFilter(e.target.value)}
-            className="bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3 py-2 text-xs font-semibold text-[#4E342E] focus:outline-none"
+            className="bg-[#FAF8F5] border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-blue-600 focus:outline-none"
           >
             <option value="ALL">All Academic Years</option>
             {academicYears.map((yr) => (
@@ -1494,20 +1494,20 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
 
       {/* Batches Grid */}
       {loading ? (
-        <div className="p-12 text-center text-xs text-[#8D6E63]">
-          <div className="w-5 h-5 rounded-full bg-[#4E342E] animate-ping mx-auto mb-3" />
+        <div className="p-12 text-center text-xs text-slate-400">
+          <div className="w-5 h-5 rounded-full bg-blue-600 animate-ping mx-auto mb-3" />
           Loading batches and curriculum...
         </div>
       ) : filteredBatches.length === 0 ? (
-        <div className="p-12 text-center bg-white border border-dashed border-[#D7CCC8] rounded-3xl space-y-3">
-          <Layers className="w-12 h-12 text-[#A1887F] mx-auto mb-2" />
-          <h3 className="text-base font-bold text-[#4E342E]">No Academic Batches Found</h3>
-          <p className="text-xs text-[#8D6E63] max-w-sm mx-auto">
+        <div className="p-12 text-center bg-white border border-dashed border-slate-200 rounded-3xl space-y-3">
+          <Layers className="w-12 h-12 text-slate-400 mx-auto mb-2" />
+          <h3 className="text-base font-bold text-blue-600">No Academic Batches Found</h3>
+          <p className="text-xs text-slate-400 max-w-sm mx-auto">
             Get started by creating your first batch, adding subjects directly inside it, and assigning students.
           </p>
           <button
             onClick={() => setShowBatchModal(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-bold transition shadow-sm"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-sm"
           >
             <Plus className="w-4 h-4" /> Create First Batch
           </button>
@@ -1522,24 +1522,24 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
             return (
               <div
                 key={b.id}
-                className="bg-white rounded-3xl border border-[#E8DFD8] hover:border-[#BCAAA4] p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-4 group"
+                className="bg-white rounded-3xl border border-[#E8DFD8] hover:border-slate-300 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-4 group"
               >
                 <div className="space-y-3">
                   {/* Card Header */}
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="text-base font-black text-[#2D1E18] tracking-tight group-hover:text-[#4E342E] transition">
+                        <h3 className="text-base font-black text-slate-900 tracking-tight group-hover:text-blue-600 transition">
                           {b.name}
                         </h3>
                         {b.code && (
-                          <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-[#FAF8F5] text-[#4E342E] border border-[#E0D5C9]">
+                          <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-[#FAF8F5] text-blue-600 border border-[#E0D5C9]">
                             {b.code}
                           </span>
                         )}
                       </div>
-                      <span className="text-xs text-[#8D6E63] font-medium block mt-0.5">
-                        Year: <strong className="text-[#4E342E]">{b.academicYear}</strong>
+                      <span className="text-xs text-slate-400 font-medium block mt-0.5">
+                        Year: <strong className="text-blue-600">{b.academicYear}</strong>
                       </span>
                     </div>
 
@@ -1557,8 +1557,8 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
 
                   {/* Schedule if present */}
                   {b.schedule && (
-                    <div className="flex items-center gap-1.5 text-xs text-[#6D4C41] bg-[#FAF8F5] p-2 rounded-xl border border-[#EFEBE9]">
-                      <Clock className="w-3.5 h-3.5 text-[#8D6E63]" />
+                    <div className="flex items-center gap-1.5 text-xs text-slate-500 bg-[#FAF8F5] p-2 rounded-xl border border-slate-100">
+                      <Clock className="w-3.5 h-3.5 text-slate-400" />
                       <span className="truncate">{b.schedule}</span>
                     </div>
                   )}
@@ -1566,20 +1566,20 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                   {/* Subjects Pills */}
                   {b.batchSubjects && b.batchSubjects.length > 0 && (
                     <div className="space-y-1">
-                      <span className="text-[10px] font-bold text-[#8D6E63] uppercase tracking-wider block">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
                         Subjects in Batch:
                       </span>
                       <div className="flex flex-wrap gap-1">
                         {b.batchSubjects.slice(0, 4).map((bs: any) => (
                           <span
                             key={bs.id || bs.subjectId}
-                            className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-[#F7F2EF] text-[#4E342E] border border-[#E8DFD8]"
+                            className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-50 text-blue-600 border border-[#E8DFD8]"
                           >
                             {bs.subject?.name}
                           </span>
                         ))}
                         {b.batchSubjects.length > 4 && (
-                          <span className="text-[10px] font-bold px-1.5 py-0.5 text-[#8D6E63]">
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 text-slate-400">
                             +{b.batchSubjects.length - 4} more
                           </span>
                         )}
@@ -1590,16 +1590,16 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                   {/* Metrics Row */}
                   <div className="grid grid-cols-3 gap-2 text-center text-xs pt-2 border-t border-[#F5F0EB]">
                     <div className="p-2 rounded-xl bg-[#FAF8F5]">
-                      <span className="text-[10px] text-[#8D6E63] block">Subjects</span>
-                      <span className="font-bold text-[#2D1E18]">{subjectCount}</span>
+                      <span className="text-[10px] text-slate-400 block">Subjects</span>
+                      <span className="font-bold text-slate-900">{subjectCount}</span>
                     </div>
                     <div className="p-2 rounded-xl bg-[#FAF8F5]">
-                      <span className="text-[10px] text-[#8D6E63] block">Students</span>
-                      <span className="font-bold text-[#2D1E18]">{studentCount}</span>
+                      <span className="text-[10px] text-slate-400 block">Students</span>
+                      <span className="font-bold text-slate-900">{studentCount}</span>
                     </div>
                     <div className="p-2 rounded-xl bg-[#FAF8F5]">
-                      <span className="text-[10px] text-[#8D6E63] block">Faculty</span>
-                      <span className="font-bold text-[#2D1E18]">{facultyCount}</span>
+                      <span className="text-[10px] text-slate-400 block">Faculty</span>
+                      <span className="font-bold text-slate-900">{facultyCount}</span>
                     </div>
                   </div>
                 </div>
@@ -1609,14 +1609,14 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => handleOpenEditBatch(b)}
-                      className="p-1.5 text-[#6D4C41] hover:text-[#2D1E18] hover:bg-[#FAF8F5] rounded-xl transition"
+                      className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-[#FAF8F5] rounded-xl transition"
                       title="Edit Batch"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => setConfirmDeactivate({ isOpen: true, batch: b })}
-                      className="p-1.5 text-[#6D4C41] hover:text-[#2D1E18] hover:bg-[#FAF8F5] rounded-xl transition"
+                      className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-[#FAF8F5] rounded-xl transition"
                       title={b.isActive ? 'Deactivate Batch' : 'Activate Batch'}
                     >
                       <Power className="w-3.5 h-3.5" />
@@ -1632,7 +1632,7 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
 
                   <button
                     onClick={() => loadBatchDetails(b.id)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-bold transition shadow-sm"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-sm"
                   >
                     <span>Open Batch</span>
                     <ChevronRight className="w-3.5 h-3.5" />
@@ -1649,17 +1649,17 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
       {/* Create or Edit Batch Modal */}
       {showBatchModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-white border border-[#D7CCC8] rounded-3xl shadow-2xl max-w-2xl w-full p-6 sm:p-8 space-y-6 animate-scaleUp">
+          <div className="bg-white border border-slate-200 rounded-3xl shadow-2xl max-w-2xl w-full p-6 sm:p-8 space-y-6 animate-scaleUp">
             {/* Modal Header */}
-            <div className="flex items-start justify-between pb-4 border-b border-[#EFEBE9]">
+            <div className="flex items-start justify-between pb-4 border-b border-slate-100">
               <div>
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FAF8F5] border border-[#D7CCC8] text-[#6D4C41] text-[10px] font-bold uppercase tracking-wider mb-1.5">
-                  <Layers className="w-3 h-3 text-[#4E342E]" /> {editingBatch ? 'Batch Settings' : `Step ${batchStep} of 3`}
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FAF8F5] border border-slate-200 text-slate-500 text-[10px] font-bold uppercase tracking-wider mb-1.5">
+                  <Layers className="w-3 h-3 text-blue-600" /> {editingBatch ? 'Batch Settings' : `Step ${batchStep} of 3`}
                 </div>
-                <h2 className="text-xl font-extrabold text-[#2D1E18]">
+                <h2 className="text-xl font-extrabold text-slate-900">
                   {editingBatch ? 'Edit Academic Batch' : 'Create New Academic Batch'}
                 </h2>
-                <p className="text-xs text-[#6D4C41] mt-0.5">
+                <p className="text-xs text-slate-500 mt-0.5">
                   {editingBatch
                     ? 'Update batch details and schedule configuration'
                     : 'Step-by-step batch configuration, weekly schedule, and faculty setup'}
@@ -1671,7 +1671,7 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                   setShowBatchModal(false);
                   setEditingBatch(null);
                 }}
-                className="text-[#8D6E63] hover:text-[#2D1E18] p-1"
+                className="text-slate-400 hover:text-slate-900 p-1"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1691,17 +1691,17 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                         <div
                           className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
                             batchStep === s.num
-                              ? 'bg-[#4E342E] text-white ring-4 ring-[#8D6E63]/20 shadow-md'
+                              ? 'bg-blue-600 text-white ring-4 ring-slate-400/20 shadow-md'
                               : batchStep > s.num
                               ? 'bg-emerald-600 text-white'
-                              : 'bg-[#F7F2EF] text-[#8D6E63] border border-[#D7CCC8]'
+                              : 'bg-slate-50 text-slate-400 border border-slate-200'
                           }`}
                         >
                           {batchStep > s.num ? <Check className="w-4 h-4" /> : s.num}
                         </div>
                         <span
                           className={`text-[10px] font-semibold mt-1.5 hidden sm:block ${
-                            batchStep === s.num ? 'text-[#4E342E]' : 'text-[#8D6E63]'
+                            batchStep === s.num ? 'text-blue-600' : 'text-slate-400'
                           }`}
                         >
                           {s.label}
@@ -1710,7 +1710,7 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                       {idx < 2 && (
                         <div
                           className={`flex-1 h-0.5 mx-2 transition-colors ${
-                            batchStep > s.num ? 'bg-emerald-600' : 'bg-[#EFEBE9]'
+                            batchStep > s.num ? 'bg-emerald-600' : 'bg-slate-100'
                           }`}
                         />
                       )}
@@ -1733,7 +1733,7 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                      <label className="block text-xs font-semibold text-slate-900 mb-1">
                         Batch Name *
                       </label>
                       <input
@@ -1743,26 +1743,26 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                         placeholder="e.g. Class 10 - Science Batch A"
                         value={batchForm.name}
                         onChange={(e) => setBatchForm({ ...batchForm, name: e.target.value })}
-                        className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                        className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
-                        Batch Code <span className="font-normal text-[#8D6E63]">(Unique)</span>
+                      <label className="block text-xs font-semibold text-slate-900 mb-1">
+                        Batch Code <span className="font-normal text-slate-400">(Unique)</span>
                       </label>
                       <input
                         type="text"
                         placeholder="e.g. B-10A"
                         value={batchForm.code}
                         onChange={(e) => setBatchForm({ ...batchForm, code: e.target.value })}
-                        className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs font-mono text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                        className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                      <label className="block text-xs font-semibold text-slate-900 mb-1">
                         Academic Year *
                       </label>
                       <input
@@ -1771,11 +1771,11 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                         placeholder="e.g. 2026-2027"
                         value={batchForm.academicYear}
                         onChange={(e) => setBatchForm({ ...batchForm, academicYear: e.target.value })}
-                        className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                        className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                      <label className="block text-xs font-semibold text-slate-900 mb-1">
                         Batch Status
                       </label>
                       <div className="pt-2">
@@ -1784,9 +1784,9 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                             type="checkbox"
                             checked={batchForm.isActive}
                             onChange={(e) => setBatchForm({ ...batchForm, isActive: e.target.checked })}
-                            className="rounded border-[#D7CCC8] text-[#4E342E] focus:ring-[#8D6E63]"
+                            className="rounded border-slate-200 text-blue-600 focus:ring-slate-400"
                           />
-                          <span className="text-xs font-semibold text-[#2D1E18]">Batch is Active & Enrolling</span>
+                          <span className="text-xs font-semibold text-slate-900">Batch is Active & Enrolling</span>
                         </label>
                       </div>
                     </div>
@@ -1794,39 +1794,39 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
+                      <label className="block text-xs font-semibold text-slate-900 mb-1">
                         Start Date
                       </label>
                       <input
                         type="date"
                         value={batchForm.startDate}
                         onChange={(e) => setBatchForm({ ...batchForm, startDate: e.target.value })}
-                        className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                        className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
-                        End Date <span className="font-normal text-[#8D6E63]">(Optional)</span>
+                      <label className="block text-xs font-semibold text-slate-900 mb-1">
+                        End Date <span className="font-normal text-slate-400">(Optional)</span>
                       </label>
                       <input
                         type="date"
                         value={batchForm.endDate}
                         onChange={(e) => setBatchForm({ ...batchForm, endDate: e.target.value })}
-                        className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3.5 py-2.5 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                        className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#2D1E18] mb-1">
-                      Description / Notes <span className="font-normal text-[#8D6E63]">(Optional)</span>
+                    <label className="block text-xs font-semibold text-slate-900 mb-1">
+                      Description / Notes <span className="font-normal text-slate-400">(Optional)</span>
                     </label>
                     <textarea
                       rows={2}
                       placeholder="Notes regarding curriculum, target examinations, or batch eligibility"
                       value={batchForm.description}
                       onChange={(e) => setBatchForm({ ...batchForm, description: e.target.value })}
-                      className="w-full bg-[#FAF8F5] border border-[#D7CCC8] rounded-xl px-3.5 py-2 text-xs text-[#2D1E18] focus:outline-none focus:ring-2 focus:ring-[#8D6E63]"
+                      className="w-full bg-[#FAF8F5] border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
                     />
                   </div>
 
@@ -1852,8 +1852,8 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                     label="Default Batch Schedule & Timings"
                     helperText="Select the standard days and time slots for classes in this batch."
                   />
-                  <div className="p-3.5 bg-[#FAF8F5] border border-[#D7CCC8] rounded-2xl text-[11px] text-[#8D6E63] flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-[#A1887F] shrink-0" />
+                  <div className="p-3.5 bg-[#FAF8F5] border border-slate-200 rounded-2xl text-[11px] text-slate-400 flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-slate-400 shrink-0" />
                     <span>
                       Individual subjects added to this batch can follow this default schedule or define their own custom class hours anytime.
                     </span>
@@ -1865,26 +1865,26 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
               {!editingBatch && batchStep === 3 && (
                 <div className="space-y-4">
                   {/* Batch Summary */}
-                  <div className="p-4 bg-[#FAF8F5] border border-[#D7CCC8] rounded-2xl space-y-2.5">
-                    <span className="text-xs font-bold text-[#4E342E] uppercase tracking-wider block">
+                  <div className="p-4 bg-[#FAF8F5] border border-slate-200 rounded-2xl space-y-2.5">
+                    <span className="text-xs font-bold text-blue-600 uppercase tracking-wider block">
                       Batch Summary
                     </span>
                     <div className="grid grid-cols-2 gap-2 text-xs">
                       <div>
-                        <span className="text-[#8D6E63]">Batch:</span>{' '}
-                        <span className="font-semibold text-[#2D1E18]">{batchForm.name}</span>
+                        <span className="text-slate-400">Batch:</span>{' '}
+                        <span className="font-semibold text-slate-900">{batchForm.name}</span>
                       </div>
                       <div>
-                        <span className="text-[#8D6E63]">Code:</span>{' '}
-                        <span className="font-mono font-bold text-[#2D1E18]">{batchForm.code || 'Auto'}</span>
+                        <span className="text-slate-400">Code:</span>{' '}
+                        <span className="font-mono font-bold text-slate-900">{batchForm.code || 'Auto'}</span>
                       </div>
                       <div>
-                        <span className="text-[#8D6E63]">Academic Year:</span>{' '}
-                        <span className="font-semibold text-[#2D1E18]">{batchForm.academicYear}</span>
+                        <span className="text-slate-400">Academic Year:</span>{' '}
+                        <span className="font-semibold text-slate-900">{batchForm.academicYear}</span>
                       </div>
                       <div>
-                        <span className="text-[#8D6E63]">Schedule:</span>{' '}
-                        <span className="font-semibold text-[#2D1E18]">{batchForm.schedule || 'Flexible'}</span>
+                        <span className="text-slate-400">Schedule:</span>{' '}
+                        <span className="font-semibold text-slate-900">{batchForm.schedule || 'Flexible'}</span>
                       </div>
                     </div>
                   </div>
@@ -1892,16 +1892,16 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                   {/* Faculty Selection */}
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-[#2D1E18]">
+                      <span className="text-xs font-semibold text-slate-900">
                         Assign Faculty Members (Optional)
                       </span>
-                      <span className="text-[11px] text-[#8D6E63]">
+                      <span className="text-[11px] text-slate-400">
                         {batchForm.staffProfileIds.length} teacher(s) selected
                       </span>
                     </div>
 
                     {availableStaff.length === 0 ? (
-                      <div className="text-center py-6 text-xs text-[#8D6E63] bg-[#FAF8F5] rounded-xl border border-dashed border-[#D7CCC8]">
+                      <div className="text-center py-6 text-xs text-slate-400 bg-[#FAF8F5] rounded-xl border border-dashed border-slate-200">
                         No staff members added yet. You can assign faculty anytime inside the batch details.
                       </div>
                     ) : (
@@ -1913,8 +1913,8 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                               key={st.staffProfileId}
                               className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition text-xs ${
                                 isChecked
-                                  ? 'border-[#4E342E] bg-[#FAF8F5] shadow-xs'
-                                  : 'border-[#EFEBE9] hover:border-[#D7CCC8] bg-white'
+                                  ? 'border-blue-600 bg-[#FAF8F5] shadow-xs'
+                                  : 'border-slate-100 hover:border-slate-200 bg-white'
                               }`}
                             >
                               <input
@@ -1935,14 +1935,14 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                                     });
                                   }
                                 }}
-                                className="rounded border-[#D7CCC8] text-[#4E342E] focus:ring-[#8D6E63]"
+                                className="rounded border-slate-200 text-blue-600 focus:ring-slate-400"
                               />
                               <div className="flex-1 flex items-center justify-between">
                                 <div>
-                                  <span className="font-bold text-[#2D1E18] block">{st.fullName}</span>
-                                  <span className="text-[10px] text-[#8D6E63]">{st.designation || 'Staff'}</span>
+                                  <span className="font-bold text-slate-900 block">{st.fullName}</span>
+                                  <span className="text-[10px] text-slate-400">{st.designation || 'Staff'}</span>
                                 </div>
-                                <span className="text-[10px] text-[#8D6E63] font-mono">{st.email || ''}</span>
+                                <span className="text-[10px] text-slate-400 font-mono">{st.email || ''}</span>
                               </div>
                             </label>
                           );
@@ -1954,7 +1954,7 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
               )}
 
               {/* Footer Navigation Buttons */}
-              <div className="flex items-center justify-between pt-5 border-t border-[#EFEBE9] mt-6">
+              <div className="flex items-center justify-between pt-5 border-t border-slate-100 mt-6">
                 {editingBatch ? (
                   <>
                     <button
@@ -1963,13 +1963,13 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                         setShowBatchModal(false);
                         setEditingBatch(null);
                       }}
-                      className="px-4 py-2 border border-[#D7CCC8] rounded-xl text-xs font-semibold text-[#6D4C41] hover:bg-[#F7F2EF] transition"
+                      className="px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-50 transition"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
-                      className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold rounded-xl shadow-md shadow-[#3E2723]/25 transition-all"
+                      className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-md shadow-blue-700/25 transition-all"
                     >
                       Save Changes
                     </button>
@@ -1983,7 +1983,7 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                           setBatchModalError(null);
                           setBatchStep((prev) => (prev - 1) as any);
                         }}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 border border-[#D7CCC8] rounded-xl text-xs font-semibold text-[#6D4C41] hover:bg-[#F7F2EF]"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-50"
                       >
                         <ChevronLeft className="w-4 h-4" /> Back
                       </button>
@@ -1994,7 +1994,7 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                           setShowBatchModal(false);
                           setEditingBatch(null);
                         }}
-                        className="px-4 py-2 border border-[#D7CCC8] rounded-xl text-xs font-semibold text-[#6D4C41] hover:bg-[#F7F2EF]"
+                        className="px-4 py-2 border border-slate-200 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-50"
                       >
                         Cancel
                       </button>
@@ -2020,7 +2020,7 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                             setBatchStep(3);
                           }
                         }}
-                        className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold rounded-xl shadow-md shadow-[#3E2723]/25 transition-all"
+                        className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-md shadow-blue-700/25 transition-all"
                       >
                         <span>Continue</span>
                         <ChevronRight className="w-4 h-4" />
@@ -2028,7 +2028,7 @@ export const AcademicsManagement: React.FC<AcademicsManagementProps> = ({ onNavi
                     ) : (
                       <button
                         type="submit"
-                        className="inline-flex items-center gap-1.5 px-6 py-2.5 bg-[#4E342E] hover:bg-[#3E2723] text-white text-xs font-semibold rounded-xl shadow-md shadow-[#3E2723]/25 transition-all"
+                        className="inline-flex items-center gap-1.5 px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-md shadow-blue-700/25 transition-all"
                       >
                         <span>Create Batch & Open</span>
                       </button>
