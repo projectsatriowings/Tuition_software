@@ -19,13 +19,19 @@
     --color-primary: #4F46E5;
     --color-primary-hover: #4338CA;
     --color-sidebar: #0F172A;
-    --color-background: #F8FAFC;
+    --color-background: #EEF2F7;
     --color-surface: #FFFFFF;
     --color-text: #0F172A;
     --color-text-muted: #64748B;
-    --color-border: #E2E8F0;
-    --color-border-subtle: #F1F5F9;
+    --color-border: #CBD5E1;
+    --color-border-subtle: #E2E8F0;
     --color-focus: #6366F1;
+
+    /* Role Theme Fallback Tokens (synced dynamically per role) */
+    --role-primary: #2563EB;
+    --role-hover: #1D4ED8;
+    --role-soft: #EFF6FF;
+    --role-text: #1E40AF;
     
     /* Status Tokens (Accessible & Distinguishable) */
     --color-success: #15803D;

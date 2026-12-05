@@ -20,6 +20,7 @@ export const createBatchSchema = z.object({
   isActive: z.boolean().optional(),
   staffProfileId: z.string().uuid().optional(),
   staffProfileIds: z.array(z.string().uuid()).optional(),
+  studentIds: z.array(z.string().uuid()).optional(),
 });
 
 export const updateBatchSchema = z.object({
@@ -31,6 +32,8 @@ export const updateBatchSchema = z.object({
   description: z.string().nullable().optional(),
   schedule: z.string().nullable().optional(),
   isActive: z.boolean().optional(),
+  staffProfileIds: z.array(z.string().uuid()).optional(),
+  studentIds: z.array(z.string().uuid()).optional(),
 });
 
 export const createSubjectSchema = z.object({
@@ -107,9 +110,22 @@ export async function listBatches(req: AuthenticatedRequest, res: Response) {
             },
           },
         },
+        staffAssignments: {
+          select: {
+            staffProfileId: true,
+          },
+        },
+        enrollments: {
+          where: { isActive: true, subjectId: null },
+          select: {
+            studentId: true,
+          },
+        },
         _count: {
           select: {
-            enrollments: true,
+            enrollments: {
+              where: { isActive: true, subjectId: null },
+            },
             staffAssignments: true,
             batchSubjects: true,
           },
@@ -280,7 +296,7 @@ export async function createBatch(req: AuthenticatedRequest, res: Response) {
     const parse = createBatchSchema.safeParse(req.body);
     if (!parse.success) return res.status(400).json({ success: false, error: parse.error.errors[0]?.message });
 
-    const { name, code, academicYear, startDate, endDate, description, schedule, isActive, staffProfileId, staffProfileIds } = parse.data;
+    const { name, code, academicYear, startDate, endDate, description, schedule, isActive, staffProfileId, staffProfileIds, studentIds } = parse.data;
 
     // Check unique name + academicYear
     const existing = await prisma.batch.findUnique({
@@ -364,6 +380,19 @@ export async function createBatch(req: AuthenticatedRequest, res: Response) {
       }
     }
 
+    // Enroll initial students if provided
+    if (Array.isArray(studentIds) && studentIds.length > 0) {
+      const validStudents = await prisma.student.findMany({
+        where: { id: { in: studentIds }, instituteId },
+        select: { id: true },
+      });
+      for (const st of validStudents) {
+        await prisma.studentEnrollment.create({
+          data: { studentId: st.id, batchId: batch.id, subjectId: null, isActive: true },
+        }).catch((err: any) => console.warn('[createBatch student enroll warn]', err.message));
+      }
+    }
+
     return res.status(201).json({ success: true, message: 'Batch created successfully', data: { batch } });
   } catch (err: any) {
     console.error('[createBatch error]', err);
@@ -388,7 +417,7 @@ export async function updateBatch(req: AuthenticatedRequest, res: Response) {
       return res.status(404).json({ success: false, error: 'Batch not found in this institute' });
     }
 
-    const { name, code, academicYear, startDate, endDate, description, schedule, isActive } = parse.data;
+    const { name, code, academicYear, startDate, endDate, description, schedule, isActive, staffProfileIds, studentIds } = parse.data;
 
     // Check collision if name or academicYear changed
     if ((name && name.trim() !== existing.name) || (academicYear && academicYear.trim() !== existing.academicYear)) {
@@ -434,6 +463,69 @@ export async function updateBatch(req: AuthenticatedRequest, res: Response) {
         ...(isActive !== undefined ? { isActive } : {}),
       },
     });
+
+    // Sync batch faculty if staffProfileIds was provided
+    if (Array.isArray(staffProfileIds)) {
+      const validStaff = staffProfileIds.length > 0
+        ? await prisma.staffProfile.findMany({
+            where: { id: { in: staffProfileIds }, instituteId },
+            select: { id: true },
+          })
+        : [];
+      const validStaffIds = validStaff.map((s) => s.id);
+
+      await prisma.staffBatchAssignment.deleteMany({
+        where: {
+          batchId: id,
+          ...(validStaffIds.length > 0 ? { staffProfileId: { notIn: validStaffIds } } : {}),
+        },
+      });
+
+      for (const staffId of validStaffIds) {
+        await prisma.staffBatchAssignment.upsert({
+          where: { staffProfileId_batchId: { staffProfileId: staffId, batchId: id } },
+          create: { staffProfileId: staffId, batchId: id },
+          update: {},
+        });
+      }
+    }
+
+    // Sync enrolled students if studentIds was provided
+    if (Array.isArray(studentIds)) {
+      const validStudents = studentIds.length > 0
+        ? await prisma.student.findMany({
+            where: { id: { in: studentIds }, instituteId },
+            select: { id: true },
+          })
+        : [];
+      const validStudentIds = validStudents.map((s) => s.id);
+
+      await prisma.studentEnrollment.updateMany({
+        where: {
+          batchId: id,
+          ...(validStudentIds.length > 0 ? { studentId: { notIn: validStudentIds } } : {}),
+        },
+        data: { isActive: false },
+      });
+
+      for (const studentId of validStudentIds) {
+        const existingPrimary = await prisma.studentEnrollment.findFirst({
+          where: { studentId, batchId: id, subjectId: null },
+        });
+        if (existingPrimary) {
+          if (!existingPrimary.isActive) {
+            await prisma.studentEnrollment.update({
+              where: { id: existingPrimary.id },
+              data: { isActive: true },
+            });
+          }
+        } else {
+          await prisma.studentEnrollment.create({
+            data: { studentId, batchId: id, subjectId: null, isActive: true },
+          });
+        }
+      }
+    }
 
     return res.json({ success: true, message: 'Batch updated successfully', data: { batch: updated } });
   } catch (err: any) {

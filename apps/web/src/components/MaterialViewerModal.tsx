@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import {
   X,
   Download,
@@ -17,8 +18,11 @@ import {
   Eye,
   CheckCircle,
   ExternalLink,
+  Loader2,
 } from 'lucide-react';
 import { apiFetch, getMaterialDownloadUrl } from '../services/api';
+import { useAuth } from '../context/useAuth';
+import { getRoleTheme } from '../utils/roleTheme';
 
 export interface MaterialViewerModalProps {
   material: {
@@ -31,6 +35,8 @@ export interface MaterialViewerModalProps {
     fileSize?: number | null;
     mimeType?: string | null;
     fileUrl?: string | null;
+    downloadUrl?: string | null;
+    disableTracking?: boolean;
     batch?: { name: string };
     subject?: { name: string } | null;
     createdAt?: string;
@@ -39,6 +45,8 @@ export interface MaterialViewerModalProps {
 }
 
 export const MaterialViewerModal: React.FC<MaterialViewerModalProps> = ({ material, onClose }) => {
+  const { user } = useAuth();
+  const theme = getRoleTheme(user?.role);
   const [zoomLevel, setZoomLevel] = useState<number>(1);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
@@ -54,16 +62,40 @@ export const MaterialViewerModal: React.FC<MaterialViewerModalProps> = ({ materi
   const [audioCompleted, setAudioCompleted] = useState<boolean>(false);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const downloadUrl = material.id ? getMaterialDownloadUrl(material.id) : '';
+  const downloadUrl = material.downloadUrl
+    ? material.downloadUrl
+    : material.id
+    ? getMaterialDownloadUrl(material.id)
+    : '';
+  const forceDownloadUrl = material.downloadUrl
+    ? `${material.downloadUrl}${material.downloadUrl.includes('?') ? '&' : '?'}download=true`
+    : material.id
+    ? getMaterialDownloadUrl(material.id, true)
+    : '';
 
-  const isAudio = material.type === 'AUDIO' || material.type === 'VOICE_NOTE';
-  const isImage = material.type === 'IMAGE' || (material.mimeType && material.mimeType.startsWith('image/'));
-  const isPdf = material.type === 'PDF' || material.mimeType === 'application/pdf' || material.fileName?.toLowerCase().endsWith('.pdf');
-  const isText = material.type === 'TEXT' || (!material.fileUrl && !!material.content);
+  const lowerName = (material.fileName || material.fileUrl || '').toLowerCase();
+  const lowerMime = (material.mimeType || '').toLowerCase();
+  const isImageExt = /\.(jpg|jpeg|jfif|png|gif|webp|bmp|svg|avif)(\?|$)/.test(lowerName);
+  const isPdfExt = /\.pdf(\?|$)/.test(lowerName);
+  const isAudioExt = /\.(mp3|wav|webm|ogg|m4a|aac)(\?|$)/.test(lowerName);
+
+  const isAudio =
+    material.type === 'AUDIO' ||
+    material.type === 'VOICE_NOTE' ||
+    lowerMime.startsWith('audio/') ||
+    isAudioExt;
+  const isImage =
+    !isAudio &&
+    (material.type === 'IMAGE' || lowerMime.startsWith('image/') || isImageExt);
+  const isPdf =
+    !isAudio &&
+    !isImage &&
+    (material.type === 'PDF' || lowerMime === 'application/pdf' || isPdfExt);
+  const isText = material.type === 'TEXT' || (!material.fileUrl && !material.downloadUrl && !!material.content);
 
   // Track initial material open (separated from completion)
   useEffect(() => {
-    if (material.id) {
+    if (material.id && !material.disableTracking && !material.downloadUrl) {
       apiFetch(`/materials/${material.id}/track`, {
         method: 'POST',
         body: JSON.stringify({ eventType: 'OPENED' }),
@@ -71,7 +103,7 @@ export const MaterialViewerModal: React.FC<MaterialViewerModalProps> = ({ materi
         // Non-blocking telemetry
       });
     }
-  }, [material.id]);
+  }, [material.id, material.disableTracking, material.downloadUrl]);
 
   // Handle escape key
   useEffect(() => {
@@ -193,28 +225,38 @@ export const MaterialViewerModal: React.FC<MaterialViewerModalProps> = ({ materi
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-sm animate-fade-in">
+  return createPortal(
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 bg-slate-950/75 backdrop-blur-sm animate-in fade-in duration-200">
       <div
         ref={containerRef}
-        className={`bg-slate-50 rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden transition-all duration-200 ${
+        className={`bg-slate-100 rounded-2xl border border-indigo-200/60 shadow-2xl flex flex-col overflow-hidden transition-all duration-200 ${
           isFullscreen ? 'w-full h-full rounded-none' : 'w-[96vw] max-w-[1400px] h-[93vh]'
         }`}
       >
         {/* Modal Header */}
-        <div className="px-5 py-3.5 bg-white border-b border-slate-200 flex items-center justify-between gap-4 shrink-0">
+        <div className={`px-5 py-3.5 bg-gradient-to-r ${theme.darkBgGradient} border-b border-white/10 text-white flex items-center justify-between gap-4 shrink-0`}>
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-[var(--role-primary)]/10 flex items-center justify-center text-[var(--role-primary)] shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-sky-300 shrink-0">
               {isAudio ? <Headphones className="w-5 h-5" /> : isImage ? <Eye className="w-5 h-5" /> : <FileText className="w-5 h-5" />}
             </div>
             <div className="min-w-0">
-              <h2 className="text-base font-bold text-slate-900 truncate leading-tight">
+              <h2 className="text-base font-extrabold text-white truncate leading-tight">
                 {material.title}
               </h2>
-              <div className="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
+              <div className="flex items-center gap-2 text-xs text-slate-200/85 mt-0.5">
                 <span>{material.subject?.name || 'Batch-wide'}</span>
-                <span>&bull;</span>
-                <span>{material.batch?.name}</span>
+                {material.batch?.name && (
+                  <>
+                    <span>&bull;</span>
+                    <span>{material.batch.name}</span>
+                  </>
+                )}
+                {material.fileName && (
+                  <>
+                    <span>&bull;</span>
+                    <span className="font-mono text-[11px] text-sky-200 truncate max-w-[200px]">{material.fileName}</span>
+                  </>
+                )}
                 {material.fileSize ? (
                   <>
                     <span>&bull;</span>
@@ -228,27 +270,27 @@ export const MaterialViewerModal: React.FC<MaterialViewerModalProps> = ({ materi
           {/* Action Toolbar */}
           <div className="flex items-center gap-1.5 shrink-0">
             {isImage && (
-              <div className="flex items-center bg-slate-50 rounded-xl border border-slate-200 p-0.5 mr-2">
+              <div className="flex items-center bg-white/10 rounded-xl border border-white/15 p-0.5 mr-2">
                 <button
                   onClick={() => setZoomLevel((z) => Math.max(0.5, z - 0.25))}
-                  className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-white rounded-lg transition-colors"
+                  className="p-1.5 text-slate-200 hover:text-white hover:bg-white/15 rounded-lg transition-colors cursor-pointer"
                   title="Zoom Out"
                 >
                   <ZoomOut className="w-4 h-4" />
                 </button>
-                <span className="text-[11px] font-mono font-semibold px-1 text-slate-500">
+                <span className="text-[11px] font-mono font-bold px-1.5 text-white">
                   {Math.round(zoomLevel * 100)}%
                 </span>
                 <button
                   onClick={() => setZoomLevel((z) => Math.min(3, z + 0.25))}
-                  className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-white rounded-lg transition-colors"
+                  className="p-1.5 text-slate-200 hover:text-white hover:bg-white/15 rounded-lg transition-colors cursor-pointer"
                   title="Zoom In"
                 >
                   <ZoomIn className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => setZoomLevel(1)}
-                  className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-white rounded-lg transition-colors"
+                  className="p-1.5 text-slate-200 hover:text-white hover:bg-white/15 rounded-lg transition-colors cursor-pointer"
                   title="Reset Zoom"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
@@ -256,22 +298,22 @@ export const MaterialViewerModal: React.FC<MaterialViewerModalProps> = ({ materi
               </div>
             )}
 
-            {material.fileUrl && (
+            {(material.fileUrl || material.downloadUrl) && (
               <>
                 <a
                   href={downloadUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-2 rounded-xl hover:bg-slate-200/30 text-slate-500 hover:text-slate-900 transition-colors"
+                  className="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 hover:text-white transition-colors"
                   title="Open in new browser tab"
                 >
                   <ExternalLink className="w-4 h-4" />
                 </a>
 
                 <a
-                  href={downloadUrl}
+                  href={forceDownloadUrl}
                   download={material.fileName || 'material'}
-                  className="p-2 rounded-xl bg-[var(--role-primary)]/10 hover:bg-[var(--role-primary)] text-[var(--role-primary)] hover:text-white transition-colors"
+                  className="p-2 rounded-xl bg-blue-500/80 hover:bg-blue-500 border border-blue-400/40 text-white transition-colors"
                   title="Download file"
                 >
                   <Download className="w-4 h-4" />
@@ -281,7 +323,7 @@ export const MaterialViewerModal: React.FC<MaterialViewerModalProps> = ({ materi
 
             <button
               onClick={() => setIsFullscreen(!isFullscreen)}
-              className="p-2 rounded-xl hover:bg-slate-200/30 text-slate-500 hover:text-slate-900 transition-colors"
+              className="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 hover:text-white transition-colors cursor-pointer"
               title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
             >
               {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
@@ -289,7 +331,7 @@ export const MaterialViewerModal: React.FC<MaterialViewerModalProps> = ({ materi
 
             <button
               onClick={onClose}
-              className="p-2 rounded-xl hover:bg-rose-50 text-slate-500 hover:text-rose-700 transition-colors ml-1"
+              className="p-2 rounded-xl bg-white/10 hover:bg-rose-500/80 border border-white/15 text-slate-200 hover:text-white transition-colors ml-1 cursor-pointer"
               title="Close Viewer"
             >
               <X className="w-5 h-5" />
@@ -298,7 +340,15 @@ export const MaterialViewerModal: React.FC<MaterialViewerModalProps> = ({ materi
         </div>
 
         {/* Modal Body / Viewer */}
-        <div className={`flex-1 overflow-auto relative bg-[#ECE6E1] flex flex-col items-center justify-center ${isPdf ? 'p-0' : 'p-2 sm:p-4'}`}>
+        <div className={`flex-1 overflow-auto relative bg-slate-200/80 flex flex-col items-center justify-center ${isPdf ? 'p-0' : 'p-2 sm:p-4'}`}>
+          {(isPdf || isImage) && loading && !hasError && (
+            <div className="absolute inset-0 flex items-center justify-center bg-slate-100/80 z-10 pointer-events-none">
+              <div className="flex items-center gap-2 px-4 py-2.5 bg-white rounded-xl border border-slate-200 shadow-sm text-xs font-bold text-slate-700">
+                <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
+                <span>Loading preview...</span>
+              </div>
+            </div>
+          )}
           {/* PDF Viewer */}
           {isPdf && material.fileUrl && (
             <div className="w-full h-full overflow-hidden bg-white shadow-sm flex flex-col">
@@ -530,9 +580,9 @@ export const MaterialViewerModal: React.FC<MaterialViewerModalProps> = ({ materi
                 </p>
               </div>
               <a
-                href={downloadUrl}
+                href={forceDownloadUrl}
                 download={material.fileName || 'material'}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white font-semibold text-xs shadow-sm"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-xs shadow-sm"
               >
                 <Download className="w-4 h-4" /> Download / Open Attachment
               </a>
@@ -545,12 +595,12 @@ export const MaterialViewerModal: React.FC<MaterialViewerModalProps> = ({ materi
               <AlertCircle className="w-10 h-10 text-rose-600" />
               <div>
                 <h4 className="font-bold text-sm text-slate-900">Unable to Preview File</h4>
-                <p className="text-xs text-slate-500 mt-1">The attachment could not be rendered inside the modal.</p>
+                <p className="text-xs text-slate-600 mt-1">The attachment could not be rendered inside the modal.</p>
               </div>
               <a
-                href={downloadUrl}
+                href={forceDownloadUrl}
                 download={material.fileName || 'material'}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[var(--role-primary)] text-white rounded-xl text-xs font-semibold"
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl text-xs font-bold"
               >
                 <Download className="w-4 h-4" /> Download File Instead
               </a>
@@ -558,6 +608,7 @@ export const MaterialViewerModal: React.FC<MaterialViewerModalProps> = ({ materi
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

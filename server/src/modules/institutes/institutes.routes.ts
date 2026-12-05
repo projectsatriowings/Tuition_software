@@ -17,6 +17,7 @@ import {
   testGlobalAiConfig,
   createPlatformBroadcast,
   deletePlatformBroadcast,
+  getActiveBroadcasts,
   getPlatformAuditLogs,
 } from './superadmin.controller.js';
 import { authenticateToken, requireRole, requireInstituteContext } from '../../middleware/auth.js';
@@ -31,6 +32,7 @@ router.put('/platform/ai-config', authenticateToken, requireRole('SUPER_ADMIN'),
 router.post('/platform/ai-config/test', authenticateToken, requireRole('SUPER_ADMIN'), testGlobalAiConfig);
 router.post('/platform/broadcasts', authenticateToken, requireRole('SUPER_ADMIN'), createPlatformBroadcast);
 router.delete('/platform/broadcasts/:id', authenticateToken, requireRole('SUPER_ADMIN'), deletePlatformBroadcast);
+router.get('/platform/active-broadcasts', authenticateToken, getActiveBroadcasts);
 router.get('/platform/audit-logs', authenticateToken, requireRole('SUPER_ADMIN'), getPlatformAuditLogs);
 
 // Dashboard summary (Super Admin gets platform metrics, Academic Admin gets institute-scoped metrics)

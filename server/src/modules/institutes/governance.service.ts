@@ -25,12 +25,16 @@ export interface InstituteAiToggle {
   edugenAi: boolean;
 }
 
+export type BroadcastAudience = 'ALL' | 'ACADEMIC_ADMIN' | 'STAFF' | 'STUDENT' | 'PARENT';
+
 export interface PlatformBroadcast {
   id: string;
   title: string;
   message: string;
   severity: 'INFO' | 'WARNING' | 'CRITICAL';
   targetPlan: 'ALL' | PlanTier;
+  targetRole?: BroadcastAudience;
+  deliveredCount?: number;
   createdAt: string;
 }
 

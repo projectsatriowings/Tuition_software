@@ -163,7 +163,7 @@ export const ParentNotificationsView: React.FC<ParentNotificationsViewProps> = (
       case 'FEE':
       case 'FEE_DUE':
       case 'FEE_PAID':
-        return <CreditCard className="w-5 h-5 text-amber-600" />;
+        return <CreditCard className="w-5 h-5 text-rose-600" />;
       case 'EXAM':
       case 'TEST_RESULT':
         return <Award className="w-5 h-5 text-emerald-600" />;
@@ -175,7 +175,7 @@ export const ParentNotificationsView: React.FC<ParentNotificationsViewProps> = (
       case 'MATERIAL':
         return <BookOpen className="w-5 h-5 text-blue-600" />;
       default:
-        return <Bell className="w-5 h-5 text-stone-500" />;
+        return <Bell className="w-5 h-5 text-slate-500" />;
     }
   };
 
@@ -198,21 +198,21 @@ export const ParentNotificationsView: React.FC<ParentNotificationsViewProps> = (
       {/* Header and Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-stone-900 flex items-center gap-2">
-            <Bell className="w-5 h-5 text-stone-500" /> In-App Notification Center
+          <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+            <Bell className="w-5 h-5 text-slate-500" /> In-App Notification Center
           </h2>
-          <p className="text-xs text-stone-500 mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             Real-time attendance alerts, fee reminders, teacher updates, and examination results
           </p>
         </div>
 
         <div className="flex items-center gap-3">
-          <label className="flex items-center gap-2 text-xs font-semibold text-stone-500 cursor-pointer">
+          <label className="flex items-center gap-2 text-xs font-semibold text-slate-500 cursor-pointer">
             <input
               type="checkbox"
               checked={filterUnreadOnly}
               onChange={(e) => setFilterUnreadOnly(e.target.checked)}
-              className="rounded text-amber-600 focus:ring-amber-600"
+              className="rounded text-rose-600 focus:ring-rose-600"
             />
             <span>Unread only</span>
           </label>
@@ -220,7 +220,7 @@ export const ParentNotificationsView: React.FC<ParentNotificationsViewProps> = (
           {unreadCount > 0 && (
             <button
               onClick={handleMarkAllRead}
-              className="px-3 py-1.5 rounded-xl bg-white hover:bg-amber-50/60 border border-amber-200/80 text-xs font-bold text-amber-600 inline-flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
+              className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-rose-600 inline-flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
             >
               <CheckCheck className="w-4 h-4" /> Mark All as Read
             </button>
@@ -229,14 +229,14 @@ export const ParentNotificationsView: React.FC<ParentNotificationsViewProps> = (
       </div>
 
       {/* Notifications List */}
-      <div className="bg-white rounded-3xl border border-amber-200/80 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
         {loading ? (
-          <div className="p-16 text-center text-xs text-stone-400">
+          <div className="p-16 text-center text-xs text-slate-400">
             Loading notifications...
           </div>
         ) : notifications.length === 0 ? (
-          <div className="p-16 text-center text-xs text-stone-400 space-y-2">
-            <Bell className="w-10 h-10 mx-auto text-amber-200/80" />
+          <div className="p-16 text-center text-xs text-slate-400 space-y-2">
+            <Bell className="w-10 h-10 mx-auto text-rose-200" />
             <p>You have no notifications at this time.</p>
           </div>
         ) : (
@@ -246,25 +246,25 @@ export const ParentNotificationsView: React.FC<ParentNotificationsViewProps> = (
                 key={n.id}
                 onClick={() => handleNotificationClick(n)}
                 className={`p-4 sm:p-5 transition-colors cursor-pointer flex items-start gap-4 ${
-                  !n.isRead ? 'bg-[#FAF8F6] border-l-4 border-amber-600' : 'hover:bg-amber-50/60/60'
+                  !n.isRead ? 'bg-[#FAF8F6] border-l-4 border-amber-600' : 'hover:bg-slate-50'
                 }`}
               >
-                <div className="p-2.5 rounded-2xl bg-white border border-amber-200/80 shadow-xs shrink-0 mt-0.5">
+                <div className="p-2.5 rounded-2xl bg-white border border-slate-200 shadow-xs shrink-0 mt-0.5">
                   {getNotificationIcon(n)}
                 </div>
 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2">
-                    <h4 className="text-xs font-bold text-stone-900">{n.title}</h4>
-                    <span className="text-[10px] text-stone-400 shrink-0 font-medium">
+                    <h4 className="text-xs font-bold text-slate-900">{n.title}</h4>
+                    <span className="text-[10px] text-slate-400 shrink-0 font-medium">
                       {n.timeFormatted || formatKolkataTime(n.eventTime || n.createdAt)}
                     </span>
                   </div>
-                  <p className="text-xs text-stone-500 mt-1 leading-relaxed font-normal">{n.message}</p>
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed font-normal">{n.message}</p>
                   {!n.isRead && (
                     <div className="mt-2 flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-amber-600"></span>
-                      <span className="text-[10px] font-bold text-amber-600">New &bull; Click to open</span>
+                      <span className="w-2 h-2 rounded-full bg-rose-600"></span>
+                      <span className="text-[10px] font-bold text-rose-600">New &bull; Click to open</span>
                     </div>
                   )}
                 </div>

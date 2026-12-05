@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { apiFetch } from '../services/api';
 import { useAuth } from '../context/useAuth';
+import { getRoleTheme } from '../utils/roleTheme';
 import { GeofenceMapPicker } from '../components/GeofenceMapPicker';
 import {
   Calendar,
@@ -40,6 +41,7 @@ interface StaffAttendanceAdminProps {
 
 export const StaffAttendanceAdmin: React.FC<StaffAttendanceAdminProps> = () => {
   const { user, activeInstitute } = useAuth();
+  const theme = getRoleTheme(user?.role);
 
   // Navigation tab: 'register' | 'wfh' | 'settings' | 'monthly'
   const [activeTab, setActiveTab] = useState<'register' | 'wfh' | 'settings' | 'monthly'>('register');
@@ -608,110 +610,110 @@ export const StaffAttendanceAdmin: React.FC<StaffAttendanceAdminProps> = () => {
   return (
     <div className="space-y-6">
       {/* ========================================== */}
-      {/* 1. TOP HEADER & STATUS BAR                */}
+      {/* 1. HERO HEADER & TAB NAVIGATION           */}
       {/* ========================================== */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold tracking-wider uppercase text-slate-400 bg-slate-100 px-2.5 py-0.5 rounded-md">
-              Operations & Geofencing
-            </span>
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Live Geodesic Tracking
-            </span>
+      <div className={`bg-gradient-to-r ${theme.darkBgGradient} rounded-2xl p-5 sm:p-6 text-white shadow-lg border border-white/10 space-y-5`}>
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[10px] font-extrabold tracking-wider uppercase text-sky-200 bg-white/10 border border-white/15 px-2.5 py-0.5 rounded-md">
+                Operations &amp; Geofencing
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-200 bg-emerald-500/20 border border-emerald-400/30 px-2.5 py-0.5 rounded-md">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                Live Geodesic Tracking
+              </span>
+            </div>
+            <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight mt-2">
+              Staff Attendance &amp; Geofence Operations
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-200/85 mt-0.5">
+              GPS geofencing, daily biometric/location registers, remote work authorizations &amp; audit trails for{' '}
+              <strong className="text-cyan-300">{config?.name || activeInstitute?.name || 'Your Institute'}</strong>.
+            </p>
           </div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight mt-1.5">
-            Staff Attendance & Geofence Operations
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            GPS geofencing, daily biometric/location registers, remote work authorizations & audit trails for{' '}
-            <strong className="text-blue-700">{config?.name || activeInstitute?.name || 'Your Institute'}</strong>.
-          </p>
+
+          <div className="flex items-center gap-2.5 self-start md:self-auto shrink-0">
+            <div className="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl border border-white/15 bg-white/10 text-xs font-semibold text-sky-100">
+              <Calendar className="w-3.5 h-3.5 text-cyan-300" />
+              <span>{new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</span>
+            </div>
+
+            <button
+              onClick={handleRefreshAll}
+              className="px-3.5 py-2 rounded-xl border border-white/20 bg-white/15 hover:bg-white/25 text-xs font-bold text-white transition-all flex items-center gap-1.5 cursor-pointer"
+              title="Refresh current register and attendance metrics"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${registerLoading || wfhLoading ? 'animate-spin' : ''}`} />
+              <span>Refresh</span>
+            </button>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2.5 self-start md:self-auto">
-          <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-blue-600 shadow-2xs">
-            <Calendar className="w-3.5 h-3.5 text-slate-400" />
-            <span>{new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</span>
-          </div>
+        {/* Segmented Tab Navigation */}
+        <div className="flex items-center p-1.5 bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl w-full sm:w-fit overflow-x-auto gap-1">
+          <button
+            onClick={() => setActiveTab('register')}
+            className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
+              activeTab === 'register'
+                ? 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-sm'
+                : 'text-slate-200 hover:text-white hover:bg-white/10'
+            }`}
+          >
+            <Users className="w-4 h-4" />
+            <span>Daily Register</span>
+            {summary && (
+              <span
+                className={`ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+                  activeTab === 'register' ? 'bg-white/20 text-white' : 'bg-white/15 text-sky-200'
+                }`}
+              >
+                {summary.totalActiveStaff}
+              </span>
+            )}
+          </button>
 
           <button
-            onClick={handleRefreshAll}
-            className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-[#FAF8F5] text-xs font-bold text-blue-600 shadow-2xs hover:shadow-xs transition-all flex items-center gap-1.5"
-            title="Refresh current register and attendance metrics"
+            onClick={() => setActiveTab('wfh')}
+            className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 shrink-0 relative cursor-pointer ${
+              activeTab === 'wfh'
+                ? 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-sm'
+                : 'text-slate-200 hover:text-white hover:bg-white/10'
+            }`}
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${registerLoading || wfhLoading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
+            <Home className="w-4 h-4" />
+            <span>WFH &amp; Remote Work</span>
+            {wfhMetrics && wfhMetrics.pendingRequests > 0 && (
+              <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-amber-500 text-white animate-pulse">
+                {wfhMetrics.pendingRequests}
+              </span>
+            )}
+          </button>
+
+          <button
+            onClick={() => setActiveTab('settings')}
+            className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
+              activeTab === 'settings'
+                ? 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-sm'
+                : 'text-slate-200 hover:text-white hover:bg-white/10'
+            }`}
+          >
+            <MapPin className="w-4 h-4" />
+            <span>Geofence &amp; Hours</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('monthly')}
+            className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 shrink-0 cursor-pointer ${
+              activeTab === 'monthly'
+                ? 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-sm'
+                : 'text-slate-200 hover:text-white hover:bg-white/10'
+            }`}
+          >
+            <FileSpreadsheet className="w-4 h-4" />
+            <span>Monthly Reports</span>
           </button>
         </div>
-      </div>
-
-      {/* ========================================== */}
-      {/* 2. SEGMENTED TAB NAVIGATION               */}
-      {/* ========================================== */}
-      <div className="flex items-center p-1.5 bg-slate-100/60 border border-slate-200/80 rounded-2xl w-full sm:w-fit overflow-x-auto gap-1">
-        <button
-          onClick={() => setActiveTab('register')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shrink-0 ${
-            activeTab === 'register'
-              ? 'bg-blue-600 text-white shadow-xs'
-              : 'text-slate-500 hover:text-slate-900 hover:bg-white/60'
-          }`}
-        >
-          <Users className="w-4 h-4" />
-          <span>Daily Register</span>
-          {summary && (
-            <span
-              className={`ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-                activeTab === 'register' ? 'bg-white/20 text-white' : 'bg-slate-200 text-blue-600'
-              }`}
-            >
-              {summary.totalActiveStaff}
-            </span>
-          )}
-        </button>
-
-        <button
-          onClick={() => setActiveTab('wfh')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shrink-0 relative ${
-            activeTab === 'wfh'
-              ? 'bg-blue-600 text-white shadow-xs'
-              : 'text-slate-500 hover:text-slate-900 hover:bg-white/60'
-          }`}
-        >
-          <Home className="w-4 h-4" />
-          <span>WFH & Remote Work</span>
-          {wfhMetrics && wfhMetrics.pendingRequests > 0 && (
-            <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-amber-500 text-white animate-pulse">
-              {wfhMetrics.pendingRequests}
-            </span>
-          )}
-        </button>
-
-        <button
-          onClick={() => setActiveTab('settings')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shrink-0 ${
-            activeTab === 'settings'
-              ? 'bg-blue-600 text-white shadow-xs'
-              : 'text-slate-500 hover:text-slate-900 hover:bg-white/60'
-          }`}
-        >
-          <MapPin className="w-4 h-4" />
-          <span>Geofence & Hours</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('monthly')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shrink-0 ${
-            activeTab === 'monthly'
-              ? 'bg-blue-600 text-white shadow-xs'
-              : 'text-slate-500 hover:text-slate-900 hover:bg-white/60'
-          }`}
-        >
-          <FileSpreadsheet className="w-4 h-4" />
-          <span>Monthly Reports</span>
-        </button>
       </div>
 
       {/* ========================================== */}
@@ -722,91 +724,91 @@ export const StaffAttendanceAdmin: React.FC<StaffAttendanceAdminProps> = () => {
           {/* Daily Attendance Summary Cards */}
           {summary && (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
-              <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/70 shadow-2xs hover:shadow-sm transition-all flex flex-col justify-between">
+              <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-white to-blue-50/75 border border-blue-200/80 border-t-4 border-t-blue-500 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Active Staff</span>
-                  <div className="w-8 h-8 rounded-xl bg-[#FAF8F5] border border-slate-200 flex items-center justify-center text-blue-600">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-blue-800">Active Staff</span>
+                  <div className="w-8 h-8 rounded-xl bg-blue-100 border border-blue-200 flex items-center justify-center text-blue-700">
                     <Users className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="text-2xl sm:text-3xl font-black text-slate-900 mt-3">
+                <div className="text-2xl sm:text-3xl font-black text-blue-950 mt-3">
                   {summary.totalActiveStaff}
                 </div>
-                <div className="text-[11px] text-slate-400 mt-1 font-medium">On active roster</div>
+                <div className="text-[11px] text-slate-600 mt-1 font-medium">On active roster</div>
               </div>
 
-              <div className="p-4 sm:p-5 rounded-2xl bg-white border border-emerald-200/80 shadow-2xs hover:shadow-sm transition-all flex flex-col justify-between">
+              <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-white to-emerald-50/75 border border-emerald-200/80 border-t-4 border-t-emerald-500 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Present Today</span>
-                  <div className="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">Present Today</span>
+                  <div className="w-8 h-8 rounded-xl bg-emerald-100 border border-emerald-200 flex items-center justify-center text-emerald-700">
                     <CheckCircle2 className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="text-2xl sm:text-3xl font-black text-emerald-800 mt-3">
+                <div className="text-2xl sm:text-3xl font-black text-emerald-950 mt-3">
                   {summary.presentToday}
                 </div>
-                <div className="text-[11px] text-emerald-700/80 mt-1 font-medium">On-Site & WFH</div>
+                <div className="text-[11px] text-emerald-800/80 mt-1 font-medium">On-Site &amp; WFH</div>
               </div>
 
-              <div className="p-4 sm:p-5 rounded-2xl bg-white border border-amber-200/80 shadow-2xs hover:shadow-sm transition-all flex flex-col justify-between">
+              <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-white to-amber-50/75 border border-amber-200/80 border-t-4 border-t-amber-500 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800">Late Arrivals</span>
-                  <div className="w-8 h-8 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-800">Late Arrivals</span>
+                  <div className="w-8 h-8 rounded-xl bg-amber-100 border border-amber-200 flex items-center justify-center text-amber-700">
                     <AlertTriangle className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="text-2xl sm:text-3xl font-black text-amber-800 mt-3">
+                <div className="text-2xl sm:text-3xl font-black text-amber-950 mt-3">
                   {summary.lateArrivals}
                 </div>
-                <div className="text-[11px] text-amber-700/80 mt-1 font-medium">Exceeded grace</div>
+                <div className="text-[11px] text-amber-800/80 mt-1 font-medium">Exceeded grace</div>
               </div>
 
-              <div className="p-4 sm:p-5 rounded-2xl bg-white border border-sky-200/80 shadow-2xs hover:shadow-sm transition-all flex flex-col justify-between">
+              <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-white to-sky-50/75 border border-sky-200/80 border-t-4 border-t-sky-500 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-sky-800">Checked Out</span>
-                  <div className="w-8 h-8 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-700">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-sky-800">Checked Out</span>
+                  <div className="w-8 h-8 rounded-xl bg-sky-100 border border-sky-200 flex items-center justify-center text-sky-700">
                     <Clock className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="text-2xl sm:text-3xl font-black text-sky-800 mt-3">
+                <div className="text-2xl sm:text-3xl font-black text-sky-950 mt-3">
                   {summary.checkedOutCount}
                 </div>
-                <div className="text-[11px] text-sky-700/80 mt-1 font-medium">Completed shifts</div>
+                <div className="text-[11px] text-sky-800/80 mt-1 font-medium">Completed shifts</div>
               </div>
 
-              <div className="p-4 sm:p-5 rounded-2xl bg-white border border-rose-200/80 shadow-2xs hover:shadow-sm transition-all flex flex-col justify-between">
+              <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-white to-rose-50/75 border border-rose-200/80 border-t-4 border-t-rose-500 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-rose-800">Missing Out</span>
-                  <div className="w-8 h-8 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-700">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-rose-800">Missing Out</span>
+                  <div className="w-8 h-8 rounded-xl bg-rose-100 border border-rose-200 flex items-center justify-center text-rose-700">
                     <AlertCircle className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="text-2xl sm:text-3xl font-black text-rose-800 mt-3">
+                <div className="text-2xl sm:text-3xl font-black text-rose-950 mt-3">
                   {summary.missingCheckouts}
                 </div>
-                <div className="text-[11px] text-rose-700/80 mt-1 font-medium">Pending checkout</div>
+                <div className="text-[11px] text-rose-800/80 mt-1 font-medium">Pending checkout</div>
               </div>
 
-              <div className="p-4 sm:p-5 rounded-2xl bg-white border border-stone-200 shadow-2xs hover:shadow-sm transition-all flex flex-col justify-between">
+              <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-white to-slate-100/80 border border-slate-300/80 border-t-4 border-t-slate-500 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-stone-600">Not Checked In</span>
-                  <div className="w-8 h-8 rounded-xl bg-stone-100 border border-stone-200 flex items-center justify-center text-stone-600">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">Not Checked In</span>
+                  <div className="w-8 h-8 rounded-xl bg-slate-200/80 border border-slate-300 flex items-center justify-center text-slate-700">
                     <UserX className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="text-2xl sm:text-3xl font-black text-stone-800 mt-3">
+                <div className="text-2xl sm:text-3xl font-black text-slate-900 mt-3">
                   {summary.notCheckedIn}
                 </div>
-                <div className="text-[11px] text-stone-500 mt-1 font-medium">Absent or unlogged</div>
+                <div className="text-[11px] text-slate-600 mt-1 font-medium">Absent or unlogged</div>
               </div>
             </div>
           )}
 
           {/* Controls Bar: Date, Search & Filter */}
-          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-blue-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-[#FAF8F5] text-xs font-semibold text-slate-900">
-                <Calendar className="w-4 h-4 text-slate-400" />
+              <div className="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-900">
+                <Calendar className="w-4 h-4 text-blue-600" />
                 <input
                   type="date"
                   value={selectedDate}
@@ -818,7 +820,7 @@ export const StaffAttendanceAdmin: React.FC<StaffAttendanceAdminProps> = () => {
               <button
                 type="button"
                 onClick={() => setSelectedDate(new Date().toISOString().split('T')[0])}
-                className="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-[#FAF8F5] text-xs font-semibold text-slate-500 transition-colors"
+                className="px-3 py-2 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-xs font-bold text-blue-700 transition-colors cursor-pointer"
               >
                 Today
               </button>
@@ -828,7 +830,7 @@ export const StaffAttendanceAdmin: React.FC<StaffAttendanceAdminProps> = () => {
                   loadRegister();
                   loadSummary();
                 }}
-                className="p-2.5 rounded-xl border border-slate-200 text-slate-500 hover:text-slate-900 hover:bg-[#FAF8F5] transition-colors"
+                className="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:text-blue-700 hover:bg-blue-50 transition-colors cursor-pointer"
                 title="Refresh Register"
               >
                 <RefreshCw className={`w-4 h-4 ${registerLoading ? 'animate-spin' : ''}`} />
@@ -837,20 +839,20 @@ export const StaffAttendanceAdmin: React.FC<StaffAttendanceAdminProps> = () => {
 
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative flex-1 sm:w-64">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-blue-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={registerSearch}
                   onChange={(e) => setRegisterSearch(e.target.value)}
                   placeholder="Search staff, code, role..."
-                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/10 focus:border-blue-600"
+                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
                 />
               </div>
 
               <select
                 value={modeFilter}
                 onChange={(e) => setModeFilter(e.target.value as any)}
-                className="text-xs px-3 py-2 rounded-xl border border-slate-200 bg-[#FAF8F5] text-slate-900 font-medium focus:outline-none focus:bg-white"
+                className="text-xs px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-slate-900 font-semibold focus:outline-none focus:border-blue-500 transition"
               >
                 <option value="ALL">All Modes</option>
                 <option value="ON_SITE">🏢 On-Site</option>
@@ -860,7 +862,7 @@ export const StaffAttendanceAdmin: React.FC<StaffAttendanceAdminProps> = () => {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="text-xs px-3 py-2 rounded-xl border border-slate-200 bg-[#FAF8F5] text-slate-900 font-medium focus:outline-none focus:bg-white"
+                className="text-xs px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-slate-900 font-semibold focus:outline-none focus:border-blue-500 transition"
               >
                 <option value="ALL">All Statuses</option>
                 <option value="CHECKED_IN">Checked In</option>
@@ -874,10 +876,10 @@ export const StaffAttendanceAdmin: React.FC<StaffAttendanceAdminProps> = () => {
           </div>
 
           {/* Table Container */}
-          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+          <div className="bg-white rounded-2xl border border-blue-100 shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs text-slate-900">
-                <thead className="bg-[#FAF8F5] text-[11px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-200">
+                <thead className="bg-slate-100/90 text-[11px] font-extrabold text-slate-700 uppercase tracking-wider border-b border-slate-200">
                   <tr>
                     <th className="py-3.5 px-5">Staff Member</th>
                     <th className="py-3.5 px-4">Role & Dept</th>
@@ -900,11 +902,13 @@ export const StaffAttendanceAdmin: React.FC<StaffAttendanceAdminProps> = () => {
                     </tr>
                   ) : register.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="py-16 text-center text-slate-400">
+                      <td colSpan={7} className="py-16 text-center">
                         <div className="max-w-xs mx-auto">
-                          <Users className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+                          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-100 to-indigo-100 border border-blue-200 text-blue-600 mx-auto mb-3 flex items-center justify-center">
+                            <Users className="w-6 h-6" />
+                          </div>
                           <p className="text-sm font-bold text-slate-900">No staff records found</p>
-                          <p className="text-xs mt-1 text-slate-400">
+                          <p className="text-xs mt-1 text-slate-500">
                             No staff attendance records match the selected date or search filter.
                           </p>
                         </div>
@@ -1234,22 +1238,22 @@ export const StaffAttendanceAdmin: React.FC<StaffAttendanceAdminProps> = () => {
           )}
 
           {/* Create Authorization Section */}
-          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
-            <div className="p-5 border-b border-slate-200/60 bg-linear-to-r from-[#FAF8F5] to-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="bg-white rounded-2xl border border-blue-100 shadow-sm overflow-hidden">
+            <div className="p-5 border-b border-blue-100 bg-gradient-to-r from-blue-50/90 via-indigo-50/40 to-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-sm">
                   <Home className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-slate-900">
+                  <h2 className="text-base font-extrabold text-slate-900">
                     Grant Work From Home (WFH) Authorization
                   </h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-600">
                     Authorize remote teaching and attendance for severe weather, online schedules, or approved requests.
                   </p>
                 </div>
               </div>
-              <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-blue-600 border border-slate-200 self-start sm:self-auto">
+              <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800 border border-blue-200 self-start sm:self-auto">
                 Admin Privilege
               </span>
             </div>
@@ -1519,11 +1523,11 @@ export const StaffAttendanceAdmin: React.FC<StaffAttendanceAdminProps> = () => {
           </div>
 
           {/* Authorizations History & Management Table */}
-          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
-            <div className="p-5 border-b border-slate-200/60 bg-linear-to-r from-[#FAF8F5] to-white flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="bg-white rounded-2xl border border-blue-100 shadow-sm overflow-hidden">
+            <div className="p-5 border-b border-indigo-100 bg-gradient-to-r from-indigo-50/90 via-slate-50 to-white flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div>
-                <h3 className="text-base font-bold text-slate-900">All WFH Authorizations & History</h3>
-                <p className="text-xs text-slate-500">
+                <h3 className="text-base font-extrabold text-slate-900">All WFH Authorizations &amp; History</h3>
+                <p className="text-xs text-slate-600">
                   Complete institute audit log of approved, pending, rejected, and revoked WFH permissions.
                 </p>
               </div>
@@ -1578,7 +1582,7 @@ export const StaffAttendanceAdmin: React.FC<StaffAttendanceAdminProps> = () => {
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs text-slate-900">
-                <thead className="bg-[#FAF8F5] text-[11px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-200">
+                <thead className="bg-slate-100/90 text-[11px] font-extrabold text-slate-700 uppercase tracking-wider border-b border-slate-200">
                   <tr>
                     <th className="py-3.5 px-5">Scope / Staff</th>
                     <th className="py-3.5 px-4">Dates</th>
@@ -1953,14 +1957,14 @@ export const StaffAttendanceAdmin: React.FC<StaffAttendanceAdminProps> = () => {
       {/* ========================================== */}
       {activeTab === 'monthly' && (
         <div className="space-y-6">
-          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-blue-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2">
-                <label className="text-xs font-bold text-slate-500">Month:</label>
+                <label className="text-xs font-bold text-slate-700">Month:</label>
                 <select
                   value={reportMonth}
                   onChange={(e) => setReportMonth(Number(e.target.value))}
-                  className="text-xs px-3 py-2 rounded-xl border border-slate-200 bg-[#FAF8F5] text-slate-900 font-semibold focus:outline-none"
+                  className="text-xs px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-slate-900 font-semibold focus:outline-none focus:border-blue-500 transition"
                 >
                   {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
                     <option key={m} value={m}>
@@ -1971,11 +1975,11 @@ export const StaffAttendanceAdmin: React.FC<StaffAttendanceAdminProps> = () => {
               </div>
 
               <div className="flex items-center gap-2">
-                <label className="text-xs font-bold text-slate-500">Year:</label>
+                <label className="text-xs font-bold text-slate-700">Year:</label>
                 <select
                   value={reportYear}
                   onChange={(e) => setReportYear(Number(e.target.value))}
-                  className="text-xs px-3 py-2 rounded-xl border border-slate-200 bg-[#FAF8F5] text-slate-900 font-semibold focus:outline-none"
+                  className="text-xs px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-slate-900 font-semibold focus:outline-none focus:border-blue-500 transition"
                 >
                   <option value={2025}>2025</option>
                   <option value={2026}>2026</option>
@@ -1987,7 +1991,7 @@ export const StaffAttendanceAdmin: React.FC<StaffAttendanceAdminProps> = () => {
             <button
               onClick={handleDownloadCsv}
               disabled={downloadingCsv}
-              className="px-4 py-2 text-xs font-bold bg-blue-600 text-white rounded-xl hover:bg-blue-700 disabled:opacity-50 transition-all shadow-xs flex items-center gap-2 self-start md:self-auto"
+              className="px-4 py-2 text-xs font-bold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl disabled:opacity-50 transition-all shadow-sm flex items-center gap-2 self-start md:self-auto cursor-pointer"
             >
               <Download className={`w-3.5 h-3.5 ${downloadingCsv ? 'animate-bounce' : ''}`} />
               <span>{downloadingCsv ? 'Preparing CSV...' : 'Download CSV Report'}</span>
@@ -1995,10 +1999,10 @@ export const StaffAttendanceAdmin: React.FC<StaffAttendanceAdminProps> = () => {
           </div>
 
           {/* Monthly Report Table */}
-          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+          <div className="bg-white rounded-2xl border border-blue-100 shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs text-slate-900">
-                <thead className="bg-[#FAF8F5] text-[11px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-200">
+                <thead className="bg-slate-100/90 text-[11px] font-extrabold text-slate-700 uppercase tracking-wider border-b border-slate-200">
                   <tr>
                     <th className="py-3.5 px-5">Code</th>
                     <th className="py-3.5 px-4">Staff Member</th>

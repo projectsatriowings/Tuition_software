@@ -1,10 +1,12 @@
 import { markNotificationEntityAsRead } from '../services/notificationService';
 import React, { useEffect, useState, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { AudioWavePlayer } from '../components/AudioWavePlayer';
 import { AuthImage } from '../components/AuthImage';
 import { fixWebmDuration } from '../utils/fixWebmDuration';
 import { apiFetch, downloadFileToDevice } from '../services/api';
 import { useAuth } from '../context/useAuth';
+import { getRoleTheme } from '../utils/roleTheme';
 import {
   MessageSquare,
   Send,
@@ -33,6 +35,7 @@ import {
 
 export const MessagingInbox: React.FC = () => {
   const { user } = useAuth();
+  const theme = getRoleTheme(user?.role);
   const [conversations, setConversations] = useState<any[]>([]);
   const [selectedConversation, setSelectedConversation] = useState<any>(null);
   const [messages, setMessages] = useState<any[]>([]);
@@ -49,7 +52,9 @@ export const MessagingInbox: React.FC = () => {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'UNREAD' | 'READ'>('ALL');
   const [audienceFilter, setAudienceFilter] = useState<'ALL' | 'PARENT' | 'STUDENT'>('ALL');
+  const [studentAudienceFilter, setStudentAudienceFilter] = useState<'ALL' | 'TEACHER' | 'ADMIN'>('ALL');
   const [modalContactTab, setModalContactTab] = useState<'PARENT' | 'STUDENT'>('PARENT');
+  const [studentModalTab, setStudentModalTab] = useState<'ALL' | 'TEACHER' | 'ADMIN'>('ALL');
 
   // New Conversation Modal
   const [showNewModal, setShowNewModal] = useState(false);
@@ -441,20 +446,43 @@ export const MessagingInbox: React.FC = () => {
 
   const isStudentUser = user?.role === 'STUDENT';
 
-  const filteredContacts = eligibleContacts.filter(
-    (c) =>
+  const isAdminRole = (role?: string) => role === 'ACADEMIC_ADMIN' || role === 'SUPER_ADMIN';
+
+  const parentContactsCount = eligibleContacts.filter((c) => c.contactType !== 'TEACHER' && Boolean(c.parentUserId)).length;
+  const studentContactsCount = eligibleContacts.filter((c) => c.contactType !== 'TEACHER' && Boolean(c.studentUserId)).length;
+  const teacherContactsCount = eligibleContacts.filter((c) => c.contactType === 'TEACHER' && !isAdminRole(c.role)).length;
+  const adminContactsCount = eligibleContacts.filter((c) => c.contactType === 'TEACHER' && isAdminRole(c.role)).length;
+
+  const filteredContacts = eligibleContacts.filter((c) => {
+    const matchesSearch =
       c.teacherName?.toLowerCase().includes(contactSearch.toLowerCase()) ||
       c.designation?.toLowerCase().includes(contactSearch.toLowerCase()) ||
       (Array.isArray(c.subjects) && c.subjects.some((s: string) => s.toLowerCase().includes(contactSearch.toLowerCase()))) ||
       c.studentName?.toLowerCase().includes(contactSearch.toLowerCase()) ||
       c.admissionNumber?.toLowerCase().includes(contactSearch.toLowerCase()) ||
       c.parentName?.toLowerCase().includes(contactSearch.toLowerCase()) ||
-      c.batchName?.toLowerCase().includes(contactSearch.toLowerCase())
-  );
+      c.batchName?.toLowerCase().includes(contactSearch.toLowerCase());
+
+    if (!matchesSearch) return false;
+    if (isStudentUser) {
+      if (studentModalTab !== 'ALL') {
+        return studentModalTab === 'ADMIN' ? isAdminRole(c.role) : !isAdminRole(c.role);
+      }
+      return true;
+    }
+    if (c.contactType !== 'TEACHER') {
+      return modalContactTab === 'PARENT' ? Boolean(c.parentUserId) : Boolean(c.studentUserId);
+    }
+    return true;
+  });
 
   const displayedConversations = conversations.filter((conv) => {
-    if (isStudentUser || audienceFilter === 'ALL') return true;
     const otherRole = conv.otherUser?.role || (conv.parent ? 'PARENT' : 'STUDENT');
+    if (isStudentUser) {
+      if (studentAudienceFilter === 'ALL') return true;
+      return studentAudienceFilter === 'ADMIN' ? isAdminRole(otherRole) : !isAdminRole(otherRole);
+    }
+    if (audienceFilter === 'ALL') return true;
     return otherRole === audienceFilter;
   });
 
@@ -464,57 +492,101 @@ export const MessagingInbox: React.FC = () => {
   const studentConvCount = conversations.filter(
     (c) => c.otherUser?.role === 'STUDENT'
   ).length;
+  const teacherConvCount = conversations.filter(
+    (c) => !isAdminRole(c.otherUser?.role)
+  ).length;
+  const adminConvCount = conversations.filter(
+    (c) => isAdminRole(c.otherUser?.role)
+  ).length;
+  const totalUnreadCount = conversations.reduce((acc, c) => acc + (c.unreadCount || 0), 0);
 
   return (
-    <div className="space-y-6">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 flex items-center gap-2.5">
-            <MessageSquare className="w-7 h-7 text-slate-500" />
-            <span>
-              {isStudentUser ? 'Teacher Messages & Doubt Support' : 'Messages & Communication Center'}
-            </span>
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            {isStudentUser
-              ? 'Direct private channels with your batch teachers and faculty'
-              : 'Separate private communication channels for Parents and Students'}
-          </p>
+    <div className="space-y-5">
+      {/* Dark Gradient Hero Header */}
+      <div className={`bg-gradient-to-r ${theme.darkBgGradient} rounded-2xl p-5 sm:p-6 text-white shadow-lg border border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4`}>
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-sky-300 shadow-lg shrink-0">
+            <MessageSquare className="w-6 h-6" />
+          </div>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+              {isStudentUser ? 'Messages & Doubt Support' : 'Messages & Communication Center'}
+            </h1>
+            <p className="text-xs text-slate-200/85 mt-0.5">
+              {isStudentUser
+                ? 'Direct private channels with your batch teachers and institute administrators'
+                : 'Private two-way communication channels for Parents, Students, and Institute Staff'}
+            </p>
+          </div>
         </div>
 
-        <button
-          onClick={() => {
-            setShowNewModal(true);
-            loadEligibleContacts();
-          }}
-          className="flex items-center gap-2 px-4 py-2.5 bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white rounded-2xl text-xs font-semibold shadow-md transition-all shrink-0 cursor-pointer"
-        >
-          <Plus className="w-4 h-4" /> {isStudentUser ? 'Message a Teacher' : 'New Message'}
-        </button>
+        <div className="flex items-center gap-2.5 shrink-0">
+          {totalUnreadCount > 0 && (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/30 text-xs font-bold text-amber-200">
+              <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+              {totalUnreadCount} Unread
+            </span>
+          )}
+          <span className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-sky-200">
+            {conversations.length} {conversations.length === 1 ? 'Chat' : 'Chats'}
+          </span>
+          <button
+            onClick={() => {
+              setShowNewModal(true);
+              loadEligibleContacts();
+            }}
+            className={`flex items-center gap-2 px-4 py-2.5 ${theme.primaryBtn} border border-white/20 rounded-xl text-xs font-bold shadow-lg transition-all shrink-0 cursor-pointer`}
+          >
+            <Plus className="w-4 h-4" />
+            <span>{isStudentUser ? 'Message Teacher / Admin' : 'New Message'}</span>
+          </button>
+        </div>
       </div>
 
       {/* Main Messaging Layout */}
-      <div className="bg-white border border-slate-200 rounded-3xl shadow-sm h-[720px] flex flex-col md:flex-row overflow-hidden">
+      <div className="bg-white border border-blue-100 rounded-2xl shadow-sm h-[720px] flex flex-col md:flex-row overflow-hidden">
         {/* Left Column: Conversation Directory */}
-        <div className="w-full md:w-88 lg:w-96 border-r border-slate-200 flex flex-col bg-slate-50/40 shrink-0">
+        <div className="w-full md:w-88 lg:w-96 border-r border-slate-200 flex flex-col bg-slate-50/70 shrink-0">
           {/* Search & Filter Bar */}
           <div className="p-4 border-b border-slate-200 space-y-3 bg-white">
             <div className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-blue-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="Search parent, student, or admission #"
+                placeholder={isStudentUser ? 'Search teacher, admin, or message...' : 'Search parent, student, or admission #'}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && loadConversations()}
-                className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-500"
+                className="w-full pl-9 pr-3 py-2 bg-slate-50 focus:bg-white border border-slate-200 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition"
               />
             </div>
 
-            {/* Audience Separation Tabs (Parents vs Students) */}
-            {!isStudentUser && (
-              <div className="grid grid-cols-3 gap-1 p-1 bg-slate-50 border border-slate-200 rounded-xl">
+            {/* Audience Separation Tabs */}
+            {isStudentUser ? (
+              <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 border border-slate-200 rounded-xl">
+                {(
+                  [
+                    { id: 'ALL', label: `All (${conversations.length})` },
+                    { id: 'TEACHER', label: `Teachers (${teacherConvCount})` },
+                    { id: 'ADMIN', label: `Admins (${adminConvCount})` },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setStudentAudienceFilter(tab.id)}
+                    className={`py-1.5 px-2 text-[11px] font-bold rounded-lg transition-all cursor-pointer ${
+                      studentAudienceFilter === tab.id
+                        ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 border border-slate-200 rounded-xl">
                 {(
                   [
                     { id: 'ALL', label: `All (${conversations.length})` },
@@ -528,8 +600,8 @@ export const MessagingInbox: React.FC = () => {
                     onClick={() => setAudienceFilter(tab.id)}
                     className={`py-1.5 px-2 text-[11px] font-bold rounded-lg transition-all cursor-pointer ${
                       audienceFilter === tab.id
-                        ? 'bg-[var(--role-primary)] text-white shadow-xs'
-                        : 'text-slate-500 hover:text-slate-900 hover:bg-white/70'
+                        ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-white/80'
                     }`}
                   >
                     {tab.label}
@@ -544,10 +616,10 @@ export const MessagingInbox: React.FC = () => {
                 <button
                   key={mode}
                   onClick={() => setStatusFilter(mode)}
-                  className={`px-3 py-1 text-[11px] font-semibold rounded-lg transition-all ${
+                  className={`px-3 py-1 text-[11px] font-bold rounded-lg transition-all cursor-pointer ${
                     statusFilter === mode
-                      ? 'bg-[var(--role-primary)] text-white shadow-xs'
-                      : 'bg-slate-50 text-slate-500 hover:bg-slate-100'
+                      ? 'bg-slate-900 text-white shadow-xs'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
                   }`}
                 >
                   {mode === 'ALL' ? 'All Chats' : mode === 'UNREAD' ? 'Unread' : 'Read'}
@@ -556,7 +628,7 @@ export const MessagingInbox: React.FC = () => {
               <button
                 onClick={() => loadConversations()}
                 title="Refresh conversations"
-                className="ml-auto p-1 text-slate-400 hover:text-[var(--role-primary)] transition-colors"
+                className="ml-auto p-1.5 rounded-lg text-slate-600 hover:text-blue-700 hover:bg-blue-50 transition-colors cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
               </button>
@@ -564,44 +636,46 @@ export const MessagingInbox: React.FC = () => {
           </div>
 
           {/* Conversations List */}
-          <div className="flex-1 overflow-y-auto divide-y divide-slate-100">
+          <div className="flex-1 overflow-y-auto divide-y divide-slate-200/70">
             {loadingConvs ? (
               <div className="p-8 text-center space-y-2">
-                <Loader2 className="w-6 h-6 animate-spin text-slate-500 mx-auto" />
-                <p className="text-xs text-slate-400">Loading active conversations...</p>
+                <Loader2 className="w-6 h-6 animate-spin text-blue-600 mx-auto" />
+                <p className="text-xs font-medium text-slate-600">Loading active conversations...</p>
               </div>
             ) : convError ? (
               <div className="p-6 text-center space-y-3">
                 <AlertCircle className="w-6 h-6 text-rose-600 mx-auto" />
-                <p className="text-xs text-rose-700 font-medium">{convError}</p>
+                <p className="text-xs text-rose-700 font-semibold">{convError}</p>
                 <button
                   onClick={() => loadConversations()}
-                  className="px-3 py-1.5 bg-[var(--role-primary)] text-white text-xs rounded-xl"
+                  className="px-3 py-1.5 bg-blue-600 text-white text-xs font-bold rounded-xl cursor-pointer"
                 >
                   Retry
                 </button>
               </div>
             ) : displayedConversations.length === 0 ? (
               <div className="p-8 text-center space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-slate-200/30 flex items-center justify-center mx-auto text-slate-500">
+                <div className="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center mx-auto">
                   <MessageSquare className="w-6 h-6" />
                 </div>
-                <h4 className="text-xs font-bold text-slate-900">No conversations found</h4>
-                <p className="text-[11px] text-slate-400 max-w-xs mx-auto">
+                <h4 className="text-xs font-extrabold text-slate-900">No conversations found</h4>
+                <p className="text-xs text-slate-600 max-w-xs mx-auto leading-relaxed">
                   {statusFilter === 'UNREAD'
                     ? 'No unread messages right now.'
+                    : isStudentUser
+                    ? 'Start a direct conversation with your batch teachers or institute admin.'
                     : audienceFilter === 'STUDENT'
                     ? 'No student conversations yet. Start a direct chat with any student.'
                     : audienceFilter === 'PARENT'
                     ? 'No parent conversations yet. Start a chat with any student guardian.'
-                    : 'Start a direct message from your assigned batches.'}
+                    : 'Start a direct message with a parent or student.'}
                 </p>
                 <button
                   onClick={() => {
                     setShowNewModal(true);
                     loadEligibleContacts();
                   }}
-                  className="mt-2 px-3 py-1.5 bg-[var(--role-primary)] text-white text-xs font-semibold rounded-xl hover:bg-[var(--role-hover)]"
+                  className="mt-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm cursor-pointer"
                 >
                   + New Conversation
                 </button>
@@ -625,20 +699,28 @@ export const MessagingInbox: React.FC = () => {
                     ? 'bg-sky-50 text-sky-700 border-sky-200'
                     : otherRole === 'PARENT'
                     ? 'bg-amber-50 text-amber-800 border-amber-200'
-                    : 'bg-slate-100 text-[var(--role-primary)] border-slate-200';
+                    : otherRole === 'STAFF'
+                    ? 'bg-violet-50 text-violet-700 border-violet-200'
+                    : 'bg-blue-50 text-blue-700 border-blue-200';
+                const currentUserId = user?.id || (user as any)?.userId;
+                const lastIsMine = Boolean(conv.lastMessage?.senderId && conv.lastMessage.senderId === currentUserId);
 
                 return (
                   <button
                     key={conv.id}
                     onClick={() => setSelectedConversation(conv)}
-                    className={`w-full p-4 text-left transition-all flex items-start gap-3.5 ${
+                    className={`w-full p-4 text-left transition-all flex items-start gap-3.5 cursor-pointer ${
                       isSelected
-                        ? 'bg-[var(--role-primary)]/10 border-l-4 border-[var(--role-primary)]'
-                        : 'hover:bg-white'
+                        ? 'bg-blue-50/80 border-l-4 border-blue-600'
+                        : 'bg-white/60 hover:bg-white'
                     }`}
                   >
                     {/* Avatar */}
-                    <div className="w-10 h-10 rounded-2xl bg-[var(--role-primary)]/15 text-[var(--role-primary)] border border-slate-200 flex items-center justify-center font-bold text-sm shrink-0">
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-sm shrink-0 ${
+                      isSelected
+                        ? 'bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-xs'
+                        : 'bg-blue-100 text-blue-700 border border-blue-200'
+                    }`}>
                       {contactUser?.fullName?.[0] || 'U'}
                     </div>
 
@@ -655,7 +737,7 @@ export const MessagingInbox: React.FC = () => {
                           </span>
                         </div>
                         {conv.lastMessage && (
-                          <span className="text-[10px] text-slate-400 font-mono shrink-0">
+                          <span className="text-[10px] text-slate-500 font-mono shrink-0">
                             {formatTime(conv.lastMessage.createdAt)}
                           </span>
                         )}
@@ -664,10 +746,10 @@ export const MessagingInbox: React.FC = () => {
                       {/* Student & Batch Context */}
                       {student && (
                         <div className="flex items-center gap-1.5 mt-0.5">
-                          <span className="text-[11px] font-semibold text-slate-500 truncate">
+                          <span className="text-[11px] font-semibold text-slate-700 truncate">
                             {student.fullName}
                           </span>
-                          <span className="text-[10px] text-slate-400 font-mono bg-slate-100 px-1.5 py-0.2 rounded">
+                          <span className="text-[10px] text-blue-700 font-mono font-bold bg-blue-50 px-1.5 py-0.5 rounded border border-blue-100">
                             {student.admissionNumber}
                           </span>
                         </div>
@@ -675,30 +757,30 @@ export const MessagingInbox: React.FC = () => {
 
                       {/* Last message preview */}
                       <div className="flex items-center justify-between mt-1 gap-2">
-                        <p className="text-[11px] text-slate-400 truncate">
+                        <p className={`text-[11px] truncate ${conv.unreadCount > 0 ? 'font-bold text-slate-900' : 'text-slate-600'}`}>
                           {conv.lastMessage ? (
                             conv.lastMessage.attachmentType === 'AUDIO' ? (
-                              <span className="flex items-center gap-1 text-slate-500 font-medium">
-                                <Volume2 className="w-3 h-3" /> Voice message
+                              <span className="flex items-center gap-1 font-medium">
+                                <Volume2 className="w-3 h-3" /> {lastIsMine ? 'You: ' : ''}Voice message
                               </span>
                             ) : conv.lastMessage.attachmentType === 'IMAGE' ? (
-                              <span className="flex items-center gap-1 text-slate-500 font-medium">
-                                <ImageIcon className="w-3 h-3" /> Image attachment
+                              <span className="flex items-center gap-1 font-medium">
+                                <ImageIcon className="w-3 h-3" /> {lastIsMine ? 'You: ' : ''}Image attachment
                               </span>
                             ) : conv.lastMessage.attachmentType === 'DOCUMENT' ? (
-                              <span className="flex items-center gap-1 text-slate-500 font-medium">
-                                <FileText className="w-3 h-3" /> Document
+                              <span className="flex items-center gap-1 font-medium">
+                                <FileText className="w-3 h-3" /> {lastIsMine ? 'You: ' : ''}Document
                               </span>
                             ) : (
-                              conv.lastMessage.body
+                              `${lastIsMine ? 'You: ' : ''}${conv.lastMessage.body}`
                             )
                           ) : (
-                            <span className="italic">No messages yet</span>
+                            <span className="italic text-slate-500">No messages yet</span>
                           )}
                         </p>
 
                         {conv.unreadCount > 0 && (
-                          <span className="px-1.5 py-0.5 bg-[var(--role-primary)] text-white text-[10px] font-bold rounded-full shrink-0">
+                          <span className="px-2 py-0.5 bg-blue-600 text-white text-[10px] font-extrabold rounded-full shrink-0">
                             {conv.unreadCount}
                           </span>
                         )}
@@ -712,27 +794,38 @@ export const MessagingInbox: React.FC = () => {
         </div>
 
         {/* Right Column: Chat History & Input */}
-        <div className="flex-1 flex flex-col bg-[#FAF8F6]">
+        <div className="flex-1 flex flex-col bg-[#EEF2F8]/70">
           {selectedConversation ? (
             <>
               {/* Chat Header */}
-              <div className="p-4 border-b border-slate-200 bg-white flex items-center justify-between shadow-xs">
+              <div className="px-5 py-3.5 border-b border-slate-200 bg-white flex items-center justify-between gap-3 shadow-xs">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-2xl bg-[var(--role-primary)] text-white flex items-center justify-center font-bold text-sm shrink-0">
-                    {(selectedConversation.parent?.fullName || selectedConversation.otherUser?.fullName)?.[0] || 'P'}
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center font-extrabold text-sm shadow-xs shrink-0">
+                    {(selectedConversation.otherUser?.fullName || selectedConversation.parent?.fullName)?.[0] || 'U'}
                   </div>
                   <div className="min-w-0">
-                    <h3 className="font-bold text-slate-900 text-sm truncate">
-                      {selectedConversation.parent?.fullName || selectedConversation.otherUser?.fullName || 'Guardian'}
-                    </h3>
-                    <div className="flex items-center gap-2 text-[11px] text-slate-500 truncate">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="font-extrabold text-slate-900 text-sm truncate">
+                        {selectedConversation.otherUser?.fullName || selectedConversation.parent?.fullName || 'Contact'}
+                      </h3>
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">
+                        {selectedConversation.otherUser?.role === 'ACADEMIC_ADMIN' || selectedConversation.otherUser?.role === 'SUPER_ADMIN'
+                          ? 'Admin'
+                          : selectedConversation.otherUser?.role === 'STAFF'
+                          ? 'Faculty'
+                          : selectedConversation.otherUser?.role === 'STUDENT'
+                          ? 'Student'
+                          : 'Parent'}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2 text-[11px] text-slate-600 truncate mt-0.5">
                       {selectedConversation.student && (
                         <span>
-                          Student: <strong>{selectedConversation.student.fullName}</strong> ({selectedConversation.student.admissionNumber})
+                          Student: <strong className="text-slate-900">{selectedConversation.student.fullName}</strong> ({selectedConversation.student.admissionNumber})
                         </span>
                       )}
                       {selectedConversation.batch?.name && (
-                        <span className="bg-slate-50 px-2 py-0.5 rounded text-[10px] font-semibold text-[var(--role-primary)]">
+                        <span className="bg-slate-100 px-2 py-0.5 rounded-md text-[10px] font-bold text-blue-700 border border-slate-200">
                           {selectedConversation.batch.name}
                         </span>
                       )}
@@ -741,9 +834,17 @@ export const MessagingInbox: React.FC = () => {
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
-                  <div className="flex items-center gap-1 text-[11px] text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 font-medium">
+                  <button
+                    type="button"
+                    onClick={() => loadMessages(selectedConversation.id)}
+                    title="Refresh messages"
+                    className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                  </button>
+                  <div className="hidden sm:flex items-center gap-1.5 text-[11px] text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 font-bold">
                     <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>Private & Verified</span>
+                    <span>Private &amp; Verified</span>
                   </div>
                 </div>
               </div>
@@ -751,20 +852,22 @@ export const MessagingInbox: React.FC = () => {
               {/* Message History Body */}
               <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
                 {loadingMessages ? (
-                  <div className="h-full flex items-center justify-center text-xs text-slate-400 gap-2">
-                    <Loader2 className="w-5 h-5 animate-spin text-slate-500" />
+                  <div className="h-full flex items-center justify-center text-xs font-medium text-slate-600 gap-2">
+                    <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
                     <span>Loading message history...</span>
                   </div>
                 ) : messageError ? (
-                  <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs">
+                  <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
                     {messageError}
                   </div>
                 ) : messages.length === 0 ? (
-                  <div className="h-full flex flex-col items-center justify-center text-slate-400 text-xs space-y-2">
-                    <MessageSquare className="w-8 h-8 text-slate-300" />
-                    <p className="font-semibold text-[var(--role-primary)]">No messages exchanged yet</p>
-                    <p className="text-[11px] max-w-xs text-center">
-                      Send a message, share student progress updates, or attach homework instructions.
+                  <div className="h-full flex flex-col items-center justify-center text-slate-600 text-xs space-y-2.5">
+                    <div className="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center">
+                      <MessageSquare className="w-6 h-6" />
+                    </div>
+                    <p className="font-extrabold text-slate-900 text-sm">No messages exchanged yet</p>
+                    <p className="text-xs text-slate-600 max-w-xs text-center">
+                      Send a message, share progress updates, or attach photos, documents, or voice notes below.
                     </p>
                   </div>
                 ) : (
@@ -776,12 +879,14 @@ export const MessagingInbox: React.FC = () => {
                     const roleBadgeLabel =
                       senderRole === 'PARENT'
                         ? 'Parent'
+                        : senderRole === 'STUDENT'
+                        ? 'Student'
                         : senderRole === 'STAFF'
-                        ? 'Staff'
+                        ? 'Faculty'
                         : senderRole === 'ACADEMIC_ADMIN'
                         ? 'Admin'
                         : senderRole === 'SUPER_ADMIN'
-                        ? 'Super Admin'
+                        ? 'Director'
                         : senderRole;
 
                     return (
@@ -792,20 +897,20 @@ export const MessagingInbox: React.FC = () => {
                         <div
                           className={`max-w-[85%] sm:max-w-md p-3.5 rounded-2xl text-xs space-y-2 shadow-sm ${
                             isMe
-                              ? 'bg-[var(--role-primary)] text-white rounded-br-none'
-                              : 'bg-slate-50 text-slate-900 rounded-bl-none border border-slate-200'
+                              ? 'bg-gradient-to-br from-blue-600 to-indigo-600 text-white rounded-br-none'
+                              : 'bg-white text-slate-900 rounded-bl-none border border-slate-200'
                           }`}
                         >
                           <div className="flex items-center gap-2">
                             <span
-                              className={`text-[10px] font-semibold ${
-                                isMe ? 'text-slate-200' : 'text-[var(--role-primary)]'
+                              className={`text-[10px] font-bold ${
+                                isMe ? 'text-blue-100' : 'text-blue-700'
                               }`}
                             >
-                              {isMe ? 'You' : msg.sender?.fullName || 'Parent'}
+                              {isMe ? 'You' : msg.sender?.fullName || 'User'}
                             </span>
                             {!isMe && (
-                              <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-white border border-slate-200 text-slate-500">
+                              <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-700">
                                 {roleBadgeLabel}
                               </span>
                             )}
@@ -1004,17 +1109,17 @@ export const MessagingInbox: React.FC = () => {
                   {/* Text Input */}
                   <input
                     type="text"
-                    placeholder={isStudentUser ? 'Type your message to teacher...' : 'Type your message...'}
+                    placeholder={isStudentUser ? 'Type your message to teacher or admin...' : 'Type your message...'}
                     value={messageBody}
                     onChange={(e) => setMessageBody(e.target.value)}
-                    className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-500"
+                    className="flex-1 bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition"
                   />
 
                   {/* Send Button */}
                   <button
                     type="submit"
                     disabled={sending || !messageBody.trim()}
-                    className="p-2.5 bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white rounded-xl shadow-sm disabled:opacity-50 transition-all shrink-0"
+                    className="p-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl shadow-sm disabled:opacity-50 transition-all shrink-0 cursor-pointer"
                   >
                     {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                   </button>
@@ -1022,20 +1127,22 @@ export const MessagingInbox: React.FC = () => {
               )}
             </>
           ) : (
-            <div className="h-full flex flex-col items-center justify-center p-8 text-center text-slate-400 text-xs space-y-3">
-              <div className="w-16 h-16 rounded-3xl bg-slate-200/30 flex items-center justify-center text-slate-500">
+            <div className="h-full flex flex-col items-center justify-center p-8 text-center text-slate-600 text-xs space-y-3">
+              <div className="w-16 h-16 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center shadow-xs">
                 <MessageSquare className="w-8 h-8" />
               </div>
-              <h3 className="text-sm font-bold text-slate-900">Select a conversation to start chatting</h3>
-              <p className="text-[11px] max-w-sm">
-                Choose a parent message thread from the left directory, or start a new conversation regarding any student in your assigned batches.
+              <h3 className="text-base font-extrabold text-slate-900">Select a conversation to start chatting</h3>
+              <p className="text-xs text-slate-600 max-w-sm leading-relaxed">
+                {isStudentUser
+                  ? 'Choose an existing conversation on the left, or start a new message with your batch teachers or institute admin.'
+                  : 'Choose a message thread from the left directory, or start a new conversation with any parent or student.'}
               </p>
               <button
                 onClick={() => {
                   setShowNewModal(true);
                   loadEligibleContacts();
                 }}
-                className="mt-2 px-4 py-2 bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white text-xs font-semibold rounded-2xl shadow-sm"
+                className="mt-2 px-4 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold rounded-xl shadow-md cursor-pointer"
               >
                 + Start New Message
               </button>
@@ -1045,111 +1152,156 @@ export const MessagingInbox: React.FC = () => {
       </div>
 
       {/* New Conversation Modal (Direct Contact Picker) */}
-      {showNewModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white border border-slate-200 rounded-3xl p-6 max-w-lg w-full space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div>
-                <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                  <Plus className="w-5 h-5 text-slate-500" />
-                  {isStudentUser ? 'Message a Teacher / Faculty' : 'Message Parent or Student'}
-                </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  {isStudentUser
-                    ? 'Select a faculty member assigned to your enrolled batches'
-                    : 'Select an authorized parent or student from your assigned batches'}
-                </p>
+      {showNewModal && createPortal(
+        <div className="fixed inset-0 z-[9999] bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 animate-in fade-in duration-200">
+          <div className="bg-slate-50 border border-slate-200 rounded-2xl max-w-lg w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl text-slate-900">
+            <div className={`px-6 py-4 bg-gradient-to-r ${theme.darkBgGradient} border-b border-white/10 text-white flex items-center justify-between shrink-0`}>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-sky-300 shrink-0">
+                  <MessageSquare className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="text-base font-extrabold text-white">
+                    {isStudentUser ? 'Message Teacher or Admin' : 'Message Parent or Student'}
+                  </h2>
+                  <p className="text-xs text-slate-200/85">
+                    {isStudentUser
+                      ? 'Select a batch teacher or institute administrator'
+                      : 'Select an authorized parent or student to start chatting'}
+                  </p>
+                </div>
               </div>
               <button
+                type="button"
                 onClick={() => setShowNewModal(false)}
-                className="text-slate-400 hover:text-slate-900"
+                className="text-slate-200 hover:text-white p-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 transition cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Separate Parents vs Students Tabs in New Message Modal */}
-            {!isStudentUser && (
-              <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-50 border border-slate-200 rounded-xl">
+            <div className="p-5 flex-1 overflow-y-auto space-y-3.5">
+            {/* Audience Tabs */}
+            {isStudentUser ? (
+              <div className="grid grid-cols-3 gap-1.5 p-1 bg-white border border-slate-200 rounded-xl shadow-xs">
+                {(
+                  [
+                    { id: 'ALL', label: `All (${eligibleContacts.length})` },
+                    { id: 'TEACHER', label: `Teachers (${teacherContactsCount})` },
+                    { id: 'ADMIN', label: `Admins (${adminContactsCount})` },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setStudentModalTab(tab.id)}
+                    className={`py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                      studentModalTab === tab.id
+                        ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-xs'
+                        : 'text-slate-700 hover:text-slate-900 hover:bg-slate-50'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-1.5 p-1 bg-white border border-slate-200 rounded-xl shadow-xs">
                 <button
                   type="button"
                   onClick={() => setModalContactTab('PARENT')}
                   className={`py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                     modalContactTab === 'PARENT'
-                      ? 'bg-[var(--role-primary)] text-white shadow-xs'
-                      : 'text-slate-500 hover:text-slate-900'
+                      ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-xs'
+                      : 'text-slate-700 hover:text-slate-900 hover:bg-slate-50'
                   }`}
                 >
-                  Parents / Guardians
+                  Parents / Guardians ({parentContactsCount})
                 </button>
                 <button
                   type="button"
                   onClick={() => setModalContactTab('STUDENT')}
                   className={`py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                     modalContactTab === 'STUDENT'
-                      ? 'bg-[var(--role-primary)] text-white shadow-xs'
-                      : 'text-slate-500 hover:text-slate-900'
+                      ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-xs'
+                      : 'text-slate-700 hover:text-slate-900 hover:bg-slate-50'
                   }`}
                 >
-                  Students (Direct)
+                  Students (Direct) ({studentContactsCount})
                 </button>
               </div>
             )}
 
             {/* Quick Contact Search */}
             <div className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-blue-600 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                placeholder={isStudentUser ? 'Search teacher, subject, or batch...' : 'Search student or parent name...'}
+                placeholder={isStudentUser ? 'Search teacher, admin, subject, or batch...' : 'Search student, parent, or admission #...'}
                 value={contactSearch}
                 onChange={(e) => setContactSearch(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:ring-2 focus:ring-slate-500"
+                className="w-full pl-9 pr-3 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-medium text-slate-900 placeholder:text-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
               />
             </div>
 
             {/* Contact Cards List */}
-            <div className="max-h-80 overflow-y-auto space-y-2 pr-1">
+            <div className="max-h-72 overflow-y-auto space-y-2.5 pr-1">
               {loadingContacts ? (
-                <div className="py-8 text-center text-xs text-slate-400 flex items-center justify-center gap-2">
-                  <Loader2 className="w-4 h-4 animate-spin text-slate-500" />
-                  <span>{isStudentUser ? 'Loading your batch teachers...' : 'Loading eligible students & parents...'}</span>
+                <div className="py-8 text-center text-xs font-semibold text-slate-700 flex items-center justify-center gap-2 bg-white rounded-2xl border border-slate-200">
+                  <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
+                  <span>{isStudentUser ? 'Loading teachers & admins...' : 'Loading eligible students & parents...'}</span>
                 </div>
               ) : filteredContacts.length === 0 ? (
-                <div className="py-8 text-center text-xs text-slate-400">
-                  No eligible contacts found matching '{contactSearch}'.
+                <div className="py-8 px-4 text-center text-xs font-semibold text-slate-700 bg-white rounded-2xl border border-dashed border-slate-300 space-y-1">
+                  <p>No eligible contacts found{contactSearch ? ` matching '${contactSearch}'` : ''}.</p>
+                  {!isStudentUser && modalContactTab === 'STUDENT' && (
+                    <p className="text-[11px] font-normal text-slate-500">Only students with active login accounts appear here.</p>
+                  )}
                 </div>
               ) : (
                 filteredContacts.map((contact) =>
                   contact.contactType === 'TEACHER' ? (
                     <div
                       key={contact.teacherUserId}
-                      className="p-3.5 rounded-2xl border border-slate-200 bg-[#FAF8F6] hover:bg-white hover:border-slate-500 transition-all flex items-center justify-between gap-3"
+                      className="p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-blue-400 shadow-xs hover:shadow-md transition-all flex items-center justify-between gap-3"
                     >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-xs text-slate-900">{contact.teacherName}</span>
-                          <span className="text-[10px] text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded font-semibold">
-                            {contact.designation || 'Faculty'}
-                          </span>
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-sm shrink-0 ${
+                          isAdminRole(contact.role)
+                            ? 'bg-blue-100 text-blue-700 border border-blue-200'
+                            : 'bg-violet-100 text-violet-700 border border-violet-200'
+                        }`}>
+                          {contact.teacherName?.[0]?.toUpperCase() || 'T'}
                         </div>
-                        <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400 mt-0.5">
-                          <span className="text-[var(--role-primary)] font-medium">{contact.batchName}</span>
-                          {Array.isArray(contact.subjects) && contact.subjects.length > 0 && (
-                            <>
-                              <span>&bull;</span>
-                              <span>{contact.subjects.join(', ')}</span>
-                            </>
-                          )}
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-extrabold text-xs text-slate-900">{contact.teacherName}</span>
+                            <span className={`text-[10px] px-2 py-0.5 rounded-md font-bold border ${
+                              isAdminRole(contact.role)
+                                ? 'bg-blue-50 text-blue-700 border-blue-200'
+                                : 'bg-violet-50 text-violet-700 border-violet-200'
+                            }`}>
+                              {contact.designation || (isAdminRole(contact.role) ? 'Academic Admin' : 'Faculty')}
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-700 mt-1">
+                            <span className="text-blue-700 font-bold">{contact.batchName}</span>
+                            {Array.isArray(contact.subjects) && contact.subjects.length > 0 && (
+                              <>
+                                <span className="text-slate-400">&bull;</span>
+                                <span className="font-medium">{contact.subjects.join(', ')}</span>
+                              </>
+                            )}
+                          </div>
                         </div>
                       </div>
 
                       <button
                         onClick={() => handleStartChatWithContact(contact, 'TEACHER')}
                         disabled={startingChat}
-                        className="px-3.5 py-1.5 bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white text-xs font-semibold rounded-xl shadow-xs shrink-0 transition-all cursor-pointer"
+                        className="px-3.5 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm shrink-0 transition-all cursor-pointer disabled:opacity-60"
                       >
-                        Chat
+                        {startingChat ? '...' : 'Chat'}
                       </button>
                     </div>
                   ) : (
@@ -1157,62 +1309,78 @@ export const MessagingInbox: React.FC = () => {
                       contact.parentUserId ? (
                         <div
                           key={`${contact.studentId}_parent_${contact.parentUserId}`}
-                          className="p-3.5 rounded-2xl border border-slate-200 bg-[#FAF8F6] hover:bg-white hover:border-slate-500 transition-all flex items-center justify-between gap-3"
+                          className="p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-blue-400 shadow-xs hover:shadow-md transition-all flex items-center justify-between gap-3"
                         >
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-2">
-                              <span className="font-bold text-xs text-slate-900">
-                                {contact.parentName}
-                              </span>
-                              <span className="text-[10px] text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded font-semibold">
-                                {contact.relation}
-                              </span>
+                          <div className="flex items-center gap-3 min-w-0 flex-1">
+                            <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 border border-amber-200 flex items-center justify-center font-extrabold text-sm shrink-0">
+                              {contact.parentName?.[0]?.toUpperCase() || 'P'}
                             </div>
-                            <div className="flex items-center gap-2 text-[11px] text-slate-400 mt-0.5">
-                              <span>
-                                Student: <strong>{contact.studentName}</strong> ({contact.admissionNumber})
-                              </span>
-                              <span>&bull;</span>
-                              <span className="text-[var(--role-primary)] font-medium">{contact.batchName}</span>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="font-extrabold text-xs text-slate-900">
+                                  {contact.parentName}
+                                </span>
+                                <span className="text-[10px] text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md font-bold">
+                                  {contact.relation}
+                                </span>
+                              </div>
+                              <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-700 mt-1">
+                                <span>
+                                  Student: <strong className="text-slate-900">{contact.studentName}</strong> ({contact.admissionNumber})
+                                </span>
+                                <span className="text-slate-400">&bull;</span>
+                                <span className="text-blue-700 font-bold">{contact.batchName}</span>
+                              </div>
+                              {contact.parentPhone && (
+                                <div className="flex items-center gap-1 text-[10px] font-mono font-medium text-slate-600 mt-0.5">
+                                  <Phone className="w-3 h-3 text-slate-500" />
+                                  <span>{contact.parentPhone}</span>
+                                </div>
+                              )}
                             </div>
                           </div>
 
                           <button
                             onClick={() => handleStartChatWithContact(contact, 'PARENT')}
                             disabled={startingChat}
-                            className="px-3.5 py-1.5 bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white text-xs font-semibold rounded-xl shadow-xs shrink-0 transition-all cursor-pointer"
+                            className="px-3.5 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm shrink-0 transition-all cursor-pointer disabled:opacity-60"
                           >
-                            Chat Parent
+                            {startingChat ? '...' : 'Chat Parent'}
                           </button>
                         </div>
                       ) : null
                     ) : contact.studentUserId ? (
                       <div
                         key={`${contact.studentId}_student_${contact.studentUserId}`}
-                        className="p-3.5 rounded-2xl border border-slate-200 bg-[#FAF8F6] hover:bg-white hover:border-slate-500 transition-all flex items-center justify-between gap-3"
+                        className="p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-blue-400 shadow-xs hover:shadow-md transition-all flex items-center justify-between gap-3"
                       >
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2">
-                            <span className="font-bold text-xs text-slate-900">
-                              {contact.studentName}
-                            </span>
-                            <span className="text-[10px] text-sky-700 bg-sky-50 border border-sky-200 px-1.5 py-0.5 rounded font-semibold">
-                              Student
-                            </span>
+                        <div className="flex items-center gap-3 min-w-0 flex-1">
+                          <div className="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 border border-sky-200 flex items-center justify-center font-extrabold text-sm shrink-0">
+                            {contact.studentName?.[0]?.toUpperCase() || 'S'}
                           </div>
-                          <div className="flex items-center gap-2 text-[11px] text-slate-400 mt-0.5">
-                            <span className="font-mono">{contact.admissionNumber}</span>
-                            <span>&bull;</span>
-                            <span className="text-[var(--role-primary)] font-medium">{contact.batchName}</span>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="font-extrabold text-xs text-slate-900">
+                                {contact.studentName}
+                              </span>
+                              <span className="text-[10px] text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-md font-bold">
+                                Student
+                              </span>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-700 mt-1">
+                              <span className="font-mono font-bold text-slate-800">{contact.admissionNumber}</span>
+                              <span className="text-slate-400">&bull;</span>
+                              <span className="text-blue-700 font-bold">{contact.batchName}</span>
+                            </div>
                           </div>
                         </div>
 
                         <button
                           onClick={() => handleStartChatWithContact(contact, 'STUDENT')}
                           disabled={startingChat}
-                          className="px-3.5 py-1.5 bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white text-xs font-semibold rounded-xl shadow-xs shrink-0 transition-all cursor-pointer"
+                          className="px-3.5 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm shrink-0 transition-all cursor-pointer disabled:opacity-60"
                         >
-                          Chat Student
+                          {startingChat ? '...' : 'Chat Student'}
                         </button>
                       </div>
                     ) : null
@@ -1220,25 +1388,27 @@ export const MessagingInbox: React.FC = () => {
                 )
               )}
             </div>
+            </div>
 
-            <div className="pt-2 flex justify-end border-t border-slate-100">
+            <div className="px-6 py-3.5 bg-white border-t border-slate-200 flex justify-end shrink-0">
               <button
                 type="button"
                 onClick={() => setShowNewModal(false)}
-                className="px-4 py-2 text-xs font-semibold text-slate-500 hover:bg-slate-50 rounded-xl"
+                className="px-4 py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-xl cursor-pointer transition"
               >
                 Close
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* Lightbox Modal for Full Image View */}
-      {lightboxImg && (
+      {lightboxImg && createPortal(
         <div
           onClick={() => setLightboxImg(null)}
-          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[9999] bg-black/80 flex items-center justify-center p-4 backdrop-blur-sm"
         >
           <div className="relative max-w-4xl max-h-[90vh]">
             <AuthImage
@@ -1248,12 +1418,13 @@ export const MessagingInbox: React.FC = () => {
             />
             <button
               onClick={() => setLightboxImg(null)}
-              className="absolute -top-3 -right-3 p-2 bg-white rounded-full text-slate-900 shadow-lg hover:bg-slate-100"
+              className="absolute -top-3 -right-3 p-2 bg-white rounded-full text-slate-900 shadow-lg hover:bg-slate-100 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

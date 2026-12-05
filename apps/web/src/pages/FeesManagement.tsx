@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { apiFetch } from '../services/api';
 import { useAuth } from '../context/useAuth';
+import { getRoleTheme } from '../utils/roleTheme';
+import { exportStyledExcel } from '../utils/excelExport';
 import {
   CreditCard,
   Plus,
@@ -32,10 +34,12 @@ import {
   GraduationCap,
   Check,
   Info,
+  Download,
 } from 'lucide-react';
 
 export const FeesManagement: React.FC = () => {
   const { user } = useAuth();
+  const theme = getRoleTheme(user?.role);
   const isAdmin = user?.role === 'ACADEMIC_ADMIN' || user?.role === 'SUPER_ADMIN';
 
   const [activeTab, setActiveTab] = useState<'dashboard' | 'assignments' | 'structures' | 'payments' | 'adjustments'>('dashboard');
@@ -100,6 +104,8 @@ export const FeesManagement: React.FC = () => {
   // Payments & Receipts state
   const [payments, setPayments] = useState<any[]>([]);
   const [loadingPayments, setLoadingPayments] = useState<boolean>(false);
+  const [paymentSearch, setPaymentSearch] = useState<string>('');
+  const [paymentMethodFilter, setPaymentMethodFilter] = useState<string>('ALL');
   const [activeReceipt, setActiveReceipt] = useState<any>(null);
   const [showReceiptModal, setShowReceiptModal] = useState<boolean>(false);
   const [showRecordPaymentModal, setShowRecordPaymentModal] = useState<boolean>(false);
@@ -115,6 +121,8 @@ export const FeesManagement: React.FC = () => {
   // Adjustments state
   const [adjustments, setAdjustments] = useState<any[]>([]);
   const [loadingAdjustments, setLoadingAdjustments] = useState<boolean>(false);
+  const [adjustmentSearch, setAdjustmentSearch] = useState<string>('');
+  const [adjustmentTypeFilter, setAdjustmentTypeFilter] = useState<string>('ALL');
 
   // Common metadata
   const [batches, setBatches] = useState<any[]>([]);
@@ -605,50 +613,101 @@ export const FeesManagement: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-            <CreditCard className="w-6 h-6 text-slate-500" /> Fees, Payments & Financial Operations
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Exact-decimal financial tracking, safe receipt generation, refunds, and collections
-          </p>
+      {/* Dark Executive Treasury Command Header */}
+      <div className={`rounded-3xl bg-gradient-to-r ${theme.darkBgGradient} p-6 text-white shadow-lg overflow-hidden relative`}>
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-white/15 text-blue-100 border border-white/20 flex items-center gap-1">
+                <ShieldCheck className="w-3 h-3 text-emerald-300" /> Treasury &amp; Collections
+              </span>
+              {summary && (
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-400/20 text-emerald-200 border border-emerald-300/30">
+                  {Number(summary.totalAssigned || 0) > 0
+                    ? `${Math.round((Number(summary.totalCollected || 0) / Number(summary.totalAssigned || 1)) * 100)}% Realized`
+                    : '0% Realized'}
+                </span>
+              )}
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-black tracking-tight flex items-center gap-2.5">
+              <CreditCard className="w-7 h-7 text-blue-200" /> Fees, Payments &amp; Financial Operations
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-200/90">
+              Exact-decimal financial tracking, instant receipt generation, batch fee rollouts, and audit-safe refunds.
+            </p>
+          </div>
+
+          {isAdmin && (
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <button
+                onClick={() => {
+                  setActionError(null);
+                  openCreateStructureModal();
+                }}
+                className="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/20 backdrop-blur-sm flex items-center gap-1.5 transition-all cursor-pointer"
+              >
+                <Plus className="w-4 h-4" /> New Fee Structure
+              </button>
+              <button
+                onClick={() => {
+                  setActionError(null);
+                  loadFeeStructures();
+                  setShowAssignModal(true);
+                }}
+                className="px-4 py-2.5 rounded-xl text-xs font-bold bg-white text-slate-900 hover:bg-blue-50 shadow-md flex items-center gap-1.5 transition-all cursor-pointer"
+              >
+                <Plus className="w-4 h-4 text-blue-600" /> Assign Fee to Student
+              </button>
+              <button
+                onClick={() => {
+                  setActionError(null);
+                  loadFeeStructures();
+                  setShowBatchAssignModal(true);
+                }}
+                className="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow-md flex items-center gap-1.5 transition-all cursor-pointer"
+              >
+                <Layers className="w-4 h-4" /> Assign to Batch
+              </button>
+            </div>
+          )}
         </div>
 
-        {isAdmin && (
-          <div className="flex items-center gap-2 flex-wrap">
-            <button
-              onClick={() => {
-                setActionError(null);
-                openCreateStructureModal();
-              }}
-              className="px-3 py-2 rounded-xl text-xs font-semibold bg-blue-600/10 hover:bg-blue-600 text-blue-600 hover:text-white border border-slate-200 flex items-center gap-1.5 transition-all shadow-sm"
-            >
-              <Plus className="w-4 h-4" /> New Fee Structure
-            </button>
-            <button
-              onClick={() => {
-                setActionError(null);
-                loadFeeStructures();
-                setShowAssignModal(true);
-              }}
-              className="px-3 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm flex items-center gap-1.5 transition-all"
-            >
-              <Plus className="w-4 h-4" /> Assign Fee to Student
-            </button>
-            <button
-              onClick={() => {
-                setActionError(null);
-                loadFeeStructures();
-                setShowBatchAssignModal(true);
-              }}
-              className="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-500 hover:bg-blue-600 text-white shadow-sm flex items-center gap-1.5 transition-all"
-            >
-              <Layers className="w-4 h-4" /> Assign to Batch
-            </button>
-          </div>
-        )}
+        {/* Integrated Segmented Navigation Pill Bar */}
+        <div className="mt-6 pt-4 border-t border-white/15 flex items-center gap-2 overflow-x-auto">
+          {[
+            { id: 'dashboard', label: 'Financial Dashboard', icon: TrendingUp },
+            { id: 'assignments', label: 'Student Fee Assignments', icon: FileText, count: assignments.length },
+            { id: 'payments', label: 'Payments & Receipts', icon: Receipt, count: payments.length },
+            { id: 'structures', label: 'Fee Structures', icon: Layers, count: feeStructures.length },
+            ...(isAdmin ? [{ id: 'adjustments', label: 'Refunds & Adjustments', icon: RotateCcw, count: adjustments.length }] : []),
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id as any)}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+                  isActive
+                    ? 'bg-white text-slate-900 shadow-md'
+                    : 'bg-white/10 text-slate-200 hover:bg-white/20 hover:text-white'
+                }`}
+              >
+                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-blue-600' : ''}`} />
+                <span>{tab.label}</span>
+                {typeof tab.count === 'number' && tab.count > 0 && (
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
+                      isActive ? 'bg-blue-100 text-blue-700' : 'bg-white/15 text-white'
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Global Alerts */}
@@ -658,7 +717,7 @@ export const FeesManagement: React.FC = () => {
             <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
             <span>{actionSuccess}</span>
           </div>
-          <button onClick={() => setActionSuccess(null)} className="text-emerald-700 hover:text-emerald-900">
+          <button onClick={() => setActionSuccess(null)} className="text-emerald-700 hover:text-emerald-900 cursor-pointer">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -670,251 +729,477 @@ export const FeesManagement: React.FC = () => {
             <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
             <span>{actionError}</span>
           </div>
-          <button onClick={() => setActionError(null)} className="text-rose-700 hover:text-rose-900">
+          <button onClick={() => setActionError(null)} className="text-rose-700 hover:text-rose-900 cursor-pointer">
             <X className="w-4 h-4" />
           </button>
         </div>
       )}
 
-      {/* Navigation Sub-Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-200 pb-2 overflow-x-auto">
-        <button
-          onClick={() => setActiveTab('dashboard')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
-            activeTab === 'dashboard'
-              ? 'bg-blue-600 text-white shadow-sm'
-              : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/30'
-          }`}
-        >
-          <TrendingUp className="w-4 h-4" /> Financial Dashboard
-        </button>
-        <button
-          onClick={() => setActiveTab('assignments')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
-            activeTab === 'assignments'
-              ? 'bg-blue-600 text-white shadow-sm'
-              : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/30'
-          }`}
-        >
-          <FileText className="w-4 h-4" /> Student Fee Assignments
-        </button>
-        <button
-          onClick={() => setActiveTab('payments')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
-            activeTab === 'payments'
-              ? 'bg-blue-600 text-white shadow-sm'
-              : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/30'
-          }`}
-        >
-          <Receipt className="w-4 h-4" /> Payments & Receipts
-        </button>
-        <button
-          onClick={() => setActiveTab('structures')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
-            activeTab === 'structures'
-              ? 'bg-blue-600 text-white shadow-sm'
-              : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/30'
-          }`}
-        >
-          <Layers className="w-4 h-4" /> Fee Structures
-        </button>
-        {isAdmin && (
-          <button
-            onClick={() => setActiveTab('adjustments')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
-              activeTab === 'adjustments'
-                ? 'bg-blue-600 text-white shadow-sm'
-                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/30'
-            }`}
-          >
-            <RotateCcw className="w-4 h-4" /> Refunds & Adjustments
-          </button>
-        )}
-      </div>
-
       {/* ========================================================================= */}
-      {/* SUB-VIEW 1: FINANCIAL DASHBOARD */}
+      {/* SUB-VIEW 1: FINANCIAL DASHBOARD (TREASURY OVERVIEW) */}
       {/* ========================================================================= */}
       {activeTab === 'dashboard' && (
         <div className="space-y-6">
           {loadingDashboard ? (
-            <div className="p-12 text-center text-slate-400 text-sm flex items-center justify-center gap-2">
+            <div className="p-12 text-center text-slate-400 text-sm flex items-center justify-center gap-2 bg-white rounded-3xl border border-slate-200">
               <RefreshCw className="w-4 h-4 animate-spin text-slate-500" /> Loading financial reports...
             </div>
           ) : (
-            <>
-              {/* Primary KPIs */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="p-5 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-2">
-                  <div className="text-xs font-bold uppercase tracking-wider text-slate-400">Total Fees Assigned</div>
-                  <div className="text-2xl font-black text-slate-900">{formatCurrency(summary?.totalAssigned)}</div>
-                  <div className="text-[11px] text-slate-500">All student terms in current scope</div>
-                </div>
+            (() => {
+              const totalAssignedNum = Number(summary?.totalAssigned || 0);
+              const totalCollectedNum = Number(summary?.totalCollected || 0);
+              const totalOutstandingNum = Number(summary?.totalOutstanding || 0);
+              const totalOverdueNum = Number(summary?.totalOverdue || 0);
+              const collectedPct = totalAssignedNum > 0 ? Math.min(100, Math.round((totalCollectedNum / totalAssignedNum) * 100)) : 0;
+              const overduePct = totalAssignedNum > 0 ? Math.min(100 - collectedPct, Math.round((totalOverdueNum / totalAssignedNum) * 100)) : 0;
+              const pendingPct = Math.max(0, 100 - collectedPct - overduePct);
+              const totalAccounts =
+                (summary?.counts?.fullyPaid || 0) +
+                (summary?.counts?.partiallyPaid || 0) +
+                (summary?.counts?.pending || 0) +
+                (summary?.counts?.overdue || 0);
+              const overdueItems: any[] = Array.isArray(outstandingReport?.overdueAssignments)
+                ? outstandingReport.overdueAssignments
+                : Array.isArray(outstandingReport?.assignments)
+                ? outstandingReport.assignments
+                : [];
 
-                <div className="p-5 rounded-3xl bg-white border border-emerald-300 shadow-sm space-y-2">
-                  <div className="text-xs font-bold uppercase tracking-wider text-emerald-800">Net Fees Collected</div>
-                  <div className="text-2xl font-black text-emerald-800">{formatCurrency(summary?.totalCollected)}</div>
-                  <div className="text-[11px] text-emerald-700">Realized collections (minus refunds)</div>
-                </div>
-
-                <div className="p-5 rounded-3xl bg-white border border-amber-300 shadow-sm space-y-2">
-                  <div className="text-xs font-bold uppercase tracking-wider text-amber-800">Total Outstanding</div>
-                  <div className="text-2xl font-black text-amber-800">{formatCurrency(summary?.totalOutstanding)}</div>
-                  <div className="text-[11px] text-amber-700">Pending & partial student dues</div>
-                </div>
-
-                <div className="p-5 rounded-3xl bg-white border border-rose-300 shadow-sm space-y-2">
-                  <div className="text-xs font-bold uppercase tracking-wider text-rose-800">Overdue Dues</div>
-                  <div className="text-2xl font-black text-rose-800">{formatCurrency(summary?.totalOverdue)}</div>
-                  <div className="text-[11px] text-rose-700">{summary?.counts?.overdue || 0} overdue student accounts</div>
-                </div>
-              </div>
-
-              {/* Status Breakdown & Payment Methods */}
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {/* Account Status Counts */}
-                <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
-                  <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">Fee Account Status Breakdown</h3>
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
-                      <span className="text-xs text-emerald-800 font-semibold flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Fully Paid Accounts
-                      </span>
-                      <span className="text-sm font-black text-emerald-900">{summary?.counts?.fullyPaid || 0}</span>
+              return (
+                <>
+                  {/* Collection Health Progress Strip */}
+                  <div className="p-5 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div>
+                        <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                          <TrendingUp className="w-4 h-4 text-blue-600" /> Collection Health &amp; Realization
+                        </h3>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          {totalAssignedNum > 0
+                            ? `${collectedPct}% of assigned fees realized across ${totalAccounts} student account${totalAccounts === 1 ? '' : 's'}.`
+                            : 'Assign a fee structure to students or batches to start tracking live collection health.'}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => {
+                            setAssignmentStatusFilter('OVERDUE');
+                            setActiveTab('assignments');
+                          }}
+                          className="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer"
+                        >
+                          View Overdue ({summary?.counts?.overdue || 0})
+                        </button>
+                        <button
+                          onClick={loadDashboardData}
+                          className="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <RefreshCw className="w-3.5 h-3.5" /> Sync
+                        </button>
+                      </div>
                     </div>
 
-                    <div className="flex items-center justify-between p-3 rounded-2xl bg-amber-50 border border-amber-200">
-                      <span className="text-xs text-amber-800 font-semibold flex items-center gap-2">
-                        <Clock className="w-4 h-4 text-amber-600" /> Partially Paid Accounts
-                      </span>
-                      <span className="text-sm font-black text-amber-900">{summary?.counts?.partiallyPaid || 0}</span>
+                    <div className="h-3 w-full rounded-full bg-slate-100 overflow-hidden flex">
+                      {totalAssignedNum > 0 ? (
+                        <>
+                          <div className="bg-emerald-500 h-full transition-all duration-500" style={{ width: `${collectedPct}%` }} title={`Collected: ${collectedPct}%`} />
+                          <div className="bg-amber-400 h-full transition-all duration-500" style={{ width: `${pendingPct}%` }} title={`Pending: ${pendingPct}%`} />
+                          <div className="bg-rose-500 h-full transition-all duration-500" style={{ width: `${overduePct}%` }} title={`Overdue: ${overduePct}%`} />
+                        </>
+                      ) : (
+                        <div className="bg-slate-200 h-full w-full" />
+                      )}
                     </div>
 
-                    <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                      <span className="text-xs text-slate-500 font-semibold flex items-center gap-2">
-                        <Clock className="w-4 h-4 text-slate-400" /> Pending Accounts
-                      </span>
-                      <span className="text-sm font-black text-slate-900">{summary?.counts?.pending || 0}</span>
-                    </div>
-
-                    <div className="flex items-center justify-between p-3 rounded-2xl bg-rose-50 border border-rose-200">
-                      <span className="text-xs text-rose-800 font-semibold flex items-center gap-2">
-                        <AlertCircle className="w-4 h-4 text-rose-600" /> Overdue Accounts
-                      </span>
-                      <span className="text-sm font-black text-rose-900">{summary?.counts?.overdue || 0}</span>
+                    <div className="flex flex-wrap items-center gap-4 text-[11px] font-semibold text-slate-600">
+                      <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> Collected ({collectedPct}%)</span>
+                      <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-amber-400" /> Pending / Partial ({totalAssignedNum > 0 ? pendingPct : 0}%)</span>
+                      <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-rose-500" /> Overdue ({overduePct}%)</span>
                     </div>
                   </div>
-                </div>
 
-                {/* Collections by Payment Method */}
-                <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4 lg:col-span-2">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">Payment Method Distribution</h3>
-                    <span className="text-xs text-slate-500">Total Transactions: {collectionsReport?.transactionCount || 0}</span>
+                  {/* Primary KPIs with Left Accent Bars */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="p-5 rounded-3xl bg-white border border-slate-200 border-l-4 border-l-slate-700 shadow-sm space-y-1.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Total Fees Assigned</span>
+                        <DollarSign className="w-4 h-4 text-slate-400" />
+                      </div>
+                      <div className="text-2xl font-black text-slate-900">{formatCurrency(summary?.totalAssigned)}</div>
+                      <div className="text-[11px] text-slate-500">{totalAccounts} active ledger accounts</div>
+                    </div>
+
+                    <div className="p-5 rounded-3xl bg-white border border-emerald-200 border-l-4 border-l-emerald-500 shadow-sm space-y-1.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">Net Fees Collected</span>
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                      </div>
+                      <div className="text-2xl font-black text-emerald-700">{formatCurrency(summary?.totalCollected)}</div>
+                      <div className="text-[11px] text-emerald-700">Realized collections ({collectedPct}%)</div>
+                    </div>
+
+                    <div className="p-5 rounded-3xl bg-white border border-amber-200 border-l-4 border-l-amber-500 shadow-sm space-y-1.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-800">Total Outstanding</span>
+                        <Clock className="w-4 h-4 text-amber-600" />
+                      </div>
+                      <div className="text-2xl font-black text-amber-700">{formatCurrency(summary?.totalOutstanding)}</div>
+                      <div className="text-[11px] text-amber-700">Pending &amp; partial student dues</div>
+                    </div>
+
+                    <div className="p-5 rounded-3xl bg-white border border-rose-200 border-l-4 border-l-rose-500 shadow-sm space-y-1.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-rose-800">Overdue Dues</span>
+                        <AlertCircle className="w-4 h-4 text-rose-600" />
+                      </div>
+                      <div className="text-2xl font-black text-rose-700">{formatCurrency(summary?.totalOverdue)}</div>
+                      <div className="text-[11px] text-rose-700">{summary?.counts?.overdue || 0} overdue student accounts</div>
+                    </div>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                    {['CASH', 'UPI', 'BANK_TRANSFER', 'CHEQUE', 'ONLINE'].map((method) => {
-                      const data = collectionsReport?.methodBreakdown?.[method] || { count: 0, total: 0 };
-                      return (
-                        <div key={method} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-                          <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">{method.replace('_', ' ')}</span>
-                          <span className="text-base font-black text-slate-900 block">{formatCurrency(data.total)}</span>
-                          <span className="text-[10px] text-slate-500 block">{data.count} receipts</span>
+                  {/* Interactive Status Breakdown & Payment Channel Mix */}
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    {/* Clickable Account Status Breakdown */}
+                    <div className="lg:col-span-5 p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
+                      <div className="flex items-center justify-between">
+                        <h3 className="text-sm font-extrabold text-slate-900 uppercase tracking-wider">Account Status Breakdown</h3>
+                        <span className="text-[10px] font-bold text-slate-400">Click to filter</span>
+                      </div>
+                      <div className="space-y-2.5">
+                        {[
+                          { key: 'PAID', label: 'Fully Paid Accounts', count: summary?.counts?.fullyPaid || 0, icon: CheckCircle2, bar: 'bg-emerald-500', box: 'bg-emerald-50/70 border-emerald-200 hover:bg-emerald-50 text-emerald-900' },
+                          { key: 'PARTIALLY_PAID', label: 'Partially Paid Accounts', count: summary?.counts?.partiallyPaid || 0, icon: Clock, bar: 'bg-amber-500', box: 'bg-amber-50/70 border-amber-200 hover:bg-amber-50 text-amber-900' },
+                          { key: 'PENDING', label: 'Pending Accounts', count: summary?.counts?.pending || 0, icon: Clock, bar: 'bg-slate-400', box: 'bg-slate-50 border-slate-200 hover:bg-slate-100 text-slate-800' },
+                          { key: 'OVERDUE', label: 'Overdue Accounts', count: summary?.counts?.overdue || 0, icon: AlertCircle, bar: 'bg-rose-500', box: 'bg-rose-50/70 border-rose-200 hover:bg-rose-50 text-rose-900' },
+                        ].map((row) => {
+                          const Icon = row.icon;
+                          const pct = totalAccounts > 0 ? Math.round((row.count / totalAccounts) * 100) : 0;
+                          return (
+                            <button
+                              key={row.key}
+                              type="button"
+                              onClick={() => {
+                                setAssignmentStatusFilter(row.key);
+                                setActiveTab('assignments');
+                              }}
+                              className={`w-full text-left p-3 rounded-2xl border transition cursor-pointer space-y-1.5 ${row.box}`}
+                            >
+                              <div className="flex items-center justify-between">
+                                <span className="text-xs font-bold flex items-center gap-2">
+                                  <Icon className="w-4 h-4" /> {row.label}
+                                </span>
+                                <span className="text-sm font-black">
+                                  {row.count} <span className="text-[10px] font-semibold opacity-70">({pct}%)</span>
+                                </span>
+                              </div>
+                              <div className="h-1.5 w-full rounded-full bg-white/80 overflow-hidden">
+                                <div className={`h-full rounded-full ${row.bar}`} style={{ width: `${pct}%` }} />
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Collections by Payment Method + Priority Dues */}
+                    <div className="lg:col-span-7 space-y-5">
+                      <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
+                        <div className="flex items-center justify-between">
+                          <h3 className="text-sm font-extrabold text-slate-900 uppercase tracking-wider">Payment Channel Distribution</h3>
+                          <span className="px-2.5 py-1 rounded-full bg-slate-100 text-xs font-bold text-slate-700">
+                            {collectionsReport?.transactionCount || 0} Transactions
+                          </span>
                         </div>
-                      );
-                    })}
-                  </div>
 
-                  {summary?.totalRefunds > 0 && (
-                    <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center justify-between">
-                      <span>Total Authorized Refunds Processed</span>
-                      <span className="font-bold">{formatCurrency(summary.totalRefunds)}</span>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3">
+                          {[
+                            { id: 'CASH', label: 'Cash', accent: 'bg-emerald-500', pill: 'bg-emerald-50 text-emerald-700' },
+                            { id: 'UPI', label: 'UPI', accent: 'bg-indigo-500', pill: 'bg-indigo-50 text-indigo-700' },
+                            { id: 'BANK_TRANSFER', label: 'Bank Transfer', accent: 'bg-blue-500', pill: 'bg-blue-50 text-blue-700' },
+                            { id: 'CHEQUE', label: 'Cheque', accent: 'bg-amber-500', pill: 'bg-amber-50 text-amber-700' },
+                            { id: 'ONLINE', label: 'Online', accent: 'bg-purple-500', pill: 'bg-purple-50 text-purple-700' },
+                          ].map((ch) => {
+                            const data = collectionsReport?.methodBreakdown?.[ch.id] || { count: 0, total: 0 };
+                            const sharePct = totalCollectedNum > 0 ? Math.round((Number(data.total || 0) / totalCollectedNum) * 100) : 0;
+                            return (
+                              <button
+                                key={ch.id}
+                                type="button"
+                                onClick={() => {
+                                  setPaymentMethodFilter(ch.id);
+                                  setActiveTab('payments');
+                                }}
+                                title={`Filter Payments & Receipts by ${ch.label}`}
+                                className="text-left p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200 hover:border-blue-300 hover:shadow-sm transition-all flex flex-col justify-between gap-2.5 cursor-pointer"
+                              >
+                                <div className="flex items-center justify-between gap-1.5 w-full">
+                                  <span className="text-[10px] uppercase font-extrabold text-slate-600 tracking-wider whitespace-nowrap truncate">
+                                    {ch.label}
+                                  </span>
+                                  <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-black shrink-0 ${ch.pill}`}>
+                                    {sharePct}%
+                                  </span>
+                                </div>
+                                <span className="text-base font-black text-slate-900 block tracking-tight">
+                                  {formatCurrency(data.total)}
+                                </span>
+                                <div className="space-y-1.5 w-full">
+                                  <div className="h-1.5 w-full rounded-full bg-slate-200 overflow-hidden">
+                                    <div className={`h-full rounded-full ${ch.accent}`} style={{ width: `${sharePct}%` }} />
+                                  </div>
+                                  <span className="text-[10px] font-semibold text-slate-500 block">{data.count} receipts</span>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {summary?.totalRefunds > 0 && (
+                          <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center justify-between">
+                            <span className="font-semibold">Total Authorized Refunds Processed</span>
+                            <span className="font-black">{formatCurrency(summary.totalRefunds)}</span>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Priority Overdue Watchlist */}
+                      <div className="p-5 rounded-3xl bg-slate-900 text-white shadow-sm space-y-3">
+                        <div className="flex items-center justify-between">
+                          <h4 className="text-xs font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                            <Sparkles className="w-3.5 h-3.5" /> Priority Collections Watchlist
+                          </h4>
+                          <button
+                            onClick={() => setActiveTab('assignments')}
+                            className="text-[11px] font-bold text-blue-300 hover:text-white flex items-center gap-1 cursor-pointer"
+                          >
+                            Open Ledger <ArrowRight className="w-3 h-3" />
+                          </button>
+                        </div>
+
+                        {overdueItems.length > 0 ? (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            {overdueItems.slice(0, 4).map((item: any) => (
+                              <div key={item.id} className="p-3 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-between gap-2">
+                                <div className="min-w-0">
+                                  <div className="text-xs font-bold truncate">
+                                    {item.student?.firstName} {item.student?.lastName}
+                                  </div>
+                                  <div className="text-[10px] text-slate-300 truncate">{item.termLabel}</div>
+                                </div>
+                                <span className="text-xs font-black text-rose-300 shrink-0">
+                                  {formatCurrency(item.remainingBalance)}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-1">
+                            <p className="text-xs text-slate-300">
+                              No overdue accounts flagged. Use quick actions to configure fee plans or roll out batch dues.
+                            </p>
+                            <button
+                              onClick={() => {
+                                loadFeeStructures();
+                                setShowBatchAssignModal(true);
+                              }}
+                              className="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold text-white shrink-0 cursor-pointer"
+                            >
+                              Roll Out Batch Fees
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  )}
-                </div>
-              </div>
-            </>
+                  </div>
+                </>
+              );
+            })()
           )}
         </div>
       )}
 
       {/* ========================================================================= */}
-      {/* SUB-VIEW 2: STUDENT FEE ASSIGNMENTS */}
+      {/* SUB-VIEW 2: STUDENT FEE ASSIGNMENTS (LEDGER & QUICK COLLECT) */}
       {/* ========================================================================= */}
-      {activeTab === 'assignments' && (
-        <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-              <input
-                type="text"
-                placeholder="Search by student name or admission no..."
-                value={assignmentSearch}
-                onChange={(e) => setAssignmentSearch(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-400"
-              />
-            </div>
+      {activeTab === 'assignments' && (() => {
+        const filteredAssignments = assignments.filter((a) => {
+          const effStatus = a.calculatedStatus || a.status;
+          if (assignmentStatusFilter && effStatus !== assignmentStatusFilter) return false;
+          if (!assignmentSearch) return true;
+          const s = a.student;
+          const fullName = `${s?.firstName || ''} ${s?.lastName || ''}`.toLowerCase();
+          const adm = (s?.admissionNumber || '').toLowerCase();
+          const term = (a.termLabel || '').toLowerCase();
+          return (
+            fullName.includes(assignmentSearch.toLowerCase()) ||
+            adm.includes(assignmentSearch.toLowerCase()) ||
+            term.includes(assignmentSearch.toLowerCase())
+          );
+        });
 
-            <div className="flex items-center gap-2">
-              <select
-                value={assignmentStatusFilter}
-                onChange={(e) => setAssignmentStatusFilter(e.target.value)}
-                className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
-              >
-                <option value="">All Statuses</option>
-                <option value="PAID">Fully Paid</option>
-                <option value="PARTIALLY_PAID">Partially Paid</option>
-                <option value="PENDING">Pending</option>
-                <option value="OVERDUE">Overdue</option>
-              </select>
+        const totalPayable = filteredAssignments.reduce((acc, a) => acc + Number(a.finalAmount || 0), 0);
+        const totalPaid = filteredAssignments.reduce((acc, a) => acc + Number(a.netPaid || 0), 0);
+        const totalBalance = filteredAssignments.reduce((acc, a) => acc + Number(a.remainingBalance || 0), 0);
 
-              <button
-                onClick={loadAssignments}
-                className="p-2 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-slate-900"
-                title="Refresh assignments"
-              >
-                <RefreshCw className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
+        return (
+          <div className="space-y-4">
+            {/* Filter & Action Toolbar */}
+            <div className="p-4 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-3">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div className="relative flex-1 max-w-md">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    placeholder="Search student, admission no, or term..."
+                    value={assignmentSearch}
+                    onChange={(e) => setAssignmentSearch(e.target.value)}
+                    className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
+                  />
+                </div>
 
-          {loadingAssignments ? (
-            <div className="p-12 text-center text-slate-400 text-sm">Loading fee assignments...</div>
-          ) : assignments.length === 0 ? (
-            <div className="p-12 text-center rounded-3xl bg-white border border-slate-200 text-slate-400 text-sm shadow-sm">
-              No student fee assignments found. Create a fee structure and assign to students.
-            </div>
-          ) : (
-            <div className="rounded-3xl bg-white border border-slate-200 shadow-sm overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px] tracking-wider font-bold">
-                    <tr>
-                      <th className="py-3 px-4">Student</th>
-                      <th className="py-3 px-4">Fee Structure & Term</th>
-                      <th className="py-3 px-4">Base Fee</th>
-                      <th className="py-3 px-4">Discount</th>
-                      <th className="py-3 px-4">Payable</th>
-                      <th className="py-3 px-4">Paid</th>
-                      <th className="py-3 px-4">Balance</th>
-                      <th className="py-3 px-4">Due Date</th>
-                      <th className="py-3 px-4">Status</th>
-                      <th className="py-3 px-4 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {assignments
-                      .filter((a) => {
-                        if (!assignmentSearch) return true;
-                        const s = a.student;
-                        const fullName = `${s?.firstName} ${s?.lastName}`.toLowerCase();
-                        const adm = (s?.admissionNumber || '').toLowerCase();
-                        return fullName.includes(assignmentSearch.toLowerCase()) || adm.includes(assignmentSearch.toLowerCase());
+                <div className="flex items-center gap-2 flex-wrap">
+                  <button
+                    onClick={() =>
+                      exportStyledExcel({
+                        filename: `student-fee-assignments-${new Date().toISOString().slice(0, 10)}.xlsx`,
+                        sheetName: 'Fee Assignments',
+                        title: 'TuitionOS — Student Fee Assignments & Dues Report',
+                        subtitle: assignmentStatusFilter
+                          ? `Filter: ${assignmentStatusFilter.replace(/_/g, ' ')}`
+                          : 'All Student Fee Accounts',
+                        columns: [
+                          { header: 'Student Name', key: 'student', type: 'text', minWidth: 22 },
+                          { header: 'Admission No', key: 'admissionNo', type: 'code', minWidth: 16 },
+                          { header: 'Fee Structure', key: 'feeStructure', type: 'text', minWidth: 22 },
+                          { header: 'Term & Academic Year', key: 'term', type: 'text', minWidth: 24 },
+                          { header: 'Payable (₹)', key: 'payable', type: 'currency', summarize: true },
+                          { header: 'Paid (₹)', key: 'paid', type: 'currency', summarize: true },
+                          { header: 'Balance (₹)', key: 'balance', type: 'currency', summarize: true },
+                          { header: 'Due Date', key: 'dueDate', type: 'date', minWidth: 16 },
+                          { header: 'Status', key: 'status', type: 'status', minWidth: 16 },
+                        ],
+                        rows: filteredAssignments.map((a) => ({
+                          student: `${a.student?.firstName || ''} ${a.student?.lastName || ''}`.trim(),
+                          admissionNo: a.student?.admissionNumber || '',
+                          feeStructure: a.feeStructure?.name || '',
+                          term: `${a.termLabel} (${a.academicYear})`,
+                          payable: Number(a.finalAmount || 0),
+                          paid: Number(a.netPaid || 0),
+                          balance: Number(a.remainingBalance || 0),
+                          dueDate: a.dueDate,
+                          status: a.calculatedStatus || a.status,
+                        })),
                       })
-                      .map((a) => {
+                    }
+                    disabled={filteredAssignments.length === 0}
+                    className="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold flex items-center gap-1.5 transition disabled:opacity-40 cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" /> Export Excel
+                  </button>
+                  <button
+                    onClick={loadAssignments}
+                    className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+                    title="Refresh assignments"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" /> Refresh
+                  </button>
+                </div>
+              </div>
+
+              {/* Status Pill Filters + Live Totals */}
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {[
+                    { value: '', label: 'All Accounts' },
+                    { value: 'PAID', label: 'Fully Paid' },
+                    { value: 'PARTIALLY_PAID', label: 'Partially Paid' },
+                    { value: 'PENDING', label: 'Pending' },
+                    { value: 'OVERDUE', label: 'Overdue' },
+                  ].map((pill) => (
+                    <button
+                      key={pill.value || 'ALL'}
+                      type="button"
+                      onClick={() => setAssignmentStatusFilter(pill.value)}
+                      className={`px-3 py-1 rounded-full text-[11px] font-bold transition cursor-pointer ${
+                        assignmentStatusFilter === pill.value
+                          ? 'bg-blue-600 text-white shadow-xs'
+                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      }`}
+                    >
+                      {pill.label}
+                    </button>
+                  ))}
+                </div>
+
+                {filteredAssignments.length > 0 && (
+                  <div className="flex items-center gap-3 text-[11px] font-bold text-slate-600 flex-wrap">
+                    <span>{filteredAssignments.length} accounts</span>
+                    <span className="text-slate-300">•</span>
+                    <span>Payable: <strong className="text-slate-900">{formatCurrency(totalPayable)}</strong></span>
+                    <span className="text-slate-300">•</span>
+                    <span>Paid: <strong className="text-emerald-700">{formatCurrency(totalPaid)}</strong></span>
+                    <span className="text-slate-300">•</span>
+                    <span>Due: <strong className="text-amber-700">{formatCurrency(totalBalance)}</strong></span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {loadingAssignments ? (
+              <div className="p-12 text-center text-slate-400 text-sm bg-white rounded-3xl border border-slate-200">Loading fee assignments...</div>
+            ) : filteredAssignments.length === 0 ? (
+              <div className="p-12 text-center rounded-3xl bg-white border border-slate-200 text-slate-500 text-sm shadow-sm space-y-3">
+                <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 mx-auto flex items-center justify-center">
+                  <FileText className="w-6 h-6" />
+                </div>
+                <div className="font-bold text-slate-900">No student fee assignments match your filter</div>
+                <p className="text-xs text-slate-500 max-w-md mx-auto">
+                  Assign a fee structure to an individual student or roll out dues to an entire batch in one click.
+                </p>
+                <div className="flex items-center justify-center gap-2 pt-1">
+                  <button
+                    onClick={() => {
+                      loadFeeStructures();
+                      setShowAssignModal(true);
+                    }}
+                    className="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-xs cursor-pointer"
+                  >
+                    + Assign to Student
+                  </button>
+                  <button
+                    onClick={() => {
+                      loadFeeStructures();
+                      setShowBatchAssignModal(true);
+                    }}
+                    className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 cursor-pointer"
+                  >
+                    Assign to Batch
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="rounded-3xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px] tracking-wider font-bold">
+                      <tr>
+                        <th className="py-3.5 px-4">Student</th>
+                        <th className="py-3.5 px-4">Fee Structure &amp; Term</th>
+                        <th className="py-3.5 px-4">Progress</th>
+                        <th className="py-3.5 px-4">Payable</th>
+                        <th className="py-3.5 px-4">Paid</th>
+                        <th className="py-3.5 px-4">Balance</th>
+                        <th className="py-3.5 px-4">Due Date</th>
+                        <th className="py-3.5 px-4">Status</th>
+                        <th className="py-3.5 px-4 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {filteredAssignments.map((a) => {
+                        const finalAmt = Number(a.finalAmount || 0);
+                        const paidAmt = Number(a.netPaid || 0);
+                        const pct = finalAmt > 0 ? Math.min(100, Math.round((paidAmt / finalAmt) * 100)) : 0;
                         return (
-                          <tr key={a.id} className="hover:bg-slate-50/50 transition-colors">
+                          <tr key={a.id} className="hover:bg-slate-50/70 transition-colors">
                             <td className="py-3 px-4">
                               <div className="font-bold text-slate-900">
                                 {a.student?.firstName} {a.student?.lastName}
@@ -927,8 +1212,17 @@ export const FeesManagement: React.FC = () => {
                               <div className="font-semibold text-slate-900">{a.feeStructure?.name}</div>
                               <div className="text-[11px] text-slate-500 font-medium">{a.termLabel} ({a.academicYear})</div>
                             </td>
-                            <td className="py-3 px-4 text-slate-500">{formatCurrency(a.baseAmount)}</td>
-                            <td className="py-3 px-4 text-emerald-800 font-medium">{formatCurrency(a.discountAmount)}</td>
+                            <td className="py-3 px-4 min-w-[110px]">
+                              <div className="flex items-center justify-between text-[10px] font-bold text-slate-500 mb-1">
+                                <span>{pct}%</span>
+                                {Number(a.discountAmount || 0) > 0 && (
+                                  <span className="text-emerald-700">-{formatCurrency(a.discountAmount)}</span>
+                                )}
+                              </div>
+                              <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                                <div className="h-full rounded-full bg-emerald-500" style={{ width: `${pct}%` }} />
+                              </div>
+                            </td>
                             <td className="py-3 px-4 font-bold text-slate-900">{formatCurrency(a.finalAmount)}</td>
                             <td className="py-3 px-4 text-emerald-800 font-semibold">{formatCurrency(a.netPaid)}</td>
                             <td className="py-3 px-4 font-black text-amber-800">{formatCurrency(a.remainingBalance)}</td>
@@ -954,203 +1248,306 @@ export const FeesManagement: React.FC = () => {
                                     setActionError(null);
                                     setShowRecordPaymentModal(true);
                                   }}
-                                  className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-all"
+                                  className="px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-all cursor-pointer"
                                 >
                                   Collect
                                 </button>
                               ) : (
-                                <span className="text-[11px] font-semibold text-slate-400">Settled</span>
+                                <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">Settled</span>
                               )}
                             </td>
                           </tr>
                         );
                       })}
-                  </tbody>
-                </table>
+                    </tbody>
+                  </table>
+                </div>
               </div>
-            </div>
-          )}
-        </div>
-      )}
+            )}
+          </div>
+        );
+      })()}
 
       {/* ========================================================================= */}
       {/* SUB-VIEW 3: PAYMENTS & RECEIPTS */}
       {/* ========================================================================= */}
-      {activeTab === 'payments' && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">Authoritative Payment History</h3>
-            <button
-              onClick={loadPayments}
-              className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-blue-600 hover:bg-slate-50 text-xs flex items-center gap-1.5 shadow-sm"
-            >
-              <RefreshCw className="w-3.5 h-3.5" /> Refresh
-            </button>
-          </div>
+      {activeTab === 'payments' && (() => {
+        const filteredPayments = payments.filter((p) => {
+          if (paymentMethodFilter !== 'ALL' && p.method !== paymentMethodFilter) return false;
+          if (!paymentSearch) return true;
+          const q = paymentSearch.toLowerCase();
+          const studentName = `${p.student?.firstName || ''} ${p.student?.lastName || ''}`.toLowerCase();
+          const receipt = (p.receiptNumber || '').toLowerCase();
+          const ref = (p.transactionReference || '').toLowerCase();
+          return studentName.includes(q) || receipt.includes(q) || ref.includes(q);
+        });
 
-          {loadingPayments ? (
-            <div className="p-12 text-center text-slate-400 text-sm">Loading payments...</div>
-          ) : payments.length === 0 ? (
-            <div className="p-12 text-center rounded-3xl bg-white border border-slate-200 text-slate-400 text-sm shadow-sm">
-              No payments recorded yet.
-            </div>
-          ) : (
-            <div className="rounded-3xl bg-white border border-slate-200 shadow-sm overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px] tracking-wider font-bold">
-                    <tr>
-                      <th className="py-3 px-4">Receipt No</th>
-                      <th className="py-3 px-4">Student</th>
-                      <th className="py-3 px-4">Fee Period</th>
-                      <th className="py-3 px-4">Amount Paid</th>
-                      <th className="py-3 px-4">Method</th>
-                      <th className="py-3 px-4">Reference</th>
-                      <th className="py-3 px-4">Recorded Date</th>
-                      <th className="py-3 px-4">Recorded By</th>
-                      <th className="py-3 px-4 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {payments.map((p) => {
-                      const refundedTotal = (p.adjustments || [])
-                        .filter((adj: any) => adj.adjustmentType === 'REFUND')
-                        .reduce((acc: number, cur: any) => acc + Number(cur.amount), 0);
-                      const netRetained = Number(p.amountPaid) - refundedTotal;
+        const totalFilteredPaid = filteredPayments.reduce((acc, p) => acc + Number(p.amountPaid || 0), 0);
 
-                      return (
-                        <tr key={p.id} className="hover:bg-slate-50/50 transition-colors">
-                          <td className="py-3 px-4 font-mono font-bold text-blue-600">{p.receiptNumber}</td>
-                          <td className="py-3 px-4 font-semibold text-slate-900">
-                            {p.student?.firstName} {p.student?.lastName}
-                          </td>
-                          <td className="py-3 px-4 text-slate-500">
-                            {p.feeAssignment?.feeStructure?.name} ({p.feeAssignment?.termLabel})
-                          </td>
-                          <td className="py-3 px-4">
-                            <span className="font-bold text-emerald-800">{formatCurrency(p.amountPaid)}</span>
-                            {refundedTotal > 0 && (
-                              <span className="block text-[10px] text-rose-800">
-                                Refunded: {formatCurrency(refundedTotal)}
-                              </span>
-                            )}
-                          </td>
-                          <td className="py-3 px-4">
-                            <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-50 text-blue-600 border border-slate-200">
-                              {p.method}
-                            </span>
-                          </td>
-                          <td className="py-3 px-4 font-mono text-slate-500 text-[11px]">
-                            {p.transactionReference || 'N/A'}
-                          </td>
-                          <td className="py-3 px-4 text-slate-500">
-                            {new Date(p.paidAt).toLocaleDateString('en-IN', {
-                              day: '2-digit',
-                              month: 'short',
-                              year: 'numeric',
-                              hour: '2-digit',
-                              minute: '2-digit',
-                            })}
-                          </td>
-                          <td className="py-3 px-4 text-slate-900">{p.recordedBy?.fullName}</td>
-                          <td className="py-3 px-4 text-right">
-                            <div className="flex items-center justify-end gap-1.5">
-                              <button
-                                onClick={() => openReceipt(p.id)}
-                                className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600/10 hover:bg-blue-600 text-blue-600 hover:text-white border border-slate-200 transition-all flex items-center gap-1 shadow-sm"
-                              >
-                                <Printer className="w-3 h-3" /> Receipt
-                              </button>
+        return (
+          <div className="space-y-4">
+            <div className="p-4 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-3">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                    <Receipt className="w-4 h-4 text-blue-600" /> Authoritative Payment History
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {filteredPayments.length} receipt{filteredPayments.length === 1 ? '' : 's'} totaling{' '}
+                    <strong className="text-emerald-700">{formatCurrency(totalFilteredPaid)}</strong>
+                  </p>
+                </div>
 
-                              {isAdmin && netRetained > 0 && (
-                                <button
-                                  onClick={() => {
-                                    setSelectedPaymentForRefund(p);
-                                    setRefundAmount(netRetained);
-                                    setRefundReason('');
-                                    setShowRefundModal(true);
-                                  }}
-                                  className="px-2 py-1 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-600 text-rose-800 hover:text-white border border-rose-200 transition-all shadow-sm"
-                                  title="Authorized Refund"
-                                >
-                                  Refund
-                                </button>
-                              )}
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <div className="relative">
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      placeholder="Receipt #, student, or ref..."
+                      value={paymentSearch}
+                      onChange={(e) => setPaymentSearch(e.target.value)}
+                      className="pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                    />
+                  </div>
+                  <button
+                    onClick={() =>
+                      exportStyledExcel({
+                        filename: `payments-receipts-${new Date().toISOString().slice(0, 10)}.xlsx`,
+                        sheetName: 'Payment Receipts',
+                        title: 'TuitionOS — Fee Payments & Receipts Ledger',
+                        subtitle: 'Verified Collections & Transaction References',
+                        columns: [
+                          { header: 'Receipt No', key: 'receiptNo', type: 'code', minWidth: 20 },
+                          { header: 'Student Name', key: 'student', type: 'text', minWidth: 22 },
+                          { header: 'Fee Period', key: 'period', type: 'text', minWidth: 26 },
+                          { header: 'Amount Paid (₹)', key: 'amount', type: 'currency', summarize: true },
+                          { header: 'Method', key: 'method', type: 'code', minWidth: 14 },
+                          { header: 'Reference', key: 'reference', type: 'text', minWidth: 20 },
+                          { header: 'Payment Date', key: 'paidAt', type: 'date', minWidth: 16 },
+                          { header: 'Recorded By', key: 'recordedBy', type: 'text', minWidth: 18 },
+                        ],
+                        rows: filteredPayments.map((p) => ({
+                          receiptNo: p.receiptNumber,
+                          student: `${p.student?.firstName || ''} ${p.student?.lastName || ''}`.trim(),
+                          period: `${p.feeAssignment?.feeStructure?.name || ''} (${p.feeAssignment?.termLabel || ''})`,
+                          amount: Number(p.amountPaid || 0),
+                          method: p.method,
+                          reference: p.transactionReference || 'N/A',
+                          paidAt: p.paidAt,
+                          recordedBy: p.recordedBy?.fullName || '',
+                        })),
+                      })
+                    }
+                    disabled={filteredPayments.length === 0}
+                    className="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold flex items-center gap-1.5 transition disabled:opacity-40 cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" /> Export Excel
+                  </button>
+                  <button
+                    onClick={loadPayments}
+                    className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" /> Refresh
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5 flex-wrap pt-2 border-t border-slate-100">
+                {['ALL', 'CASH', 'UPI', 'BANK_TRANSFER', 'CHEQUE', 'ONLINE'].map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setPaymentMethodFilter(m)}
+                    className={`px-3 py-1 rounded-full text-[11px] font-bold transition cursor-pointer ${
+                      paymentMethodFilter === m
+                        ? 'bg-blue-600 text-white shadow-xs'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    {m === 'ALL' ? 'All Methods' : m.replace('_', ' ')}
+                  </button>
+                ))}
               </div>
             </div>
-          )}
-        </div>
-      )}
+
+            {loadingPayments ? (
+              <div className="p-12 text-center text-slate-400 text-sm bg-white rounded-3xl border border-slate-200">Loading payments...</div>
+            ) : filteredPayments.length === 0 ? (
+              <div className="p-12 text-center rounded-3xl bg-white border border-slate-200 text-slate-500 text-sm shadow-sm space-y-2">
+                <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-500 mx-auto flex items-center justify-center">
+                  <Receipt className="w-6 h-6" />
+                </div>
+                <div className="font-bold text-slate-900">No payments recorded yet</div>
+                <p className="text-xs text-slate-500">Collect fees from Student Fee Assignments to generate official receipts.</p>
+              </div>
+            ) : (
+              <div className="rounded-3xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px] tracking-wider font-bold">
+                      <tr>
+                        <th className="py-3.5 px-4">Receipt No</th>
+                        <th className="py-3.5 px-4">Student</th>
+                        <th className="py-3.5 px-4">Fee Period</th>
+                        <th className="py-3.5 px-4">Amount Paid</th>
+                        <th className="py-3.5 px-4">Method</th>
+                        <th className="py-3.5 px-4">Reference</th>
+                        <th className="py-3.5 px-4">Recorded Date</th>
+                        <th className="py-3.5 px-4">Recorded By</th>
+                        <th className="py-3.5 px-4 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {filteredPayments.map((p) => {
+                        const refundedTotal = (p.adjustments || [])
+                          .filter((adj: any) => adj.adjustmentType === 'REFUND')
+                          .reduce((acc: number, cur: any) => acc + Number(cur.amount), 0);
+                        const netRetained = Number(p.amountPaid) - refundedTotal;
+
+                        return (
+                          <tr key={p.id} className="hover:bg-slate-50/70 transition-colors">
+                            <td className="py-3 px-4 font-mono font-bold text-blue-600">{p.receiptNumber}</td>
+                            <td className="py-3 px-4 font-semibold text-slate-900">
+                              {p.student?.firstName} {p.student?.lastName}
+                            </td>
+                            <td className="py-3 px-4 text-slate-500">
+                              {p.feeAssignment?.feeStructure?.name} ({p.feeAssignment?.termLabel})
+                            </td>
+                            <td className="py-3 px-4">
+                              <span className="font-bold text-emerald-800">{formatCurrency(p.amountPaid)}</span>
+                              {refundedTotal > 0 && (
+                                <span className="block text-[10px] text-rose-800">
+                                  Refunded: {formatCurrency(refundedTotal)}
+                                </span>
+                              )}
+                            </td>
+                            <td className="py-3 px-4">
+                              <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                                {p.method}
+                              </span>
+                            </td>
+                            <td className="py-3 px-4 font-mono text-slate-500 text-[11px]">
+                              {p.transactionReference || 'N/A'}
+                            </td>
+                            <td className="py-3 px-4 text-slate-500">
+                              {new Date(p.paidAt).toLocaleDateString('en-IN', {
+                                day: '2-digit',
+                                month: 'short',
+                                year: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })}
+                            </td>
+                            <td className="py-3 px-4 text-slate-900">{p.recordedBy?.fullName}</td>
+                            <td className="py-3 px-4 text-right">
+                              <div className="flex items-center justify-end gap-1.5">
+                                <button
+                                  onClick={() => openReceipt(p.id)}
+                                  className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600/10 hover:bg-blue-600 text-blue-600 hover:text-white border border-slate-200 transition-all flex items-center gap-1 shadow-sm cursor-pointer"
+                                >
+                                  <Printer className="w-3 h-3" /> Receipt
+                                </button>
+
+                                {isAdmin && netRetained > 0 && (
+                                  <button
+                                    onClick={() => {
+                                      setSelectedPaymentForRefund(p);
+                                      setRefundAmount(netRetained);
+                                      setRefundReason('');
+                                      setShowRefundModal(true);
+                                    }}
+                                    className="px-2 py-1 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-600 text-rose-800 hover:text-white border border-rose-200 transition-all shadow-sm cursor-pointer"
+                                    title="Authorized Refund"
+                                  >
+                                    Refund
+                                  </button>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       {/* ========================================================================= */}
-      {/* SUB-VIEW 4: FEE STRUCTURES */}
+      {/* SUB-VIEW 4: FEE STRUCTURES (PLAN BLUEPRINTS) */}
       {/* ========================================================================= */}
       {activeTab === 'structures' && (
         <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                <Building2 className="w-4 h-4 text-slate-500" /> Institute Fee Configurations & Templates
-              </h3>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Standard reusable fee plans, itemized breakdowns, installment schedules, and billing cycles.
-              </p>
+          <div className="p-4 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                  <Building2 className="w-4 h-4 text-blue-600" /> Institute Fee Configurations &amp; Templates
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Standard reusable fee plans, itemized breakdowns, installment schedules, and billing cycles.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => openCreateStructureModal()}
+                  className="px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm flex items-center gap-1.5 transition-all cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" /> Add Fee Structure
+                </button>
+              </div>
             </div>
 
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => openCreateStructureModal()}
-                className="px-3 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm flex items-center gap-1.5 transition-all"
-              >
-                <Plus className="w-4 h-4" /> Add Fee Structure
-              </button>
-            </div>
-          </div>
+            {/* Search & Frequency Pill Bar */}
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-2 border-t border-slate-100 text-xs">
+              <div className="relative flex-1 max-w-md">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  placeholder="Search structures by name, class, or course..."
+                  value={structureSearch}
+                  onChange={(e) => setStructureSearch(e.target.value)}
+                  className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                />
+              </div>
 
-          {/* Search & Frequency Filter Bar */}
-          <div className="p-3 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                placeholder="Search structures by name, class, or course..."
-                value={structureSearch}
-                onChange={(e) => setStructureSearch(e.target.value)}
-                className="w-full pl-9 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:ring-2 focus:ring-slate-400"
-              />
-            </div>
-
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-slate-500 font-semibold text-[11px]">Frequency:</span>
-              <select
-                value={structureFreqFilter}
-                onChange={(e) => setStructureFreqFilter(e.target.value)}
-                className="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-slate-900 text-xs focus:ring-2 focus:ring-slate-400"
-              >
-                <option value="ALL">All Frequencies</option>
-                <option value="MONTHLY">Monthly</option>
-                <option value="QUARTERLY">Quarterly</option>
-                <option value="TERM_WISE">Term-wise</option>
-                <option value="ANNUAL">Annual</option>
-                <option value="COURSE_BASED">Course-based</option>
-                <option value="INSTALLMENT_BASED">Installment-based</option>
-                <option value="ONE_TIME">One-time</option>
-              </select>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {[
+                  { value: 'ALL', label: 'All' },
+                  { value: 'MONTHLY', label: 'Monthly' },
+                  { value: 'QUARTERLY', label: 'Quarterly' },
+                  { value: 'TERM_WISE', label: 'Term-wise' },
+                  { value: 'ANNUAL', label: 'Annual' },
+                  { value: 'COURSE_BASED', label: 'Course' },
+                  { value: 'INSTALLMENT_BASED', label: 'Installment' },
+                  { value: 'ONE_TIME', label: 'One-time' },
+                ].map((freq) => (
+                  <button
+                    key={freq.value}
+                    type="button"
+                    onClick={() => setStructureFreqFilter(freq.value)}
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer ${
+                      structureFreqFilter === freq.value
+                        ? 'bg-blue-600 text-white shadow-xs'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    {freq.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
           {loadingStructures ? (
-            <div className="p-12 text-center text-slate-400 text-sm animate-pulse">Loading fee structures...</div>
+            <div className="p-12 text-center text-slate-400 text-sm animate-pulse bg-white rounded-3xl border border-slate-200">Loading fee structures...</div>
           ) : feeStructures.length === 0 ? (
             <div className="p-12 text-center rounded-3xl bg-white border border-slate-200 text-slate-400 text-sm shadow-sm space-y-3">
-              <div className="w-12 h-12 rounded-full bg-slate-50 mx-auto flex items-center justify-center text-slate-500">
+              <div className="w-12 h-12 rounded-2xl bg-blue-50 mx-auto flex items-center justify-center text-blue-600">
                 <Layers className="w-6 h-6" />
               </div>
               <h4 className="font-bold text-slate-900">No Fee Structures Configured Yet</h4>
@@ -1159,7 +1556,7 @@ export const FeesManagement: React.FC = () => {
               </p>
               <button
                 onClick={() => openCreateStructureModal()}
-                className="mt-2 px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm inline-flex items-center gap-1.5"
+                className="mt-2 px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Plus className="w-4 h-4" /> Create First Fee Structure
               </button>
@@ -1186,98 +1583,99 @@ export const FeesManagement: React.FC = () => {
                   return (
                     <div
                       key={fs.id}
-                      className={`p-5 rounded-3xl bg-white border shadow-sm space-y-3 transition-all flex flex-col justify-between hover:shadow-md ${
-                        fs.isActive ? 'border-slate-200' : 'border-gray-200 opacity-70 bg-gray-50/50'
+                      className={`rounded-3xl bg-white border shadow-sm overflow-hidden transition-all flex flex-col justify-between hover:shadow-md ${
+                        fs.isActive ? 'border-slate-200' : 'border-gray-200 opacity-75 bg-gray-50/50'
                       }`}
                     >
-                      <div className="space-y-3">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="space-y-1">
+                      {/* Blueprint Price Header */}
+                      <div>
+                        <div className="p-4 bg-gradient-to-r from-slate-900 to-slate-800 text-white flex items-start justify-between gap-2">
+                          <div className="space-y-1 min-w-0">
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200/40 text-blue-600 border border-slate-300 uppercase">
+                              <span className="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-white/15 text-blue-200 uppercase">
                                 {fs.frequency?.replace('_', ' ')}
                               </span>
                               {fs.classGrade && (
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-800 border border-blue-200">
+                                <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-white/10 text-slate-200">
                                   {fs.classGrade}
                                 </span>
                               )}
                               {fs.courseName && (
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-50 text-purple-800 border border-purple-200">
+                                <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-400/20 text-indigo-200">
                                   {fs.courseName}
                                 </span>
                               )}
                             </div>
-                            <h4 className="text-base font-bold text-slate-900 leading-tight pt-1">{fs.name}</h4>
-                            <p className="text-xs text-slate-500">
+                            <h4 className="text-base font-extrabold text-white leading-tight truncate pt-0.5">{fs.name}</h4>
+                            <p className="text-[11px] text-slate-300">
                               {fs.batch?.name ? (
-                                <span>Batch: <strong>{fs.batch.name}</strong></span>
+                                <span>Batch: <strong className="text-white">{fs.batch.name}</strong></span>
                               ) : (
-                                <span className="text-emerald-800 font-medium">Institute-Wide (All Batches)</span>
+                                <span className="text-emerald-300 font-semibold">Institute-Wide (All Batches)</span>
                               )}
                               {' • '}{fs.academicYear}
                             </p>
                           </div>
 
                           <div className="text-right shrink-0">
-                            <span className="text-lg font-black text-emerald-800 block">{formatCurrency(fs.amount)}</span>
+                            <span className="text-lg font-black text-emerald-300 block">{formatCurrency(fs.amount)}</span>
                             {fs.dueDay && (
-                              <span className="text-[10px] text-slate-400 block">Due Day: {fs.dueDay}th</span>
+                              <span className="text-[10px] text-slate-300 block">Due: {fs.dueDay}th</span>
                             )}
                           </div>
                         </div>
 
-                        {fs.description && (
-                          <p className="text-xs text-slate-500 pt-2 border-t border-slate-100">{fs.description}</p>
-                        )}
+                        <div className="p-4 space-y-3">
+                          {fs.description && (
+                            <p className="text-xs text-slate-500">{fs.description}</p>
+                          )}
 
-                        {/* Component Breakdown Pills */}
-                        {comps.length > 0 && (
-                          <div className="pt-2 border-t border-slate-100 space-y-1.5">
-                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                              Fee Components ({comps.length}):
-                            </span>
-                            <div className="space-y-1">
-                              {comps.map((c: any, cIdx: number) => (
-                                <div key={cIdx} className="flex items-center justify-between text-xs text-blue-600 bg-slate-50/60 px-2 py-1 rounded-lg">
-                                  <span className="truncate pr-2">{c.name}</span>
-                                  <span className="font-semibold shrink-0">{formatCurrency(c.amount)}</span>
-                                </div>
-                              ))}
+                          {/* Component Breakdown Pills */}
+                          {comps.length > 0 && (
+                            <div className="space-y-1.5">
+                              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                                Fee Components ({comps.length}):
+                              </span>
+                              <div className="space-y-1">
+                                {comps.map((c: any, cIdx: number) => (
+                                  <div key={cIdx} className="flex items-center justify-between text-xs text-slate-700 bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-100">
+                                    <span className="truncate pr-2 font-medium">{c.name}</span>
+                                    <span className="font-bold text-slate-900 shrink-0">{formatCurrency(c.amount)}</span>
+                                  </div>
+                                ))}
+                              </div>
                             </div>
-                          </div>
-                        )}
+                          )}
 
-                        {/* Installments Schedule Preview */}
-                        {installments.length > 0 && (
-                          <div className="pt-2 border-t border-slate-100 space-y-1">
-                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                              Installments Schedule ({installments.length}):
-                            </span>
-                            <div className="grid grid-cols-2 gap-1 text-[11px]">
-                              {installments.map((inst: any, iIdx: number) => (
-                                <div key={iIdx} className="p-1.5 rounded-lg bg-amber-50/60 border border-amber-200/70 text-amber-900">
-                                  <div className="font-semibold truncate">{inst.label}</div>
-                                  <div className="font-bold text-amber-800">{formatCurrency(inst.amount)}</div>
-                                </div>
-                              ))}
+                          {/* Installments Schedule Preview */}
+                          {installments.length > 0 && (
+                            <div className="pt-2 border-t border-slate-100 space-y-1">
+                              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                                Installments Schedule ({installments.length}):
+                              </span>
+                              <div className="grid grid-cols-2 gap-1.5 text-[11px]">
+                                {installments.map((inst: any, iIdx: number) => (
+                                  <div key={iIdx} className="p-2 rounded-xl bg-amber-50/70 border border-amber-200/70 text-amber-900">
+                                    <div className="font-semibold truncate">{inst.label}</div>
+                                    <div className="font-bold text-amber-800">{formatCurrency(inst.amount)}</div>
+                                  </div>
+                                ))}
+                              </div>
                             </div>
-                          </div>
-                        )}
+                          )}
+                        </div>
                       </div>
 
                       {/* Card Footer Actions */}
-                      <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs mt-3">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-[11px] text-slate-400">
-                            {fs._count?.assignments || 0} active assignments
-                          </span>
-                        </div>
+                      <div className="px-4 py-3 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <span className="text-[11px] font-semibold text-slate-500">
+                          {fs._count?.assignments || 0} active assignments
+                        </span>
 
                         <div className="flex items-center gap-1.5">
                           <button
                             onClick={() => handleToggleStructureActive(fs)}
-                            className={`px-2 py-1 rounded-lg text-xs font-semibold border transition-all flex items-center gap-1 ${
+                            className={`px-2 py-1 rounded-lg text-xs font-semibold border transition-all flex items-center gap-1 cursor-pointer ${
                               fs.isActive
                                 ? 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
                                 : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
@@ -1290,7 +1688,7 @@ export const FeesManagement: React.FC = () => {
 
                           <button
                             onClick={() => openEditStructureModal(fs)}
-                            className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600/10 hover:bg-blue-600 text-blue-600 hover:text-white border border-slate-200 transition-all flex items-center gap-1"
+                            className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white hover:bg-blue-600 text-blue-600 hover:text-white border border-slate-200 transition-all flex items-center gap-1 cursor-pointer"
                           >
                             <Edit2 className="w-3 h-3" /> Edit
                           </button>
@@ -1300,7 +1698,7 @@ export const FeesManagement: React.FC = () => {
                               onSelectStructureForAssign(fs.id);
                               setShowAssignModal(true);
                             }}
-                            className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition-all flex items-center gap-1"
+                            className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition-all flex items-center gap-1 cursor-pointer"
                           >
                             <Plus className="w-3 h-3" /> Assign
                           </button>
@@ -1317,190 +1715,348 @@ export const FeesManagement: React.FC = () => {
       {/* ========================================================================= */}
       {/* SUB-VIEW 5: REFUNDS & ADJUSTMENTS AUDIT */}
       {/* ========================================================================= */}
-      {activeTab === 'adjustments' && isAdmin && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">Financial Adjustments & Audit Trail</h3>
-          </div>
+      {activeTab === 'adjustments' && isAdmin && (() => {
+        const filteredAdjustments = adjustments.filter((adj) => {
+          if (adjustmentTypeFilter !== 'ALL' && adj.adjustmentType !== adjustmentTypeFilter) return false;
+          if (!adjustmentSearch) return true;
+          const q = adjustmentSearch.toLowerCase();
+          const stName = adj.payment?.student
+            ? `${adj.payment.student.firstName} ${adj.payment.student.lastName}`.toLowerCase()
+            : adj.feeAssignment?.student
+            ? `${adj.feeAssignment.student.firstName} ${adj.feeAssignment.student.lastName}`.toLowerCase()
+            : '';
+          const ref = (adj.payment?.receiptNumber || adj.feeAssignment?.termLabel || '').toLowerCase();
+          const reason = (adj.reason || '').toLowerCase();
+          return stName.includes(q) || ref.includes(q) || reason.includes(q);
+        });
 
-          {loadingAdjustments ? (
-            <div className="p-12 text-center text-slate-400 text-sm">Loading adjustments...</div>
-          ) : adjustments.length === 0 ? (
-            <div className="p-12 text-center rounded-3xl bg-white border border-slate-200 text-slate-400 text-sm shadow-sm">
-              No adjustments or refunds recorded.
-            </div>
-          ) : (
-            <div className="rounded-3xl bg-white border border-slate-200 shadow-sm overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px] tracking-wider font-bold">
-                    <tr>
-                      <th className="py-3 px-4">Date</th>
-                      <th className="py-3 px-4">Type</th>
-                      <th className="py-3 px-4">Student</th>
-                      <th className="py-3 px-4">Reference / Receipt</th>
-                      <th className="py-3 px-4">Amount</th>
-                      <th className="py-3 px-4">Reason</th>
-                      <th className="py-3 px-4">Authorized By</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {adjustments.map((adj) => (
-                      <tr key={adj.id} className="hover:bg-slate-50/50 transition-colors">
-                        <td className="py-3 px-4 text-slate-500">
-                          {new Date(adj.createdAt).toLocaleDateString('en-IN', {
-                            day: '2-digit',
-                            month: 'short',
-                            year: 'numeric',
-                          })}
-                        </td>
-                        <td className="py-3 px-4">
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                              adj.adjustmentType === 'REFUND'
-                                ? 'bg-rose-50 text-rose-800 border border-rose-200'
-                                : 'bg-slate-200/40 text-blue-600 border border-slate-300'
-                            }`}
-                          >
-                            {adj.adjustmentType}
-                          </span>
-                        </td>
-                        <td className="py-3 px-4 font-semibold text-slate-900">
-                          {adj.payment?.student
+        return (
+          <div className="space-y-4">
+            <div className="p-4 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-3">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                    <RotateCcw className="w-4 h-4 text-rose-600" /> Financial Adjustments &amp; Audit Trail
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Immutable record of authorized refunds, fee waivers, and manual adjustments.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2 flex-wrap">
+                  <div className="relative">
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      placeholder="Search student, receipt, reason..."
+                      value={adjustmentSearch}
+                      onChange={(e) => setAdjustmentSearch(e.target.value)}
+                      className="pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                    />
+                  </div>
+                  <button
+                    onClick={() =>
+                      exportStyledExcel({
+                        filename: `financial-adjustments-${new Date().toISOString().slice(0, 10)}.xlsx`,
+                        sheetName: 'Financial Adjustments',
+                        title: 'TuitionOS — Financial Adjustments & Waivers Audit',
+                        subtitle: 'Authorized Discounts, Waivers & Refunds Log',
+                        columns: [
+                          { header: 'Date', key: 'date', type: 'date', minWidth: 16 },
+                          { header: 'Adjustment Type', key: 'type', type: 'status', minWidth: 18 },
+                          { header: 'Student Name', key: 'student', type: 'text', minWidth: 22 },
+                          { header: 'Reference', key: 'reference', type: 'code', minWidth: 20 },
+                          { header: 'Amount (₹)', key: 'amount', type: 'currency', summarize: true },
+                          { header: 'Reason', key: 'reason', type: 'text', minWidth: 28 },
+                          { header: 'Authorized By', key: 'authorizedBy', type: 'text', minWidth: 18 },
+                        ],
+                        rows: filteredAdjustments.map((adj) => ({
+                          date: adj.createdAt,
+                          type: adj.adjustmentType,
+                          student: adj.payment?.student
                             ? `${adj.payment.student.firstName} ${adj.payment.student.lastName}`
                             : adj.feeAssignment?.student
                             ? `${adj.feeAssignment.student.firstName} ${adj.feeAssignment.student.lastName}`
-                            : 'N/A'}
-                        </td>
-                        <td className="py-3 px-4 font-mono text-blue-600">
-                          {adj.payment?.receiptNumber || adj.feeAssignment?.termLabel || 'N/A'}
-                        </td>
-                        <td className="py-3 px-4 font-bold text-rose-800">{formatCurrency(adj.amount)}</td>
-                        <td className="py-3 px-4 text-slate-500">{adj.reason}</td>
-                        <td className="py-3 px-4 text-slate-900">{adj.authorizedBy?.fullName}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                            : 'N/A',
+                          reference: adj.payment?.receiptNumber || adj.feeAssignment?.termLabel || 'N/A',
+                          amount: Number(adj.amount || 0),
+                          reason: adj.reason || '',
+                          authorizedBy: adj.authorizedBy?.fullName || '',
+                        })),
+                      })
+                    }
+                    disabled={filteredAdjustments.length === 0}
+                    className="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold flex items-center gap-1.5 transition disabled:opacity-40 cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" /> Export Excel Audit
+                  </button>
+                  <button
+                    onClick={loadAdjustments}
+                    className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" /> Refresh
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5 flex-wrap pt-2 border-t border-slate-100">
+                {[
+                  { value: 'ALL', label: 'All Entries' },
+                  { value: 'REFUND', label: 'Refunds' },
+                  { value: 'DISCOUNT', label: 'Discounts / Waivers' },
+                ].map((t) => (
+                  <button
+                    key={t.value}
+                    type="button"
+                    onClick={() => setAdjustmentTypeFilter(t.value)}
+                    className={`px-3 py-1 rounded-full text-[11px] font-bold transition cursor-pointer ${
+                      adjustmentTypeFilter === t.value
+                        ? 'bg-blue-600 text-white shadow-xs'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
               </div>
             </div>
-          )}
-        </div>
-      )}
+
+            {loadingAdjustments ? (
+              <div className="p-12 text-center text-slate-400 text-sm bg-white rounded-3xl border border-slate-200">Loading adjustments...</div>
+            ) : filteredAdjustments.length === 0 ? (
+              <div className="p-12 text-center rounded-3xl bg-white border border-slate-200 text-slate-500 text-sm shadow-sm space-y-2">
+                <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-500 mx-auto flex items-center justify-center">
+                  <ShieldCheck className="w-6 h-6" />
+                </div>
+                <div className="font-bold text-slate-900">No adjustments or refunds recorded</div>
+                <p className="text-xs text-slate-500">All authorized refunds and fee adjustments appear here with full audit attribution.</p>
+              </div>
+            ) : (
+              <div className="rounded-3xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px] tracking-wider font-bold">
+                      <tr>
+                        <th className="py-3.5 px-4">Date</th>
+                        <th className="py-3.5 px-4">Type</th>
+                        <th className="py-3.5 px-4">Student</th>
+                        <th className="py-3.5 px-4">Reference / Receipt</th>
+                        <th className="py-3.5 px-4">Amount</th>
+                        <th className="py-3.5 px-4">Reason</th>
+                        <th className="py-3.5 px-4">Authorized By</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {filteredAdjustments.map((adj) => (
+                        <tr key={adj.id} className="hover:bg-slate-50/70 transition-colors">
+                          <td className="py-3 px-4 text-slate-500">
+                            {new Date(adj.createdAt).toLocaleDateString('en-IN', {
+                              day: '2-digit',
+                              month: 'short',
+                              year: 'numeric',
+                            })}
+                          </td>
+                          <td className="py-3 px-4">
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                adj.adjustmentType === 'REFUND'
+                                  ? 'bg-rose-50 text-rose-800 border border-rose-200'
+                                  : 'bg-slate-200/40 text-blue-600 border border-slate-300'
+                              }`}
+                            >
+                              {adj.adjustmentType}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 font-semibold text-slate-900">
+                            {adj.payment?.student
+                              ? `${adj.payment.student.firstName} ${adj.payment.student.lastName}`
+                              : adj.feeAssignment?.student
+                              ? `${adj.feeAssignment.student.firstName} ${adj.feeAssignment.student.lastName}`
+                              : 'N/A'}
+                          </td>
+                          <td className="py-3 px-4 font-mono text-blue-600">
+                            {adj.payment?.receiptNumber || adj.feeAssignment?.termLabel || 'N/A'}
+                          </td>
+                          <td className="py-3 px-4 font-bold text-rose-800">{formatCurrency(adj.amount)}</td>
+                          <td className="py-3 px-4 text-slate-500">{adj.reason}</td>
+                          <td className="py-3 px-4 text-slate-900">{adj.authorizedBy?.fullName}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       {/* ========================================================================= */}
       {/* MODAL 1: RECORD PAYMENT */}
       {/* ========================================================================= */}
       {showRecordPaymentModal && selectedAssignmentForPayment && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-lg p-6 space-y-5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                <CreditCard className="w-5 h-5 text-emerald-600" /> Record Offline / Manual Fee Payment
-              </h3>
-              <button
-                onClick={() => setShowRecordPaymentModal(false)}
-                className="text-slate-400 hover:text-slate-900"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
-              <div className="flex justify-between">
-                <span className="text-slate-500">Student:</span>
-                <span className="font-bold text-slate-900">
-                  {selectedAssignmentForPayment.student?.firstName} {selectedAssignmentForPayment.student?.lastName}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Fee Period:</span>
-                <span className="text-blue-600 font-semibold">{selectedAssignmentForPayment.termLabel}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Total Payable:</span>
-                <span className="text-slate-900 font-bold">{formatCurrency(selectedAssignmentForPayment.finalAmount)}</span>
-              </div>
-              <div className="flex justify-between border-t border-slate-200 pt-2">
-                <span className="text-amber-800 font-bold">Outstanding Balance:</span>
-                <span className="text-amber-800 font-black text-sm">
-                  {formatCurrency(selectedAssignmentForPayment.remainingBalance)}
-                </span>
-              </div>
-            </div>
-
-            <form onSubmit={handleRecordPayment} className="space-y-4 text-xs">
+          <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+            {/* Dark Executive Header */}
+            <div className={`px-6 py-4 bg-gradient-to-r ${theme.darkBgGradient} text-white flex items-center justify-between gap-4 shrink-0`}>
               <div>
-                <label className="block text-blue-600 font-medium mb-1">
-                  Amount Received (₹) <span className="text-rose-600">*</span>
-                </label>
-                <input
-                  type="number"
-                  step="0.01"
-                  min="0.01"
-                  max={selectedAssignmentForPayment.remainingBalance}
-                  required
-                  value={newPayment.amountPaid}
-                  onChange={(e) => setNewPayment({ ...newPayment, amountPaid: parseFloat(e.target.value) || 0 })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 font-bold text-base focus:outline-none focus:ring-2 focus:ring-slate-400"
-                />
-                <span className="text-[11px] text-slate-500 mt-0.5 block">
-                  Cannot exceed outstanding balance of {formatCurrency(selectedAssignmentForPayment.remainingBalance)}
-                </span>
+                <h3 className="text-lg font-black flex items-center gap-2">
+                  <CreditCard className="w-5 h-5 text-emerald-300" /> Record Offline / Manual Fee Payment
+                </h3>
+                <p className="text-xs text-slate-200/90 mt-0.5">
+                  {selectedAssignmentForPayment.student?.firstName} {selectedAssignmentForPayment.student?.lastName} • {selectedAssignmentForPayment.termLabel}
+                </p>
               </div>
-
-              <div>
-                <label className="block text-blue-600 font-medium mb-1">Payment Method</label>
-                <select
-                  value={newPayment.method}
-                  onChange={(e) => setNewPayment({ ...newPayment, method: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
-                >
-                  <option value="CASH">Cash</option>
-                  <option value="UPI">UPI (PhonePe / GPay / Paytm)</option>
-                  <option value="BANK_TRANSFER">Bank Transfer (NEFT / IMPS / RTGS)</option>
-                  <option value="CHEQUE">Cheque / Demand Draft</option>
-                  <option value="ONLINE">Online Portal</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-blue-600 font-medium mb-1">
-                  Transaction / Cheque Reference (Optional)
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g., UPI Transaction ID or Bank Ref No"
-                  value={newPayment.transactionReference}
-                  onChange={(e) => setNewPayment({ ...newPayment, transactionReference: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
-                />
-              </div>
-
-              <div>
-                <label className="block text-blue-600 font-medium mb-1">Remarks / Note</label>
-                <input
-                  type="text"
-                  placeholder="Optional notes for receipt"
-                  value={newPayment.remarks}
-                  onChange={(e) => setNewPayment({ ...newPayment, remarks: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
-                />
-              </div>
-
-              <div className="pt-2 flex items-center justify-end gap-3 border-t border-slate-100">
+              <div className="flex items-center gap-3 shrink-0">
+                <div className="hidden sm:block text-right px-3.5 py-1.5 rounded-2xl bg-white/15 border border-white/20">
+                  <span className="text-[10px] uppercase font-bold text-slate-200 block">Outstanding Due</span>
+                  <span className="text-base font-black text-amber-300">
+                    {formatCurrency(selectedAssignmentForPayment.remainingBalance)}
+                  </span>
+                </div>
                 <button
                   type="button"
                   onClick={() => setShowRecordPaymentModal(false)}
-                  className="px-4 py-2 rounded-xl text-slate-500 hover:bg-slate-50"
+                  className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+
+            <form onSubmit={handleRecordPayment} className="flex-1 flex flex-col min-h-0 text-sm">
+              <div className="flex-1 overflow-y-auto p-6 space-y-5">
+                {/* Amount + Quick Presets */}
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                      Amount Received (₹) <span className="text-rose-600">*</span>
+                    </label>
+                    <span className="text-xs text-slate-500">
+                      Max: <strong className="text-slate-900">{formatCurrency(selectedAssignmentForPayment.remainingBalance)}</strong>
+                    </span>
+                  </div>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    max={selectedAssignmentForPayment.remainingBalance}
+                    required
+                    value={newPayment.amountPaid}
+                    onChange={(e) => setNewPayment({ ...newPayment, amountPaid: parseFloat(e.target.value) || 0 })}
+                    className="w-full bg-slate-50 border border-slate-300 rounded-2xl px-4 py-3 text-slate-900 font-black text-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
+                  />
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-xs font-bold text-slate-500">Quick Fill:</span>
+                    {[
+                      { label: 'Full Balance (100%)', val: Number(selectedAssignmentForPayment.remainingBalance || 0) },
+                      { label: 'Half (50%)', val: Math.round(Number(selectedAssignmentForPayment.remainingBalance || 0) * 0.5) },
+                      { label: 'Quarter (25%)', val: Math.round(Number(selectedAssignmentForPayment.remainingBalance || 0) * 0.25) },
+                    ]
+                      .filter((p) => p.val > 0)
+                      .map((preset) => (
+                        <button
+                          key={preset.label}
+                          type="button"
+                          onClick={() => setNewPayment({ ...newPayment, amountPaid: preset.val })}
+                          className="px-3 py-1 rounded-full bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 text-xs font-bold transition cursor-pointer"
+                        >
+                          {preset.label}
+                        </button>
+                      ))}
+                  </div>
+                </div>
+
+                {/* Visual Payment Method Pill Selector */}
+                <div className="space-y-2">
+                  <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                    Payment Method
+                  </label>
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                    {[
+                      { value: 'CASH', label: 'Cash' },
+                      { value: 'UPI', label: 'UPI' },
+                      { value: 'BANK_TRANSFER', label: 'Bank Transfer' },
+                      { value: 'CHEQUE', label: 'Cheque' },
+                      { value: 'ONLINE', label: 'Online' },
+                    ].map((m) => (
+                      <button
+                        key={m.value}
+                        type="button"
+                        onClick={() => setNewPayment({ ...newPayment, method: m.value })}
+                        className={`px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                          newPayment.method === m.value
+                            ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-blue-300'
+                        }`}
+                      >
+                        {m.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-800 mb-1.5">
+                      Transaction / Cheque Reference (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g., UPI ID or Bank Ref No"
+                      value={newPayment.transactionReference}
+                      onChange={(e) => setNewPayment({ ...newPayment, transactionReference: e.target.value })}
+                      className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-800 mb-1.5">Remarks / Note</label>
+                    <input
+                      type="text"
+                      placeholder="Optional notes for receipt"
+                      value={newPayment.remarks}
+                      onChange={(e) => setNewPayment({ ...newPayment, remarks: e.target.value })}
+                      className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                {/* Live Post-Payment Balance Preview */}
+                {(() => {
+                  const rem = Math.max(0, Number(selectedAssignmentForPayment.remainingBalance || 0) - Number(newPayment.amountPaid || 0));
+                  const isSettled = rem <= 0.01;
+                  return (
+                    <div className={`p-4 rounded-2xl border flex items-center justify-between ${isSettled ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200'}`}>
+                      <div>
+                        <span className={`text-xs font-extrabold uppercase tracking-wider block ${isSettled ? 'text-emerald-900' : 'text-amber-900'}`}>
+                          Balance After Payment
+                        </span>
+                        <span className={`text-xs ${isSettled ? 'text-emerald-700' : 'text-amber-800'}`}>
+                          {isSettled ? 'Account will be marked Fully Paid' : 'Account will be marked Partially Paid'}
+                        </span>
+                      </div>
+                      <span className={`text-xl font-black ${isSettled ? 'text-emerald-900' : 'text-amber-900'}`}>
+                        {formatCurrency(rem)}
+                      </span>
+                    </div>
+                  );
+                })()}
+              </div>
+
+              <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setShowRecordPaymentModal(false)}
+                  className="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-200/70 transition cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm flex items-center gap-1.5"
+                  className="px-5 py-2.5 rounded-xl text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm flex items-center gap-1.5 cursor-pointer"
                 >
-                  Confirm & Generate Receipt
+                  <Check className="w-4 h-4" /> Confirm &amp; Generate Receipt
                 </button>
               </div>
             </form>
@@ -1642,422 +2198,440 @@ export const FeesManagement: React.FC = () => {
       )}
 
       {/* ========================================================================= */}
-      {/* MODAL 3: CREATE / EDIT FEE STRUCTURE */}
+      {/* MODAL 3: CREATE / EDIT FEE STRUCTURE (2-COLUMN PLAN STUDIO) */}
       {/* ========================================================================= */}
       {showCreateStructureModal && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-2xl p-6 space-y-4 shadow-2xl my-8">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5">
+          <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+            {/* Sticky Dark Header */}
+            <div className={`px-6 py-4 bg-gradient-to-r ${theme.darkBgGradient} text-white flex items-center justify-between gap-4 shrink-0`}>
               <div>
-                <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-slate-500" />
+                <h3 className="text-lg sm:text-xl font-black flex items-center gap-2">
+                  <Sparkles className="w-5 h-5 text-amber-300" />
                   {editingStructure ? 'Edit Fee Structure' : 'Create New Fee Structure'}
                 </h3>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs sm:text-sm text-slate-200/90 mt-0.5">
                   Configure reusable tuition plans, itemized components, installment schedules, and billing cycles.
                 </p>
               </div>
-              <button
-                onClick={() => {
-                  setShowCreateStructureModal(false);
-                  setEditingStructure(null);
-                }}
-                className="text-slate-400 hover:text-slate-900"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveStructure} className="space-y-4 text-xs">
-              {/* Structure Name & Academic Year */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div className="md:col-span-2">
-                  <label className="block text-blue-600 font-medium mb-1">
-                    Fee Structure Name <span className="text-rose-600">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g., Class 10 Board Comprehensive Package"
-                    value={structureForm.name}
-                    onChange={(e) => setStructureForm({ ...structureForm, name: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 font-medium focus:ring-2 focus:ring-slate-400"
-                  />
-                </div>
-                <div>
-                  <label className="block text-blue-600 font-medium mb-1">Academic Year</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="2026-2027"
-                    value={structureForm.academicYear}
-                    onChange={(e) => setStructureForm({ ...structureForm, academicYear: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 focus:ring-2 focus:ring-slate-400"
-                  />
-                </div>
-              </div>
-
-              {/* Class/Grade, Course, Batch Association */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-blue-600 font-medium mb-1">Class / Grade</label>
-                  <input
-                    type="text"
-                    placeholder="e.g., Class 10, Grade 12"
-                    value={structureForm.classGrade}
-                    onChange={(e) => setStructureForm({ ...structureForm, classGrade: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 focus:ring-2 focus:ring-slate-400"
-                  />
-                </div>
-                <div>
-                  <label className="block text-blue-600 font-medium mb-1">Course / Stream</label>
-                  <input
-                    type="text"
-                    placeholder="e.g., Science & Math, NEET Target"
-                    value={structureForm.courseName}
-                    onChange={(e) => setStructureForm({ ...structureForm, courseName: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 focus:ring-2 focus:ring-slate-400"
-                  />
-                </div>
-                <div>
-                  <label className="block text-blue-600 font-medium mb-1">Applicable Batch</label>
-                  <select
-                    value={structureForm.batchId}
-                    onChange={(e) => setStructureForm({ ...structureForm, batchId: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 focus:ring-2 focus:ring-slate-400"
-                  >
-                    <option value="">Institute-Wide (All Batches)</option>
-                    {batches.map((b) => (
-                      <option key={b.id} value={b.id}>
-                        {b.name} ({b.academicYear})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {/* Frequency & Due Day */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-blue-600 font-medium mb-1">
-                    Billing Frequency <span className="text-rose-600">*</span>
-                  </label>
-                  <select
-                    value={structureForm.frequency}
-                    onChange={(e) => setStructureForm({ ...structureForm, frequency: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 font-semibold focus:ring-2 focus:ring-slate-400"
-                  >
-                    <option value="MONTHLY">Monthly (Recurring every month)</option>
-                    <option value="QUARTERLY">Quarterly (Every 3 months)</option>
-                    <option value="TERM_WISE">Term-wise (Semester / Term intervals)</option>
-                    <option value="ANNUAL">Annual (Once per academic year)</option>
-                    <option value="COURSE_BASED">Course-based (Full syllabus package)</option>
-                    <option value="INSTALLMENT_BASED">Installment-based (Multi-part scheduled)</option>
-                    <option value="ONE_TIME">One-time (Admission / Registration)</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-blue-600 font-medium mb-1">Default Due Day of Month</label>
-                  <input
-                    type="number"
-                    min="1"
-                    max="31"
-                    placeholder="10"
-                    value={structureForm.dueDay}
-                    onChange={(e) => setStructureForm({ ...structureForm, dueDay: parseInt(e.target.value) || 10 })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 focus:ring-2 focus:ring-slate-400"
-                  />
-                </div>
-              </div>
-
-              {/* Configurable Fee Components Builder */}
-              <div className="p-4 rounded-2xl bg-slate-50/70 border border-slate-200 space-y-3">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h4 className="font-bold text-slate-900 text-xs uppercase tracking-wider flex items-center gap-1.5">
-                      <BookOpen className="w-4 h-4 text-slate-500" /> Configurable Fee Components
-                    </h4>
-                    <p className="text-[11px] text-slate-500">
-                      Breakdown shown on receipts and fee cards (Tuition, Books, Exams, Admission).
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setStructureForm({
-                        ...structureForm,
-                        components: [
-                          ...structureForm.components,
-                          { name: 'Special Coaching', amount: 1000, category: 'OTHER' },
-                        ],
-                      });
-                    }}
-                    className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600/10 hover:bg-blue-600 text-blue-600 hover:text-white border border-slate-200 transition-all flex items-center gap-1"
-                  >
-                    <Plus className="w-3.5 h-3.5" /> Add Component
-                  </button>
-                </div>
-
-                {/* Quick Preset Buttons */}
-                <div className="flex items-center gap-1.5 flex-wrap text-[11px]">
-                  <span className="text-slate-400 font-medium">Quick Presets:</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!structureForm.components.some(c => c.name.includes('Tuition'))) {
-                        setStructureForm({
-                          ...structureForm,
-                          components: [...structureForm.components, { name: 'Tuition & Lectures', amount: 3000, category: 'TUITION' }],
-                        });
-                      }
-                    }}
-                    className="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-blue-600 hover:bg-slate-200/40 transition-colors"
-                  >
-                    + Tuition
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!structureForm.components.some(c => c.name.includes('Material') || c.name.includes('Book'))) {
-                        setStructureForm({
-                          ...structureForm,
-                          components: [...structureForm.components, { name: 'Study Materials & Books', amount: 500, category: 'MATERIALS' }],
-                        });
-                      }
-                    }}
-                    className="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-blue-600 hover:bg-slate-200/40 transition-colors"
-                  >
-                    + Study Materials
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!structureForm.components.some(c => c.name.includes('Test') || c.name.includes('Exam'))) {
-                        setStructureForm({
-                          ...structureForm,
-                          components: [...structureForm.components, { name: 'Test Series & Exams', amount: 500, category: 'EXAMINATION' }],
-                        });
-                      }
-                    }}
-                    className="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-blue-600 hover:bg-slate-200/40 transition-colors"
-                  >
-                    + Test Series
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!structureForm.components.some(c => c.name.includes('Admission') || c.name.includes('Registration'))) {
-                        setStructureForm({
-                          ...structureForm,
-                          components: [...structureForm.components, { name: 'Registration & Kit', amount: 1000, category: 'ADMISSION' }],
-                        });
-                      }
-                    }}
-                    className="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-blue-600 hover:bg-slate-200/40 transition-colors"
-                  >
-                    + Admission / Registration
-                  </button>
-                </div>
-
-                {/* Components Table */}
-                <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
-                  {structureForm.components.map((comp, idx) => (
-                    <div key={idx} className="flex items-center gap-2 bg-white p-2 rounded-xl border border-slate-200">
-                      <input
-                        type="text"
-                        placeholder="Component Name (e.g., Tuition)"
-                        value={comp.name}
-                        onChange={(e) => {
-                          const updated = [...structureForm.components];
-                          updated[idx].name = e.target.value;
-                          setStructureForm({ ...structureForm, components: updated });
-                        }}
-                        className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-900"
-                      />
-                      <select
-                        value={comp.category || 'OTHER'}
-                        onChange={(e) => {
-                          const updated = [...structureForm.components];
-                          updated[idx].category = e.target.value;
-                          setStructureForm({ ...structureForm, components: updated });
-                        }}
-                        className="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-[11px] text-slate-900"
-                      >
-                        <option value="TUITION">Tuition</option>
-                        <option value="MATERIALS">Study Materials</option>
-                        <option value="EXAMINATION">Examinations</option>
-                        <option value="ADMISSION">Admission</option>
-                        <option value="LAB">Lab / Tech</option>
-                        <option value="OTHER">Other</option>
-                      </select>
-                      <div className="relative w-28">
-                        <span className="absolute left-2 top-1/2 -translate-y-1/2 text-slate-400 font-bold">₹</span>
-                        <input
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          placeholder="Amount"
-                          value={comp.amount}
-                          onChange={(e) => {
-                            const updated = [...structureForm.components];
-                            updated[idx].amount = parseFloat(e.target.value) || 0;
-                            const newTotal = updated.reduce((s, c) => s + (Number(c.amount) || 0), 0);
-                            setStructureForm({ ...structureForm, components: updated, amount: newTotal });
-                          }}
-                          className="w-full pl-6 pr-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-900"
-                        />
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const updated = structureForm.components.filter((_, i) => i !== idx);
-                          const newTotal = updated.reduce((s, c) => s + (Number(c.amount) || 0), 0);
-                          setStructureForm({ ...structureForm, components: updated, amount: newTotal });
-                        }}
-                        className="p-1 rounded-lg text-rose-600 hover:bg-rose-50"
-                        title="Remove component"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Auto Calculated Sum */}
-                <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-xs font-bold text-slate-900">
-                  <span>Total Calculated Fee Amount:</span>
-                  <span className="text-base font-black text-emerald-800">
+              <div className="flex items-center gap-3 shrink-0">
+                <div className="hidden sm:block text-right px-4 py-1.5 rounded-2xl bg-white/15 border border-white/20">
+                  <span className="text-[10px] uppercase font-extrabold tracking-wider text-slate-200 block">Plan Total</span>
+                  <span className="text-base font-black text-emerald-300">
                     {formatCurrency(
                       structureForm.components.reduce((sum, c) => sum + (Number(c.amount) || 0), 0) || structureForm.amount
                     )}
                   </span>
                 </div>
-              </div>
-
-              {/* Installment Schedules Builder (if Installment-based or Term-wise) */}
-              {(structureForm.frequency === 'INSTALLMENT_BASED' || structureForm.frequency === 'TERM_WISE') && (
-                <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/80 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h4 className="font-bold text-amber-900 text-xs uppercase tracking-wider flex items-center gap-1.5">
-                        <Layers className="w-4 h-4 text-amber-800" /> Installment Schedules
-                      </h4>
-                      <p className="text-[11px] text-amber-800">
-                        Define scheduled payments (e.g. 2 terms or 3 milestone installments).
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const nextNo = structureForm.installments.length + 1;
-                        setStructureForm({
-                          ...structureForm,
-                          installments: [
-                            ...structureForm.installments,
-                            {
-                              installmentNo: nextNo,
-                              label: `Installment ${nextNo}`,
-                              amount: Math.round(structureForm.amount / (nextNo || 1)),
-                              dueOffsetDays: (nextNo - 1) * 90,
-                            },
-                          ],
-                        });
-                      }}
-                      className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-200/60 hover:bg-amber-300 text-amber-900 border border-amber-300 transition-all flex items-center gap-1"
-                    >
-                      <Plus className="w-3.5 h-3.5" /> Add Installment
-                    </button>
-                  </div>
-
-                  <div className="space-y-2">
-                    {structureForm.installments.map((inst, idx) => (
-                      <div key={idx} className="flex items-center gap-2 bg-white p-2 rounded-xl border border-amber-200">
-                        <span className="font-bold text-amber-900 w-6">#{inst.installmentNo}</span>
-                        <input
-                          type="text"
-                          placeholder="Label (e.g., 1st Term at Admission)"
-                          value={inst.label}
-                          onChange={(e) => {
-                            const updated = [...structureForm.installments];
-                            updated[idx].label = e.target.value;
-                            setStructureForm({ ...structureForm, installments: updated });
-                          }}
-                          className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-900"
-                        />
-                        <div className="relative w-28">
-                          <span className="absolute left-2 top-1/2 -translate-y-1/2 text-slate-400 font-bold">₹</span>
-                          <input
-                            type="number"
-                            min="0"
-                            placeholder="Amount"
-                            value={inst.amount}
-                            onChange={(e) => {
-                              const updated = [...structureForm.installments];
-                              updated[idx].amount = parseFloat(e.target.value) || 0;
-                              setStructureForm({ ...structureForm, installments: updated });
-                            }}
-                            className="w-full pl-6 pr-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-900"
-                          />
-                        </div>
-                        <input
-                          type="number"
-                          placeholder="Offset (Days)"
-                          title="Days after admission"
-                          value={inst.dueOffsetDays || 0}
-                          onChange={(e) => {
-                            const updated = [...structureForm.installments];
-                            updated[idx].dueOffsetDays = parseInt(e.target.value) || 0;
-                            setStructureForm({ ...structureForm, installments: updated });
-                          }}
-                          className="w-20 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs text-center text-slate-900"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const updated = structureForm.installments.filter((_, i) => i !== idx);
-                            setStructureForm({ ...structureForm, installments: updated });
-                          }}
-                          className="p-1 rounded-lg text-rose-600 hover:bg-rose-50"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Description */}
-              <div>
-                <label className="block text-blue-600 font-medium mb-1">Description & Academy Notes</label>
-                <textarea
-                  rows={2}
-                  placeholder="Includes laboratory access, mock exam evaluations, and doubt clearing sessions..."
-                  value={structureForm.description}
-                  onChange={(e) => setStructureForm({ ...structureForm, description: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 focus:ring-2 focus:ring-slate-400"
-                />
-              </div>
-
-              {/* Modal Actions */}
-              <div className="pt-3 flex items-center justify-end gap-3 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => {
                     setShowCreateStructureModal(false);
                     setEditingStructure(null);
                   }}
-                  className="px-4 py-2 rounded-xl text-slate-500 hover:bg-slate-50"
+                  className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
                 >
-                  Cancel
+                  <X className="w-5 h-5" />
                 </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2.5 rounded-xl font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm flex items-center gap-1.5 transition-all"
-                >
-                  <Check className="w-4 h-4" />
-                  {editingStructure ? 'Update Fee Structure' : 'Save Fee Structure'}
-                </button>
+              </div>
+            </div>
+
+            <form onSubmit={handleSaveStructure} className="flex-1 flex flex-col min-h-0 text-sm">
+              {/* 2-Column Scrollable Studio Body */}
+              <div className="flex-1 overflow-y-auto p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                {/* LEFT COLUMN: Plan Identity & Billing Cycle */}
+                <div className="lg:col-span-5 space-y-4">
+                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                    <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                      <Building2 className="w-4 h-4 text-blue-600" /> 1. Plan Identity &amp; Scope
+                    </h4>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-800 mb-1.5">
+                        Fee Structure Name <span className="text-rose-600">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g., Class 10 Board Comprehensive Package"
+                        value={structureForm.name}
+                        onChange={(e) => setStructureForm({ ...structureForm, name: e.target.value })}
+                        className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 font-semibold focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-800 mb-1.5">Academic Year</label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="2026-2027"
+                          value={structureForm.academicYear}
+                          onChange={(e) => setStructureForm({ ...structureForm, academicYear: e.target.value })}
+                          className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-800 mb-1.5">Default Due Day</label>
+                        <input
+                          type="number"
+                          min="1"
+                          max="31"
+                          placeholder="10"
+                          value={structureForm.dueDay}
+                          onChange={(e) => setStructureForm({ ...structureForm, dueDay: parseInt(e.target.value) || 10 })}
+                          className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-800 mb-1.5">Class / Grade</label>
+                        <input
+                          type="text"
+                          placeholder="e.g., Class 10"
+                          value={structureForm.classGrade}
+                          onChange={(e) => setStructureForm({ ...structureForm, classGrade: e.target.value })}
+                          className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-800 mb-1.5">Course / Stream</label>
+                        <input
+                          type="text"
+                          placeholder="e.g., Science & Math"
+                          value={structureForm.courseName}
+                          onChange={(e) => setStructureForm({ ...structureForm, courseName: e.target.value })}
+                          className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-800 mb-1.5">Applicable Batch</label>
+                      <select
+                        value={structureForm.batchId}
+                        onChange={(e) => setStructureForm({ ...structureForm, batchId: e.target.value })}
+                        className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 font-semibold focus:border-blue-500 focus:outline-none"
+                      >
+                        <option value="">Institute-Wide (All Batches)</option>
+                        {batches.map((b) => (
+                          <option key={b.id} value={b.id}>
+                            {b.name} ({b.academicYear})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Visual Billing Frequency Pill Selector */}
+                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                    <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                      2. Billing Frequency <span className="text-rose-600">*</span>
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      {[
+                        { value: 'MONTHLY', label: 'Monthly' },
+                        { value: 'QUARTERLY', label: 'Quarterly' },
+                        { value: 'TERM_WISE', label: 'Term-wise' },
+                        { value: 'ANNUAL', label: 'Annual' },
+                        { value: 'COURSE_BASED', label: 'Course Package' },
+                        { value: 'INSTALLMENT_BASED', label: 'Installments' },
+                        { value: 'ONE_TIME', label: 'One-Time' },
+                      ].map((freq) => (
+                        <button
+                          key={freq.value}
+                          type="button"
+                          onClick={() => setStructureForm({ ...structureForm, frequency: freq.value })}
+                          className={`px-3 py-2 rounded-xl text-xs font-bold border text-left transition cursor-pointer ${
+                            structureForm.frequency === freq.value
+                              ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+                              : 'bg-white text-slate-700 border-slate-200 hover:border-blue-300'
+                          }`}
+                        >
+                          {freq.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1.5">Description &amp; Academy Notes</label>
+                    <textarea
+                      rows={2}
+                      placeholder="Includes laboratory access, mock exam evaluations, and doubt clearing sessions..."
+                      value={structureForm.description}
+                      onChange={(e) => setStructureForm({ ...structureForm, description: e.target.value })}
+                      className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                {/* RIGHT COLUMN: Configurable Fee Components & Installment Builder */}
+                <div className="lg:col-span-7 space-y-4">
+                  <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div>
+                        <h4 className="font-extrabold text-slate-900 text-xs uppercase tracking-wider flex items-center gap-1.5">
+                          <BookOpen className="w-4 h-4 text-blue-600" /> 3. Itemized Fee Components
+                        </h4>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          Breakdown shown on student invoices and official receipts.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setStructureForm({
+                            ...structureForm,
+                            components: [
+                              ...structureForm.components,
+                              { name: 'Special Coaching', amount: 1000, category: 'OTHER' },
+                            ],
+                          });
+                        }}
+                        className="px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition-all flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
+                      >
+                        <Plus className="w-4 h-4" /> Add Component
+                      </button>
+                    </div>
+
+                    {/* Quick Preset Buttons */}
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-xs text-slate-500 font-bold">Quick Add:</span>
+                      {[
+                        { label: '+ Tuition', match: 'Tuition', item: { name: 'Tuition & Lectures', amount: 3000, category: 'TUITION' } },
+                        { label: '+ Study Materials', match: 'Material', item: { name: 'Study Materials & Books', amount: 500, category: 'MATERIALS' } },
+                        { label: '+ Test Series', match: 'Test', item: { name: 'Test Series & Exams', amount: 500, category: 'EXAMINATION' } },
+                        { label: '+ Registration', match: 'Registration', item: { name: 'Registration & Kit', amount: 1000, category: 'ADMISSION' } },
+                      ].map((preset) => (
+                        <button
+                          key={preset.label}
+                          type="button"
+                          onClick={() => {
+                            if (!structureForm.components.some((c) => c.name.includes(preset.match))) {
+                              const updated = [...structureForm.components, preset.item];
+                              const newTotal = updated.reduce((s, c) => s + (Number(c.amount) || 0), 0);
+                              setStructureForm({ ...structureForm, components: updated, amount: newTotal });
+                            }
+                          }}
+                          className="px-3 py-1 rounded-full bg-white border border-slate-300 text-xs font-bold text-blue-700 hover:bg-blue-50 transition-colors cursor-pointer"
+                        >
+                          {preset.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Full-Height Component Rows */}
+                    <div className="space-y-2.5">
+                      {structureForm.components.map((comp, idx) => (
+                        <div key={idx} className="flex flex-col sm:flex-row sm:items-center gap-2 bg-white p-2.5 rounded-xl border border-slate-200 shadow-2xs">
+                          <input
+                            type="text"
+                            placeholder="Component Name (e.g., Tuition)"
+                            value={comp.name}
+                            onChange={(e) => {
+                              const updated = [...structureForm.components];
+                              updated[idx].name = e.target.value;
+                              setStructureForm({ ...structureForm, components: updated });
+                            }}
+                            className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm font-semibold text-slate-900 focus:border-blue-500 focus:outline-none"
+                          />
+                          <div className="flex items-center gap-2">
+                            <select
+                              value={comp.category || 'OTHER'}
+                              onChange={(e) => {
+                                const updated = [...structureForm.components];
+                                updated[idx].category = e.target.value;
+                                setStructureForm({ ...structureForm, components: updated });
+                              }}
+                              className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-xs font-semibold text-slate-900"
+                            >
+                              <option value="TUITION">Tuition</option>
+                              <option value="MATERIALS">Study Materials</option>
+                              <option value="EXAMINATION">Examinations</option>
+                              <option value="ADMISSION">Admission</option>
+                              <option value="LAB">Lab / Tech</option>
+                              <option value="OTHER">Other</option>
+                            </select>
+                            <div className="relative w-32">
+                              <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500 font-bold text-sm">₹</span>
+                              <input
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                placeholder="Amount"
+                                value={comp.amount}
+                                onChange={(e) => {
+                                  const updated = [...structureForm.components];
+                                  updated[idx].amount = parseFloat(e.target.value) || 0;
+                                  const newTotal = updated.reduce((s, c) => s + (Number(c.amount) || 0), 0);
+                                  setStructureForm({ ...structureForm, components: updated, amount: newTotal });
+                                }}
+                                className="w-full pl-7 pr-2.5 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-black text-slate-900"
+                              />
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const updated = structureForm.components.filter((_, i) => i !== idx);
+                                const newTotal = updated.reduce((s, c) => s + (Number(c.amount) || 0), 0);
+                                setStructureForm({ ...structureForm, components: updated, amount: newTotal });
+                              }}
+                              className="p-2 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer"
+                              title="Remove component"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Dark Live Total Summary Strip */}
+                    <div className="p-4 rounded-2xl bg-slate-900 text-white flex items-center justify-between">
+                      <div>
+                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-300 block">
+                          Calculated Plan Total
+                        </span>
+                        <span className="text-xs text-slate-400">
+                          {structureForm.components.length} itemized component{structureForm.components.length === 1 ? '' : 's'}
+                        </span>
+                      </div>
+                      <span className="text-xl font-black text-emerald-300">
+                        {formatCurrency(
+                          structureForm.components.reduce((sum, c) => sum + (Number(c.amount) || 0), 0) || structureForm.amount
+                        )}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Installment Schedules Builder (if Installment-based or Term-wise) */}
+                  {(structureForm.frequency === 'INSTALLMENT_BASED' || structureForm.frequency === 'TERM_WISE') && (
+                    <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <h4 className="font-extrabold text-amber-900 text-xs uppercase tracking-wider flex items-center gap-1.5">
+                            <Layers className="w-4 h-4 text-amber-800" /> Installment Schedules
+                          </h4>
+                          <p className="text-xs text-amber-800">
+                            Define milestone payments (e.g. 2 terms or 3 installments).
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextNo = structureForm.installments.length + 1;
+                            setStructureForm({
+                              ...structureForm,
+                              installments: [
+                                ...structureForm.installments,
+                                {
+                                  installmentNo: nextNo,
+                                  label: `Installment ${nextNo}`,
+                                  amount: Math.round(structureForm.amount / (nextNo || 1)),
+                                  dueOffsetDays: (nextNo - 1) * 90,
+                                },
+                              ],
+                            });
+                          }}
+                          className="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-200/70 hover:bg-amber-300 text-amber-950 border border-amber-300 transition-all flex items-center gap-1 cursor-pointer"
+                        >
+                          <Plus className="w-3.5 h-3.5" /> Add Installment
+                        </button>
+                      </div>
+
+                      <div className="space-y-2">
+                        {structureForm.installments.map((inst, idx) => (
+                          <div key={idx} className="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-amber-200">
+                            <span className="font-black text-amber-900 w-7 text-xs">#{inst.installmentNo}</span>
+                            <input
+                              type="text"
+                              placeholder="Label (e.g., 1st Term at Admission)"
+                              value={inst.label}
+                              onChange={(e) => {
+                                const updated = [...structureForm.installments];
+                                updated[idx].label = e.target.value;
+                                setStructureForm({ ...structureForm, installments: updated });
+                              }}
+                              className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-sm text-slate-900"
+                            />
+                            <div className="relative w-28">
+                              <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs">₹</span>
+                              <input
+                                type="number"
+                                min="0"
+                                placeholder="Amount"
+                                value={inst.amount}
+                                onChange={(e) => {
+                                  const updated = [...structureForm.installments];
+                                  updated[idx].amount = parseFloat(e.target.value) || 0;
+                                  setStructureForm({ ...structureForm, installments: updated });
+                                }}
+                                className="w-full pl-6 pr-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-sm font-bold text-slate-900"
+                              />
+                            </div>
+                            <input
+                              type="number"
+                              placeholder="Days"
+                              title="Days after admission"
+                              value={inst.dueOffsetDays || 0}
+                              onChange={(e) => {
+                                const updated = [...structureForm.installments];
+                                updated[idx].dueOffsetDays = parseInt(e.target.value) || 0;
+                                setStructureForm({ ...structureForm, installments: updated });
+                              }}
+                              className="w-20 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-sm text-center text-slate-900"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const updated = structureForm.installments.filter((_, i) => i !== idx);
+                                setStructureForm({ ...structureForm, installments: updated });
+                              }}
+                              className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Sticky Modal Footer */}
+              <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3 shrink-0">
+                <div className="text-xs sm:text-sm font-bold text-slate-600">
+                  {structureForm.components.length} component{structureForm.components.length === 1 ? '' : 's'} •{' '}
+                  <span className="text-emerald-700 font-black">
+                    {formatCurrency(
+                      structureForm.components.reduce((sum, c) => sum + (Number(c.amount) || 0), 0) || structureForm.amount
+                    )}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowCreateStructureModal(false);
+                      setEditingStructure(null);
+                    }}
+                    className="px-4 py-2.5 rounded-xl text-sm text-slate-600 font-bold hover:bg-slate-200/70 transition cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-5 py-2.5 rounded-xl text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm flex items-center gap-1.5 transition-all cursor-pointer"
+                  >
+                    <Check className="w-4 h-4" />
+                    {editingStructure ? 'Update Fee Structure' : 'Save Fee Structure'}
+                  </button>
+                </div>
               </div>
             </form>
           </div>
@@ -2065,153 +2639,130 @@ export const FeesManagement: React.FC = () => {
       )}
 
       {/* ========================================================================= */}
-      {/* MODAL 4: ASSIGN FEE TO INDIVIDUAL STUDENT */}
+      {/* MODAL 4: ASSIGN FEE TO INDIVIDUAL STUDENT (2-COLUMN INVOICE PREVIEW) */}
       {/* ========================================================================= */}
       {showAssignModal && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-lg p-6 space-y-4 shadow-2xl my-8">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5">
+          <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+            {/* Sticky Dark Header */}
+            <div className={`px-6 py-4 bg-gradient-to-r ${theme.darkBgGradient} text-white flex items-center justify-between gap-3 shrink-0`}>
               <div>
-                <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                  <Plus className="w-5 h-5 text-slate-500" /> Assign Fee to Student
+                <h3 className="text-lg sm:text-xl font-black flex items-center gap-2">
+                  <Plus className="w-5 h-5 text-emerald-300" /> Assign Fee to Student
                 </h3>
-                <p className="text-xs text-slate-400">
-                  Generate tuition fee obligations with live component breakdown, scholarships & concessions.
+                <p className="text-xs sm:text-sm text-slate-200/90 mt-0.5">
+                  Generate tuition fee obligations with live component breakdown, scholarships &amp; concessions.
                 </p>
               </div>
               <button
+                type="button"
                 onClick={() => {
                   setShowAssignModal(false);
                   setSelectedStructureForAssign(null);
                 }}
-                className="text-slate-400 hover:text-slate-900"
+                className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleAssignIndividual} className="space-y-4 text-xs">
-              {/* Select Student */}
-              <div>
-                <label className="block text-blue-600 font-medium mb-1">
-                  Select Student <span className="text-rose-600">*</span>
-                </label>
-                <select
-                  required
-                  value={newAssignment.studentId}
-                  onChange={(e) => setNewAssignment({ ...newAssignment, studentId: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 font-medium focus:ring-2 focus:ring-slate-400"
-                >
-                  <option value="">Select Student...</option>
-                  {students.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.firstName} {s.lastName} (Adm: {s.admissionNumber})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Select Fee Structure with Empty State Protection */}
-              <div>
-                <label className="block text-blue-600 font-medium mb-1">
-                  Fee Structure Template <span className="text-rose-600">*</span>
-                </label>
-
-                {loadingStructures ? (
-                  <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-center text-slate-400 animate-pulse">
-                    Loading fee structures...
-                  </div>
-                ) : feeStructures.length === 0 ? (
-                  <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-2">
-                    <div className="flex items-center gap-2 font-bold text-amber-800">
-                      <AlertCircle className="w-4 h-4 text-amber-700 shrink-0" />
-                      No Fee Structures Configured Yet
-                    </div>
-                    <p className="text-slate-500">
-                      There are currently no active fee structure templates in this institute. You need to create at least one fee structure before assigning fees.
-                    </p>
-                    {isAdmin && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowAssignModal(false);
-                          openCreateStructureModal();
-                        }}
-                        className="mt-1 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm inline-flex items-center gap-1.5 transition-all"
-                      >
-                        <Plus className="w-3.5 h-3.5" /> Create Fee Structure Now ↗
-                      </button>
-                    )}
-                  </div>
-                ) : (
-                  <>
+            <form onSubmit={handleAssignIndividual} className="flex-1 flex flex-col min-h-0 text-sm">
+              <div className="flex-1 overflow-y-auto p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                {/* LEFT COLUMN: Assignment Form Controls */}
+                <div className="lg:col-span-7 space-y-4">
+                  {/* Select Student */}
+                  <div>
+                    <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
+                      1. Select Student <span className="text-rose-600">*</span>
+                    </label>
                     <select
                       required
-                      value={newAssignment.feeStructureId}
-                      onChange={(e) => onSelectStructureForAssign(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 font-semibold focus:ring-2 focus:ring-slate-400"
+                      value={newAssignment.studentId}
+                      onChange={(e) => setNewAssignment({ ...newAssignment, studentId: e.target.value })}
+                      className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 font-semibold focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
                     >
-                      <option value="">Select Fee Structure...</option>
-                      {feeStructures
-                        .filter((fs) => fs.isActive)
-                        .map((fs) => (
-                          <option key={fs.id} value={fs.id}>
-                            {fs.classGrade ? `[${fs.classGrade}] ` : ''}{fs.name} — ₹{fs.amount} ({fs.frequency?.replace('_', ' ')}) {fs.batch ? '• ' + fs.batch.name : '• Institute-wide'}
-                          </option>
-                        ))}
-                    </select>
-
-                    <div className="flex items-center justify-between mt-1.5 text-[11px] text-slate-400">
-                      <span>Fee for a different class (e.g. Class 6, 7, 8)?</span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowAssignModal(false);
-                          openCreateStructureModal();
-                        }}
-                        className="text-blue-600 font-bold hover:underline inline-flex items-center gap-0.5"
-                      >
-                        + Create Structure for Class ↗
-                      </button>
-                    </div>
-                  </>
-                )}
-              </div>
-
-              {/* Dynamic Component Breakdown & Installment Selector when Structure is Selected */}
-              {selectedStructureForAssign && (
-                <div className="space-y-3">
-                  {/* Itemized Component Table */}
-                  <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2">
-                    <div className="flex items-center justify-between text-xs font-bold text-slate-900">
-                      <span>Itemized Fee Components</span>
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-200/50 text-blue-600 font-semibold uppercase">
-                        {selectedStructureForAssign.frequency?.replace('_', ' ')}
-                      </span>
-                    </div>
-
-                    <div className="space-y-1.5 divide-y divide-slate-100 pt-1">
-                      {newAssignment.components.map((comp, idx) => (
-                        <div key={idx} className="pt-1.5 flex items-center justify-between text-xs text-blue-600">
-                          <span className="flex items-center gap-1.5">
-                            <span className="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-                            {comp.name}
-                          </span>
-                          <span className="font-semibold">{formatCurrency(comp.amount)}</span>
-                        </div>
+                      <option value="">Select Student...</option>
+                      {students.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.firstName} {s.lastName} (Adm: {s.admissionNumber})
+                        </option>
                       ))}
-                    </div>
+                    </select>
+                  </div>
 
-                    <div className="pt-2 border-t border-slate-200 flex items-center justify-between font-bold text-xs text-slate-900">
-                      <span>Base Template Fee:</span>
-                      <span className="text-emerald-800">{formatCurrency(newAssignment.baseAmount)}</span>
-                    </div>
+                  {/* Select Fee Structure with Empty State Protection */}
+                  <div>
+                    <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
+                      2. Fee Structure Template <span className="text-rose-600">*</span>
+                    </label>
+
+                    {loadingStructures ? (
+                      <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl text-center text-sm text-slate-400 animate-pulse">
+                        Loading fee structures...
+                      </div>
+                    ) : feeStructures.length === 0 ? (
+                      <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 space-y-2.5">
+                        <div className="flex items-center gap-2 text-sm font-extrabold text-amber-900">
+                          <AlertCircle className="w-4 h-4 text-amber-700 shrink-0" />
+                          No Fee Structures Configured Yet
+                        </div>
+                        <p className="text-xs text-slate-600 leading-relaxed">
+                          Create an active fee structure template first so you can assign itemized dues to students.
+                        </p>
+                        {isAdmin && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowAssignModal(false);
+                              openCreateStructureModal();
+                            }}
+                            className="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm inline-flex items-center gap-1.5 transition-all cursor-pointer"
+                          >
+                            <Plus className="w-4 h-4" /> Create Fee Structure Now
+                          </button>
+                        )}
+                      </div>
+                    ) : (
+                      <>
+                        <select
+                          required
+                          value={newAssignment.feeStructureId}
+                          onChange={(e) => onSelectStructureForAssign(e.target.value)}
+                          className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 font-semibold focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none"
+                        >
+                          <option value="">Select Fee Structure...</option>
+                          {feeStructures
+                            .filter((fs) => fs.isActive)
+                            .map((fs) => (
+                              <option key={fs.id} value={fs.id}>
+                                {fs.classGrade ? `[${fs.classGrade}] ` : ''}{fs.name} — ₹{fs.amount} ({fs.frequency?.replace('_', ' ')}) {fs.batch ? '• ' + fs.batch.name : '• Institute-wide'}
+                              </option>
+                            ))}
+                        </select>
+
+                        <div className="flex items-center justify-between mt-1.5 text-xs text-slate-500">
+                          <span>Need a custom plan for another class?</span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowAssignModal(false);
+                              openCreateStructureModal();
+                            }}
+                            className="text-blue-600 font-bold hover:underline cursor-pointer"
+                          >
+                            + Create New Plan
+                          </button>
+                        </div>
+                      </>
+                    )}
                   </div>
 
                   {/* Installment Selector if Structure has Installments */}
-                  {Array.isArray(selectedStructureForAssign.installmentsJson) && selectedStructureForAssign.installmentsJson.length > 0 && (
+                  {selectedStructureForAssign && Array.isArray(selectedStructureForAssign.installmentsJson) && selectedStructureForAssign.installmentsJson.length > 0 && (
                     <div>
-                      <label className="block text-blue-600 font-medium mb-1">Select Scheduled Installment</label>
+                      <label className="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
+                        Select Scheduled Installment
+                      </label>
                       <select
                         value={newAssignment.installmentNo || ''}
                         onChange={(e) => {
@@ -2233,7 +2784,7 @@ export const FeesManagement: React.FC = () => {
                             });
                           }
                         }}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 focus:ring-2 focus:ring-slate-400"
+                        className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 font-semibold focus:border-blue-500 focus:outline-none"
                       >
                         <option value="">Full Course Fee (All Installments Combined)</option>
                         {selectedStructureForAssign.installmentsJson.map((inst: any) => (
@@ -2244,109 +2795,208 @@ export const FeesManagement: React.FC = () => {
                       </select>
                     </div>
                   )}
-                </div>
-              )}
 
-              {/* Term Label & Academic Year */}
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-blue-600 font-medium mb-1">
-                    Term / Invoice Label <span className="text-rose-600">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g., November 2026 or Term 1"
-                    value={newAssignment.termLabel}
-                    onChange={(e) => setNewAssignment({ ...newAssignment, termLabel: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 focus:ring-2 focus:ring-slate-400"
-                  />
+                  {/* Term Label & Due Date */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-800 mb-1.5">
+                        Term / Invoice Label <span className="text-rose-600">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g., November 2026 or Term 1"
+                        value={newAssignment.termLabel}
+                        onChange={(e) => setNewAssignment({ ...newAssignment, termLabel: e.target.value })}
+                        className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 font-medium focus:border-blue-500 focus:outline-none"
+                      />
+                      <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
+                        {['Term 1', 'Monthly Fee', 'Full Course'].map((lbl) => (
+                          <button
+                            key={lbl}
+                            type="button"
+                            onClick={() => setNewAssignment({ ...newAssignment, termLabel: lbl })}
+                            className="px-2.5 py-0.5 rounded-full bg-slate-100 hover:bg-blue-50 text-[11px] font-bold text-slate-600 hover:text-blue-700 border border-slate-200 cursor-pointer"
+                          >
+                            {lbl}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-800 mb-1.5">Due Date</label>
+                      <input
+                        type="date"
+                        required
+                        value={newAssignment.dueDate}
+                        onChange={(e) => setNewAssignment({ ...newAssignment, dueDate: e.target.value })}
+                        className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 font-medium focus:border-blue-500 focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Student Concession / Scholarship & Mandatory Reason */}
+                  <div className="space-y-2.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-800 mb-1.5">
+                          Concession / Scholarship (₹)
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          max={newAssignment.baseAmount || 999999}
+                          step="0.01"
+                          value={newAssignment.discountAmount}
+                          onChange={(e) => setNewAssignment({ ...newAssignment, discountAmount: parseFloat(e.target.value) || 0 })}
+                          className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 font-bold focus:border-blue-500 focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-800 mb-1.5">
+                          Discount Reason {newAssignment.discountAmount > 0 ? <span className="text-rose-600 font-bold">* (Required)</span> : '(Optional)'}
+                        </label>
+                        <input
+                          type="text"
+                          required={newAssignment.discountAmount > 0}
+                          placeholder={newAssignment.discountAmount > 0 ? "e.g., Merit scholarship" : "Reason if discount applied"}
+                          value={newAssignment.discountReason}
+                          onChange={(e) => setNewAssignment({ ...newAssignment, discountReason: e.target.value })}
+                          className={`w-full bg-slate-50 border rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none ${
+                            newAssignment.discountAmount > 0 && !newAssignment.discountReason.trim()
+                              ? 'border-rose-400 bg-rose-50/30'
+                              : 'border-slate-300'
+                          }`}
+                        />
+                      </div>
+                    </div>
+
+                    {newAssignment.baseAmount > 0 && (
+                      <div className="flex items-center gap-1.5 flex-wrap text-xs">
+                        <span className="text-slate-500 font-bold">Quick Concession:</span>
+                        {[
+                          { label: 'None', amt: 0, reason: '' },
+                          { label: '₹500', amt: Math.min(500, newAssignment.baseAmount), reason: 'Fee Concession' },
+                          { label: '10% Merit', amt: Math.round(newAssignment.baseAmount * 0.1), reason: '10% Merit Scholarship' },
+                          { label: '25% Waiver', amt: Math.round(newAssignment.baseAmount * 0.25), reason: '25% Financial Aid Waiver' },
+                        ].map((preset) => (
+                          <button
+                            key={preset.label}
+                            type="button"
+                            onClick={() =>
+                              setNewAssignment({
+                                ...newAssignment,
+                                discountAmount: preset.amt,
+                                discountReason: preset.amt > 0 ? newAssignment.discountReason || preset.reason : '',
+                              })
+                            }
+                            className="px-3 py-1 rounded-full bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 font-bold transition cursor-pointer"
+                          >
+                            {preset.label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-blue-600 font-medium mb-1">Due Date</label>
-                  <input
-                    type="date"
-                    required
-                    value={newAssignment.dueDate}
-                    onChange={(e) => setNewAssignment({ ...newAssignment, dueDate: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 focus:ring-2 focus:ring-slate-400"
-                  />
+
+                {/* RIGHT COLUMN: Live Student Fee Slip Preview */}
+                <div className="lg:col-span-5">
+                  <div className="p-5 rounded-3xl bg-slate-900 text-white h-full flex flex-col justify-between space-y-5 shadow-inner">
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                        <span className="text-xs font-extrabold uppercase tracking-wider text-blue-300 flex items-center gap-1.5">
+                          <Receipt className="w-4 h-4" /> Live Fee Slip Preview
+                        </span>
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-slate-200">
+                          Draft Obligation
+                        </span>
+                      </div>
+
+                      {/* Student Summary */}
+                      <div className="p-3.5 rounded-2xl bg-white/10 border border-white/10 space-y-1">
+                        <span className="text-[10px] uppercase font-bold text-slate-400 block">Student</span>
+                        {(() => {
+                          const st = students.find((s) => s.id === newAssignment.studentId);
+                          return st ? (
+                            <div className="text-sm font-black text-white">
+                              {st.firstName} {st.lastName}{' '}
+                              <span className="text-xs font-mono text-blue-300">({st.admissionNumber})</span>
+                            </div>
+                          ) : (
+                            <div className="text-xs text-slate-400 italic">No student selected yet</div>
+                          );
+                        })()}
+                      </div>
+
+                      {/* Itemized Components */}
+                      {selectedStructureForAssign ? (
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between text-xs font-bold text-slate-300">
+                            <span>{selectedStructureForAssign.name}</span>
+                            <span className="text-[10px] uppercase px-2 py-0.5 rounded bg-white/10 text-blue-200">
+                              {selectedStructureForAssign.frequency?.replace('_', ' ')}
+                            </span>
+                          </div>
+                          <div className="space-y-1.5 pt-1 border-t border-white/10">
+                            {newAssignment.components.map((comp, idx) => (
+                              <div key={idx} className="flex items-center justify-between text-xs text-slate-300">
+                                <span>{comp.name}</span>
+                                <span className="font-bold text-white">{formatCurrency(comp.amount)}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="p-4 rounded-2xl border border-dashed border-white/15 text-center text-xs text-slate-400">
+                          Select a Fee Structure template on the left to preview itemized breakdown &amp; net payable amount.
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Bottom Net Payable Box */}
+                    <div className="pt-4 border-t border-white/15 space-y-2">
+                      <div className="flex items-center justify-between text-xs text-slate-300">
+                        <span>Base Template Fee</span>
+                        <span className="font-bold">{formatCurrency(newAssignment.baseAmount)}</span>
+                      </div>
+                      {newAssignment.discountAmount > 0 && (
+                        <div className="flex items-center justify-between text-xs text-emerald-300">
+                          <span>Concession / Scholarship</span>
+                          <span className="font-bold">− {formatCurrency(newAssignment.discountAmount)}</span>
+                        </div>
+                      )}
+                      <div className="p-3.5 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-between mt-2">
+                        <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-200">
+                          Net Payable
+                        </span>
+                        <span className="text-xl font-black text-emerald-300">
+                          {formatCurrency(Math.max(0, newAssignment.baseAmount - newAssignment.discountAmount))}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              {/* Student Concession / Scholarship & Mandatory Reason */}
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-blue-600 font-medium mb-1">
-                    Concession / Scholarship (₹)
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    max={newAssignment.baseAmount || 999999}
-                    step="0.01"
-                    value={newAssignment.discountAmount}
-                    onChange={(e) => setNewAssignment({ ...newAssignment, discountAmount: parseFloat(e.target.value) || 0 })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-900 focus:ring-2 focus:ring-slate-400"
-                  />
-                </div>
-                <div>
-                  <label className="block text-blue-600 font-medium mb-1">
-                    Discount Reason {newAssignment.discountAmount > 0 ? <span className="text-rose-600 font-bold">* (Required)</span> : '(Optional)'}
-                  </label>
-                  <input
-                    type="text"
-                    required={newAssignment.discountAmount > 0}
-                    placeholder={newAssignment.discountAmount > 0 ? "e.g., Merit scholarship, Sibling discount" : "Reason if discount applied"}
-                    value={newAssignment.discountReason}
-                    onChange={(e) => setNewAssignment({ ...newAssignment, discountReason: e.target.value })}
-                    className={`w-full bg-slate-50 border rounded-xl px-3 py-2 text-slate-900 focus:ring-2 focus:ring-slate-400 ${
-                      newAssignment.discountAmount > 0 && !newAssignment.discountReason.trim()
-                        ? 'border-rose-400 bg-rose-50/30'
-                        : 'border-slate-200'
-                    }`}
-                  />
-                </div>
-              </div>
-
-              {/* Live Net Payable Obligation Summary Card */}
-              {newAssignment.feeStructureId && (
-                <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between shadow-xs">
-                  <div>
-                    <span className="text-[11px] font-bold text-emerald-900 uppercase tracking-wider block">
-                      Total Net Payable Obligation
-                    </span>
-                    <span className="text-[10px] text-emerald-800">
-                      Base Fee {formatCurrency(newAssignment.baseAmount)}
-                      {newAssignment.discountAmount > 0 && ` − Concession ${formatCurrency(newAssignment.discountAmount)}`}
-                    </span>
-                  </div>
-                  <div className="text-right">
-                    <span className="text-xl font-black text-emerald-950">
-                      {formatCurrency(Math.max(0, newAssignment.baseAmount - newAssignment.discountAmount))}
-                    </span>
-                  </div>
-                </div>
-              )}
-
-              {/* Modal Actions */}
-              <div className="pt-2 flex items-center justify-end gap-3 border-t border-slate-100">
+              {/* Sticky Modal Footer */}
+              <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3 shrink-0">
                 <button
                   type="button"
                   onClick={() => {
                     setShowAssignModal(false);
                     setSelectedStructureForAssign(null);
                   }}
-                  className="px-4 py-2 rounded-xl text-slate-500 hover:bg-slate-50"
+                  className="px-4 py-2.5 rounded-xl text-sm text-slate-600 font-bold hover:bg-slate-200/70 transition cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={!newAssignment.feeStructureId || !newAssignment.studentId}
-                  className="px-5 py-2.5 rounded-xl font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
+                  className="px-5 py-2.5 rounded-xl text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Check className="w-4 h-4" /> Confirm & Assign Fee
+                  <Check className="w-4 h-4" /> Confirm &amp; Assign Fee
                 </button>
               </div>
             </form>

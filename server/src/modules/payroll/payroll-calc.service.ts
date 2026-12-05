@@ -60,6 +60,7 @@ export interface CalculationInput {
   }>;
   month: number; // 1-12
   year: number;
+  ignoreMissingAttendance?: boolean;
 }
 
 export interface CalculationResult {
@@ -199,10 +200,17 @@ export function calculateStaffMonthlyPayroll(input: CalculationInput): Calculati
   const paidLeaveDays = Math.min(onLeaveDays, 2); // Default 2 days paid leave allowance per month
   const unpaidLeaveDays = Math.max(0, onLeaveDays - paidLeaveDays);
 
-  const missingAttendanceDays = Math.max(
+  const rawMissingDays = Math.max(
     0,
     proratedDays - (workedDays + weeklyOffDays + onLeaveDays)
   );
+  const missingAttendanceDays = input.ignoreMissingAttendance ? 0 : rawMissingDays;
+
+  if (rawMissingDays > 0 && !input.ignoreMissingAttendance && workedDays === 0) {
+    warnings.push(
+      `No attendance marked in portal (${rawMissingDays} unmarked days deducted). Use "Full Salary (Ignore Unmarked Days)" if attendance was not tracked.`
+    );
+  }
 
   const totalDeductibleDays = policy.unpaidLeaveDeduction
     ? unpaidLeaveDays + missingAttendanceDays + (halfDays * policy.halfDayDeductionFactor)

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/useAuth';
-import { LogOut, Building, ShieldCheck, User as UserIcon, Building2, ChevronDown, Menu, X } from 'lucide-react';
+import { LogOut, Building, ShieldCheck, Building2, ChevronDown, Menu, X } from 'lucide-react';
 import { NotificationBell } from './NotificationBell';
 import { apiFetch, getActiveBranchId, setActiveBranchId } from '../services/api';
 import { getRoleTheme } from '../utils/roleTheme';
@@ -16,6 +16,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileMenu, isMobileMenu
   const [selectedBranchId, setSelectedBranchId] = useState<string>(() => getActiveBranchId() || 'all');
 
   const theme = getRoleTheme(user?.role);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty('--role-primary', theme.hexPrimary);
+    root.style.setProperty('--role-hover', theme.hexHover);
+    root.style.setProperty('--role-soft', theme.hexSoft);
+    root.style.setProperty('--role-text', theme.hexText);
+  }, [theme.hexPrimary, theme.hexHover, theme.hexSoft, theme.hexText]);
 
   useEffect(() => {
     if (!activeInstitute?.id || user?.role === 'STUDENT' || user?.role === 'PARENT') return;
@@ -46,29 +54,51 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileMenu, isMobileMenu
   const getRoleBadge = (role?: string) => {
     switch (role) {
       case 'SUPER_ADMIN':
-        return <span className="px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-indigo-600 text-white shadow-xs">Super Admin</span>;
+        return (
+          <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold bg-gradient-to-r from-indigo-500 to-violet-500 text-white border border-white/20 shadow-sm shadow-indigo-950/50">
+            <ShieldCheck className="w-3.5 h-3.5 text-cyan-200" />
+            Super Admin
+          </span>
+        );
       case 'ACADEMIC_ADMIN':
-        return <span className="px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">Academic Admin</span>;
+        return (
+          <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold bg-blue-500/20 text-blue-100 border border-blue-400/30">
+            Academic Admin
+          </span>
+        );
       case 'STAFF':
-        return <span className="px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-teal-50 text-teal-800 border border-teal-200">Staff</span>;
+        return (
+          <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold bg-teal-500/20 text-teal-100 border border-teal-400/30">
+            Staff
+          </span>
+        );
       case 'PARENT':
-        return <span className="px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">Parent</span>;
+        return (
+          <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold bg-rose-500/20 text-rose-100 border border-rose-400/30">
+            Parent
+          </span>
+        );
       case 'STUDENT':
-        return <span className="px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-violet-50 text-violet-800 border border-violet-200">Student</span>;
+        return (
+          <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold bg-violet-500/20 text-violet-100 border border-violet-400/30">
+            Student
+          </span>
+        );
       default:
         return null;
     }
   };
 
   const defaultBranch = branches.find((b) => b.isDefault) || branches[0];
+  const userInitial = (user?.fullName?.trim()?.[0] || 'U').toUpperCase();
 
   return (
-    <header className="h-16 border-b border-slate-200/80 bg-white/95 backdrop-blur-md sticky top-0 z-40 px-3 sm:px-6 flex items-center justify-between text-slate-900 shadow-xs">
-      <div className="flex items-center gap-2 sm:gap-3">
+    <header className={`h-16 bg-gradient-to-r ${theme.darkBgGradient} border-b border-white/10 sticky top-0 z-40 px-3 sm:px-6 flex items-center justify-between text-white shadow-lg shadow-slate-950/20`}>
+      <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
         {onToggleMobileMenu && (
           <button
             onClick={onToggleMobileMenu}
-            className="lg:hidden p-2 rounded-xl text-slate-700 hover:bg-slate-100 border border-slate-200 transition-colors focus:outline-none"
+            className="lg:hidden p-2 rounded-xl text-indigo-100 hover:text-white bg-white/10 hover:bg-white/20 border border-white/15 transition-colors focus:outline-none cursor-pointer"
             aria-label={isMobileMenuOpen ? 'Close navigation drawer' : 'Open navigation drawer'}
             aria-expanded={isMobileMenuOpen}
           >
@@ -80,29 +110,34 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileMenu, isMobileMenu
           </button>
         )}
 
-        <div className={`w-9 h-9 rounded-xl bg-gradient-to-tr ${theme.darkBgGradient} flex items-center justify-center font-black text-lg text-white shadow-md shrink-0`}>
+        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-500 flex items-center justify-center font-black text-lg text-white shadow-lg shadow-indigo-500/30 ring-1 ring-white/25 shrink-0">
           T
         </div>
 
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="font-extrabold text-base tracking-tight text-slate-900">TuitionOS</span>
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex flex-col leading-tight">
+            <span className="font-extrabold text-base tracking-tight text-white">TuitionOS</span>
+            <span className="hidden sm:block text-[10px] font-semibold tracking-wider uppercase text-indigo-300/90">
+              {theme.portalTitle}
+            </span>
+          </div>
 
           {activeInstitute && (
-            <span className="hidden sm:inline-flex items-center gap-1.5 ml-1 text-xs text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-md border border-slate-200 font-medium truncate max-w-[180px] md:max-w-[260px]">
-              <Building className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+            <span className="hidden sm:inline-flex items-center gap-1.5 ml-1 text-xs text-indigo-100 bg-white/10 px-2.5 py-1 rounded-lg border border-white/15 font-medium truncate max-w-[180px] md:max-w-[260px]">
+              <Building className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
               <span className="truncate">{activeInstitute.name}</span>
-              <span className="text-slate-400 font-mono shrink-0">({activeInstitute.code})</span>
+              <span className="text-cyan-300/90 font-mono shrink-0">({activeInstitute.code})</span>
             </span>
           )}
 
           {/* Branch Selector: Single branch mode displays clean badge; Multi-branch displays selector */}
           {branches.length > 1 ? (
             <div className="relative inline-flex items-center ml-1">
-              <Building2 className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 pointer-events-none" />
+              <Building2 className="w-3.5 h-3.5 text-cyan-300 absolute left-2.5 pointer-events-none" />
               <select
                 value={selectedBranchId}
                 onChange={handleBranchChange}
-                className="pl-8 pr-7 py-1 text-xs font-bold text-indigo-600 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md focus:outline-none focus:ring-1 focus:ring-slate-500 cursor-pointer appearance-none transition"
+                className="pl-8 pr-7 py-1 text-xs font-bold text-white bg-white/10 hover:bg-white/15 border border-white/15 rounded-lg focus:outline-none focus:ring-1 focus:ring-indigo-400 cursor-pointer appearance-none transition [&>option]:text-slate-900"
                 title="Filter views by physical branch"
               >
                 <option value="all">🏢 All Branches (Consolidated)</option>
@@ -112,32 +147,34 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileMenu, isMobileMenu
                   </option>
                 ))}
               </select>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 pointer-events-none" />
+              <ChevronDown className="w-3.5 h-3.5 text-indigo-200 absolute right-2 pointer-events-none" />
             </div>
           ) : defaultBranch ? (
             <span
-              className="hidden md:inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 bg-slate-50 px-2 py-0.5 rounded border border-slate-200/60 ml-1"
+              className="hidden md:inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-200 bg-white/10 px-2.5 py-1 rounded-lg border border-white/15 ml-1"
               title="Default physical campus"
             >
-              <Building2 className="w-3 h-3 text-slate-400" /> {defaultBranch.name}
+              <Building2 className="w-3 h-3 text-cyan-300" /> {defaultBranch.name}
             </span>
           ) : null}
         </div>
       </div>
 
-      <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
         {getRoleBadge(user?.role)}
 
         <NotificationBell />
 
-        <div className="hidden md:flex items-center gap-2 text-xs text-slate-700">
-          <UserIcon className="w-3.5 h-3.5 text-slate-400" />
-          <span className="font-semibold text-slate-900">{user?.fullName}</span>
+        <div className="hidden md:flex items-center gap-2 bg-white/10 border border-white/15 rounded-xl px-2.5 py-1 text-xs">
+          <span className="w-6 h-6 rounded-lg bg-gradient-to-br from-indigo-500 to-cyan-500 text-white font-bold text-[11px] flex items-center justify-center shadow-xs">
+            {userInitial}
+          </span>
+          <span className="font-semibold text-white pr-1">{user?.fullName}</span>
         </div>
 
         <button
           onClick={logout}
-          className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-rose-600 px-2.5 sm:px-3 py-1.5 rounded-lg hover:bg-rose-50 border border-slate-200 transition-colors cursor-pointer"
+          className="flex items-center gap-1.5 text-xs font-semibold text-rose-200 hover:text-white px-2.5 sm:px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/25 transition-all cursor-pointer"
           title="Sign out"
         >
           <LogOut className="w-4 h-4" />

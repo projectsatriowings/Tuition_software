@@ -1052,3 +1052,86 @@ export async function getStudentReportCard(req: AuthenticatedRequest, res: Respo
     return res.status(500).json({ success: false, error: 'Failed to generate report card' });
   }
 }
+
+/**
+ * Stream or download an exam's question paper / syllabus attachment
+ */
+export async function getExamAttachment(req: AuthenticatedRequest, res: Response) {
+  try {
+    const instituteId = req.instituteId;
+    const { id } = req.params;
+
+    const exam = await prisma.examination.findFirst({
+      where: { id, instituteId },
+    });
+
+    if (!exam || !exam.fileUrl) {
+      return res.status(404).json({ success: false, error: 'Exam attachment not found' });
+    }
+
+    if (req.user?.role === 'STUDENT') {
+      if (!exam.isPublished) {
+        return res.status(403).json({ success: false, error: 'Forbidden: Exam is not published' });
+      }
+      const enrollment = await prisma.studentEnrollment.findFirst({
+        where: {
+          batchId: exam.batchId,
+          student: { userId: req.user.userId },
+          isActive: true,
+        },
+      });
+      if (!enrollment) {
+        return res.status(403).json({ success: false, error: 'Forbidden: You are not enrolled in this batch' });
+      }
+    } else if (req.user?.role === 'PARENT') {
+      if (!exam.isPublished) {
+        return res.status(403).json({ success: false, error: 'Forbidden: Exam is not published' });
+      }
+      const enrollment = await prisma.studentEnrollment.findFirst({
+        where: {
+          batchId: exam.batchId,
+          student: {
+            parentRelations: {
+              some: { parent: { userId: req.user.userId } },
+            },
+          },
+          isActive: true,
+        },
+      });
+      if (!enrollment) {
+        return res.status(403).json({ success: false, error: 'Forbidden: No enrolled child in this batch' });
+      }
+    } else if (req.user?.role === 'STAFF') {
+      const isAssigned = await isStaffAssignedToBatch(req, exam.batchId, prisma);
+      if (!isAssigned) {
+        return res.status(403).json({ success: false, error: 'Forbidden: You are not assigned to this batch' });
+      }
+    }
+
+    const absPath = resolveAbsolutePath(exam.fileUrl);
+    if (!absPath || !fs.existsSync(absPath)) {
+      return res.status(404).json({ success: false, error: 'Attachment file not found on server' });
+    }
+
+    const filename = exam.fileName || 'question-paper';
+    const lower = filename.toLowerCase();
+    let contentType = exam.mimeType || 'application/octet-stream';
+    if (contentType === 'application/octet-stream') {
+      if (lower.endsWith('.pdf')) contentType = 'application/pdf';
+      else if (lower.endsWith('.jpg') || lower.endsWith('.jpeg') || lower.endsWith('.jfif')) contentType = 'image/jpeg';
+      else if (lower.endsWith('.png')) contentType = 'image/png';
+      else if (lower.endsWith('.webp')) contentType = 'image/webp';
+      else if (lower.endsWith('.gif')) contentType = 'image/gif';
+      else if (lower.endsWith('.svg')) contentType = 'image/svg+xml';
+      else if (lower.endsWith('.txt')) contentType = 'text/plain; charset=utf-8';
+    }
+
+    const isDownload = req.query.download === 'true' || req.query.attachment === 'true';
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Content-Disposition', `${isDownload ? 'attachment' : 'inline'}; filename="${encodeURIComponent(filename)}"`);
+    return fs.createReadStream(absPath).pipe(res);
+  } catch (err: any) {
+    console.error('[Get Exam Attachment Error]', err);
+    return res.status(500).json({ success: false, error: 'Failed to load exam attachment' });
+  }
+}

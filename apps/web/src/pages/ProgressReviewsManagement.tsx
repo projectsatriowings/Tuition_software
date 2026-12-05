@@ -1,8 +1,11 @@
 import { markNotificationEntityAsRead } from '../services/notificationService';
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
 import { apiFetch } from '../services/api';
 import { useAuth } from '../context/useAuth';
 import { useToast } from '../context/ToastContext';
+import { getRoleTheme } from '../utils/roleTheme';
 import {
   TrendingUp,
   Star,
@@ -30,10 +33,17 @@ import {
   ChevronDown,
   ArrowLeft,
   FileText,
+  Phone,
+  Mail,
+  Briefcase,
+  GraduationCap,
+  Printer,
 } from 'lucide-react';
 
 export const ProgressReviewsManagement: React.FC = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
+  const theme = getRoleTheme(user?.role);
   const toast = useToast();
   const isParent = user?.role === 'PARENT';
   const isStudent = user?.role === 'STUDENT';
@@ -41,7 +51,6 @@ export const ProgressReviewsManagement: React.FC = () => {
 
   // Sub-tabs
   const [activeTab, setActiveTab] = useState<'progress' | 'log-report' | 'parent_inquiries' | 'inquiries'>('progress');
-  const [activeFormSection, setActiveFormSection] = useState<'all' | 'target' | 'metrics' | 'remarks'>('all');
   // Enforce role visibility
   useEffect(() => {
     if (isStudent && activeTab !== 'progress') {
@@ -59,6 +68,8 @@ export const ProgressReviewsManagement: React.FC = () => {
   const [parentFeedbacks, setParentFeedbacks] = useState<any[]>([]);
   const [feedbackFilterStatus, setFeedbackFilterStatus] = useState<string>('ALL');
   const [feedbackFilterCategory, setFeedbackFilterCategory] = useState<string>('ALL');
+  const [feedbackSearch, setFeedbackSearch] = useState<string>('');
+  const [startingParentChatId, setStartingParentChatId] = useState<string | null>(null);
   const [respondingFeedback, setRespondingFeedback] = useState<any | null>(null);
   const [staffResponseText, setStaffResponseText] = useState<string>('');
   const [staffResponseStatus, setStaffResponseStatus] = useState<'RESPONDED' | 'RESOLVED'>('RESPONDED');
@@ -114,11 +125,14 @@ export const ProgressReviewsManagement: React.FC = () => {
 
   useEffect(() => {
     loadInitialFilters();
+    if (isStaffOrAdmin) {
+      loadParentFeedbacks(true);
+    }
   }, []);
 
   useEffect(() => {
     if (activeTab === 'parent_inquiries') {
-      loadParentFeedbacks();
+      loadParentFeedbacks(false);
     } else {
       loadData();
     }
@@ -148,9 +162,9 @@ export const ProgressReviewsManagement: React.FC = () => {
     };
   }, [activeTab, feedbackFilterStatus, feedbackFilterCategory]);
 
-  async function loadParentFeedbacks() {
+  async function loadParentFeedbacks(silent = false) {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       let queryParams: string[] = [];
       if (feedbackFilterStatus && feedbackFilterStatus !== 'ALL') {
         queryParams.push(`status=${feedbackFilterStatus}`);
@@ -166,7 +180,7 @@ export const ProgressReviewsManagement: React.FC = () => {
     } catch (err) {
       console.error(err);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }
 
@@ -204,10 +218,38 @@ export const ProgressReviewsManagement: React.FC = () => {
         body: JSON.stringify({ status }),
       });
       if (res.success) {
-        await loadParentFeedbacks();
+        toast.success(`Feedback marked as ${status.toLowerCase()}`);
+        await loadParentFeedbacks(true);
       }
     } catch (err: any) {
-      alert(err.message || 'Failed to update feedback status');
+      toast.error(err.message || 'Failed to update feedback status');
+    }
+  }
+
+  async function handleStartDirectChatWithParent(fb: any) {
+    const parentUserId = fb.parent?.user?.id;
+    if (!parentUserId) {
+      toast.error('Parent account is not linked for messaging.');
+      return;
+    }
+    try {
+      setStartingParentChatId(fb.id);
+      const res = await apiFetch('/messaging/conversations', {
+        method: 'POST',
+        body: JSON.stringify({
+          recipientUserId: parentUserId,
+          studentId: fb.student?.id || null,
+          title: `Regarding ${fb.student?.firstName || 'Student'} (${fb.category})`,
+        }),
+      });
+      if (res.success) {
+        toast.success(`Opening direct chat with ${fb.parent?.user?.fullName || 'Parent'}`);
+        navigate('/messaging');
+      }
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to open chat with parent');
+    } finally {
+      setStartingParentChatId(null);
     }
   }
 
@@ -446,7 +488,6 @@ export const ProgressReviewsManagement: React.FC = () => {
     setFormImprovements(fb.improvements || '');
     setFormRecommendations(fb.recommendations || '');
     handleBatchChange(fb.batchId);
-    setActiveFormSection('all');
     setActiveTab('log-report');
   }
 
@@ -466,7 +507,6 @@ export const ProgressReviewsManagement: React.FC = () => {
     setFormRecommendations('');
     setBatchStudents([]);
     setMetricsPreview(null);
-    setActiveFormSection('all');
   }
 
   // Parent submits private inquiry/feedback
@@ -537,48 +577,205 @@ export const ProgressReviewsManagement: React.FC = () => {
     return true;
   });
 
+  const openParentFeedbackCount = parentFeedbacks.filter((fb) => fb.status === 'OPEN').length;
+  const publishedReportsCount = feedbacks.filter((f) => f.isPublished).length;
+  const draftReportsCount = feedbacks.filter((f) => !f.isPublished).length;
+
+  const handlePrintReport = (fb: any) => {
+    const win = window.open('', '_blank', 'width=820,height=720');
+    if (!win) {
+      toast.error('Please allow pop-ups to print the progress report.');
+      return;
+    }
+    const studentName = fb.student ? `${fb.student.firstName} ${fb.student.lastName}` : 'Student';
+    const admNo = fb.student?.admissionNumber || '';
+    const html = `<!doctype html>
+<html>
+<head>
+  <title>Academic Progress Report - ${studentName}</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; color: #0f172a; margin: 32px; line-height: 1.5; }
+    .header { border-bottom: 2px solid #1e3a8a; padding-bottom: 14px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: flex-end; }
+    .title { font-size: 20px; font-weight: 800; color: #0f172a; margin: 0; }
+    .sub { font-size: 12px; color: #475569; margin-top: 4px; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0; }
+    .metric { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; text-align: center; }
+    .metric-label { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #475569; }
+    .metric-val { font-size: 18px; font-weight: 800; color: #0f172a; margin-top: 4px; }
+    .box { border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; font-size: 13px; border: 1px solid #e2e8f0; background: #f8fafc; }
+    .box-label { font-size: 10px; font-weight: 800; text-transform: uppercase; margin-bottom: 4px; display: block; color: #334155; }
+    .footer { margin-top: 24px; padding-top: 12px; border-top: 1px solid #cbd5e1; font-size: 12px; color: #475569; display: flex; justify-content: space-between; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <span class="badge">${fb.periodType || 'TERM'} &bull; ${fb.termName || 'Progress Review'}</span>
+      <h1 class="title" style="margin-top:8px;">${studentName} ${admNo ? `(${admNo})` : ''}</h1>
+      <div class="sub">Batch: <strong>${fb.batch?.name || 'N/A'}</strong>${fb.subject ? ` &bull; Subject: <strong>${fb.subject.name}</strong>` : ''}</div>
+    </div>
+    <div style="text-align:right;">
+      <div class="badge" style="background:#fffbeb;color:#92400e;border-color:#fde68a;">Rating: ${fb.rating || 5} / 5 Stars</div>
+    </div>
+  </div>
+  <div class="grid3">
+    <div class="metric"><div class="metric-label">Attendance</div><div class="metric-val">${fb.attendanceRate !== null ? `${Number(fb.attendanceRate)}%` : 'N/A'}</div></div>
+    <div class="metric"><div class="metric-label">Homework</div><div class="metric-val">${fb.homeworkRate !== null ? `${Number(fb.homeworkRate)}%` : 'N/A'}</div></div>
+    <div class="metric"><div class="metric-label">Test Average</div><div class="metric-val">${fb.examAverage !== null ? `${Number(fb.examAverage)}%` : 'N/A'}</div></div>
+  </div>
+  <div class="box"><span class="box-label">Teacher Remarks & Observations</span>"${fb.remarks || ''}"</div>
+  ${fb.strengths ? `<div class="box" style="background:#ecfdf5;border-color:#a7f3d0;"><span class="box-label" style="color:#065f46;">Key Strengths</span>${fb.strengths}</div>` : ''}
+  ${fb.improvements ? `<div class="box" style="background:#fffbeb;border-color:#fde68a;"><span class="box-label" style="color:#92400e;">Growth Areas</span>${fb.improvements}</div>` : ''}
+  ${fb.recommendations ? `<div class="box" style="background:#f0f9ff;border-color:#bae6fd;"><span class="box-label" style="color:#075985;">Recommended Actions</span>${fb.recommendations}</div>` : ''}
+  <div class="footer">
+    <span>Assessed By: <strong>${fb.staff?.fullName || 'Faculty'}</strong></span>
+    <span>Date: ${new Date(fb.createdAt).toLocaleDateString('en-IN')}</span>
+  </div>
+  <script>window.onload = function() { window.print(); };</script>
+</body>
+</html>`;
+    win.document.write(html);
+    win.document.close();
+  };
+
   return (
-    <div className="space-y-6">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-black text-slate-900 flex items-center gap-2.5">
-            <TrendingUp className="w-7 h-7 text-slate-500" />
-            <span>{isStudent ? 'Academic Progress Reports' : 'Academic Progress & Parent Reviews'}</span>
-          </h1>
-          <p className="text-xs text-slate-500 mt-1">
-            {isStudent
-              ? 'Official faculty evaluations, milestone reports, and teacher observations for your academic journey'
-              : 'Teacher observations, student milestone reports, and confidential parent inquiries'}
-          </p>
+    <div className="space-y-5">
+      {/* Dark Gradient Hero Header */}
+      <div className={`bg-gradient-to-r ${theme.darkBgGradient} rounded-2xl p-5 sm:p-6 text-white shadow-lg border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4`}>
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-sky-300 shadow-lg shrink-0">
+            <TrendingUp className="w-6 h-6" />
+          </div>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+              {isStudent ? 'Academic Progress Reports' : 'Academic Progress & Parent Reviews'}
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-200/85 mt-0.5">
+              {isStudent
+                ? 'Official faculty evaluations, milestone reports, and teacher observations for your academic journey'
+                : 'Teacher observations, student milestone reports, and parent feedback inquiries'}
+            </p>
+          </div>
         </div>
 
-        {isStaffOrAdmin && activeTab === 'progress' && (
+        {isStaffOrAdmin && activeTab !== 'log-report' && (
           <button
             onClick={() => {
               resetFeedbackForm();
               setActiveTab('log-report');
             }}
-            className="flex items-center gap-2 px-4 py-2.5 bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white rounded-xl font-bold text-xs shadow-sm self-start sm:self-auto transition-all"
+            className={`flex items-center gap-2 px-4 py-2.5 ${theme.primaryBtn} border border-white/20 rounded-xl font-bold text-xs shadow-lg self-start sm:self-auto transition-all cursor-pointer shrink-0`}
           >
             <Plus className="w-4 h-4" /> Log Progress Report
           </button>
         )}
       </div>
 
+      {/* Summary KPI Strip */}
+      {isStaffOrAdmin && (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div className="bg-white rounded-2xl p-4 border border-blue-200/80 border-t-4 border-t-blue-600 shadow-sm flex items-center justify-between">
+            <div>
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-blue-800 block">Progress Reports</span>
+              <strong className="text-2xl font-black text-slate-900 mt-0.5 block">{feedbacks.length}</strong>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+              <FileText className="w-5 h-5" />
+            </div>
+          </div>
+          <div className="bg-white rounded-2xl p-4 border border-emerald-200/80 border-t-4 border-t-emerald-600 shadow-sm flex items-center justify-between">
+            <div>
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 block">Published Reports</span>
+              <strong className="text-2xl font-black text-slate-900 mt-0.5 block">{publishedReportsCount}</strong>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+              <CheckCircle2 className="w-5 h-5" />
+            </div>
+          </div>
+          <div className="bg-white rounded-2xl p-4 border border-indigo-200/80 border-t-4 border-t-indigo-600 shadow-sm flex items-center justify-between">
+            <div>
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-800 block">Draft Reports</span>
+              <strong className="text-2xl font-black text-slate-900 mt-0.5 block">{draftReportsCount}</strong>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+              <Edit3 className="w-5 h-5" />
+            </div>
+          </div>
+          <div
+            onClick={() => setActiveTab('parent_inquiries')}
+            className="bg-white rounded-2xl p-4 border border-amber-200/80 border-t-4 border-t-amber-500 shadow-sm flex items-center justify-between cursor-pointer hover:shadow-md transition"
+          >
+            <div>
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-800 block">Parent Inquiries</span>
+              <strong className="text-2xl font-black text-slate-900 mt-0.5 block">
+                {parentFeedbacks.length}
+                {openParentFeedbackCount > 0 && (
+                  <span className="text-xs font-bold text-amber-700 ml-1.5">({openParentFeedbackCount} open)</span>
+                )}
+              </strong>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+              <MessageSquare className="w-5 h-5" />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Student/Parent Summary KPI Strip */}
+      {!isStaffOrAdmin && activeTab === 'progress' && (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div className="bg-white rounded-2xl p-4 border border-violet-200/80 border-t-4 border-t-violet-600 shadow-sm flex items-center justify-between">
+            <div>
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-violet-800 block">Progress Reports</span>
+              <strong className="text-2xl font-black text-slate-900 mt-0.5 block">{feedbacks.length}</strong>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center shrink-0">
+              <FileText className="w-5 h-5" />
+            </div>
+          </div>
+          <div className="bg-white rounded-2xl p-4 border border-amber-200/80 border-t-4 border-t-amber-500 shadow-sm flex items-center justify-between">
+            <div>
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-800 block">Latest Rating</span>
+              <strong className="text-2xl font-black text-slate-900 mt-0.5 block">
+                {feedbacks[0]?.rating ? `${feedbacks[0].rating} / 5` : '—'}
+              </strong>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+              <Star className="w-5 h-5 fill-current" />
+            </div>
+          </div>
+          <div className="bg-white rounded-2xl p-4 border border-emerald-200/80 border-t-4 border-t-emerald-600 shadow-sm flex items-center justify-between">
+            <div>
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 block">Latest Test Avg</span>
+              <strong className="text-2xl font-black text-slate-900 mt-0.5 block">
+                {feedbacks[0]?.examAverage !== null && feedbacks[0]?.examAverage !== undefined
+                  ? `${Number(feedbacks[0].examAverage)}%`
+                  : '—'}
+              </strong>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+              <Award className="w-5 h-5" />
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Primary Sub-Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-200 pb-2 overflow-x-auto">
+      <div className="bg-white border border-blue-100 rounded-2xl p-1.5 shadow-sm flex items-center gap-1.5 overflow-x-auto">
         <button
           onClick={() => setActiveTab('progress')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
             activeTab === 'progress'
-              ? 'bg-[var(--role-primary)] text-white shadow-sm'
-              : 'text-slate-500 hover:text-slate-900'
+              ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm'
+              : 'text-slate-700 hover:text-blue-700 hover:bg-blue-50/70'
           }`}
         >
           <Sparkles className="w-4 h-4" /> Academic Progress Reports
           {feedbacks.length > 0 && (
-            <span className="px-1.5 py-0.2 bg-white/20 text-white rounded-full text-[10px]">
+            <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-extrabold ${
+              activeTab === 'progress' ? 'bg-white/20 text-white' : 'bg-blue-100 text-blue-700'
+            }`}>
               {feedbacks.length}
             </span>
           )}
@@ -592,10 +789,10 @@ export const ProgressReviewsManagement: React.FC = () => {
               }
               setActiveTab('log-report');
             }}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
               activeTab === 'log-report'
-                ? 'bg-[var(--role-primary)] text-white shadow-sm'
-                : 'text-slate-500 hover:text-slate-900'
+                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm'
+                : 'text-slate-700 hover:text-blue-700 hover:bg-blue-50/70'
             }`}
           >
             <Plus className="w-4 h-4" /> {editingFeedbackId ? 'Edit Progress Report' : 'Log Academic Report'}
@@ -604,27 +801,38 @@ export const ProgressReviewsManagement: React.FC = () => {
         {isStaffOrAdmin && (
           <button
             onClick={() => setActiveTab('parent_inquiries')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
               activeTab === 'parent_inquiries'
-                ? 'bg-[var(--role-primary)] text-white shadow-sm'
-                : 'text-slate-500 hover:text-slate-900'
+                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm'
+                : 'text-slate-700 hover:text-blue-700 hover:bg-blue-50/70'
             }`}
           >
-            <MessageSquare className="w-4 h-4" /> Parent Feedback & Inquiries
+            <MessageSquare className="w-4 h-4" /> Parent Feedback &amp; Inquiries
+            {parentFeedbacks.length > 0 && (
+              <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-extrabold ${
+                activeTab === 'parent_inquiries'
+                  ? 'bg-white/20 text-white'
+                  : openParentFeedbackCount > 0
+                  ? 'bg-amber-100 text-amber-800 border border-amber-200'
+                  : 'bg-slate-100 text-slate-700'
+              }`}>
+                {parentFeedbacks.length}
+              </span>
+            )}
           </button>
         )}
-        {!isStudent && (
+        {isParent && (
           <button
             onClick={() => setActiveTab('inquiries')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
               activeTab === 'inquiries'
-                ? 'bg-[var(--role-primary)] text-white shadow-sm'
-                : 'text-slate-500 hover:text-slate-900'
+                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm'
+                : 'text-slate-700 hover:text-blue-700 hover:bg-blue-50/70'
             }`}
           >
             <MessageSquare className="w-4 h-4" /> Private Parent Inquiries
             {reviews.length > 0 && (
-              <span className="px-1.5 py-0.2 bg-amber-100 text-amber-900 rounded-full text-[10px]">
+              <span className="px-1.5 py-0.5 bg-amber-100 text-amber-900 rounded-full text-[10px] font-extrabold">
                 {reviews.length}
               </span>
             )}
@@ -807,165 +1015,217 @@ export const ProgressReviewsManagement: React.FC = () => {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              {filteredFeedbacks.map((fb) => (
+            <div className={`grid grid-cols-1 gap-5 ${filteredFeedbacks.length === 1 ? 'max-w-5xl' : 'lg:grid-cols-2'}`}>
+              {filteredFeedbacks.map((fb) => {
+                const studentName = fb.student ? `${fb.student.firstName} ${fb.student.lastName}` : 'Enrolled Student';
+                const attPct = fb.attendanceRate !== null ? Number(fb.attendanceRate) : null;
+                const hwPct = fb.homeworkRate !== null ? Number(fb.homeworkRate) : null;
+                const exPct = fb.examAverage !== null ? Number(fb.examAverage) : null;
+
+                return (
                 <div
                   key={fb.id}
-                  className="p-5 rounded-3xl bg-white border border-slate-200 shadow-sm hover:shadow-md transition-shadow space-y-4"
+                  className="rounded-2xl bg-white border border-blue-200/80 shadow-sm hover:shadow-lg transition-all overflow-hidden flex flex-col justify-between"
                 >
-                  {/* Card Header */}
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-200/40 text-[var(--role-primary)] border border-slate-300">
-                          {fb.periodType || 'TERM'} &bull; {fb.termName}
-                        </span>
-                        <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${fb.isPublished
-                              ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                              : 'bg-amber-50 text-amber-800 border border-amber-200'
-                            }`}
-                        >
-                          {fb.isPublished ? 'PUBLISHED' : 'DRAFT'}
-                        </span>
+                  {/* Official Dossier Dark Header */}
+                  <div className={`px-5 py-4 bg-gradient-to-r ${theme.darkBgGradient} text-white flex items-start justify-between gap-3`}>
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-11 h-11 rounded-xl bg-white/15 border border-white/20 text-white font-black text-base flex items-center justify-center shrink-0">
+                        {studentName[0]?.toUpperCase() || 'S'}
                       </div>
-
-                      <h3 className="font-extrabold text-slate-900 text-base mt-2">
-                        {fb.student ? `${fb.student.firstName} ${fb.student.lastName}` : 'Enrolled Student'}
-                        {fb.student?.admissionNumber && (
-                          <span className="text-xs text-slate-400 font-normal ml-2">
-                            ({fb.student.admissionNumber})
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-white/15 text-sky-200 border border-white/20">
+                            {fb.periodType || 'TERM'} &bull; {fb.termName}
                           </span>
-                        )}
-                      </h3>
-                      <div className="text-xs text-slate-500 flex items-center gap-2 mt-0.5">
-                        <span>Batch: <strong>{fb.batch?.name}</strong></span>
-                        {fb.subject && <span>&bull; Subject: <strong>{fb.subject.name}</strong></span>}
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase border ${
+                              fb.isPublished
+                                ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/30'
+                                : 'bg-amber-500/20 text-amber-200 border-amber-400/30'
+                            }`}
+                          >
+                            {fb.isPublished ? 'Published' : 'Draft'}
+                          </span>
+                        </div>
+                        <h3 className="font-black text-white text-base mt-1 truncate">
+                          {studentName}
+                          {fb.student?.admissionNumber && (
+                            <span className="font-mono text-xs text-sky-200 font-bold ml-2">
+                              ({fb.student.admissionNumber})
+                            </span>
+                          )}
+                        </h3>
+                        <p className="text-xs text-slate-200/90 mt-0.5 truncate">
+                          Batch: <strong className="text-white">{fb.batch?.name}</strong>
+                          {fb.subject && <> &bull; Subject: <strong className="text-sky-200">{fb.subject.name}</strong></>}
+                        </p>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1 text-amber-800 bg-amber-50 px-2.5 py-1 rounded-xl border border-amber-200 text-xs font-bold">
-                      <Star className="w-3.5 h-3.5 fill-current text-amber-500" />
+                    <div className="flex items-center gap-1 text-amber-200 bg-amber-500/20 px-3 py-1.5 rounded-xl border border-amber-400/30 text-xs font-black shrink-0">
+                      <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
                       <span>{fb.rating || 5}/5</span>
                     </div>
                   </div>
 
-                  {/* Auto-Calculated Metrics Bar */}
-                  {(fb.attendanceRate !== null || fb.homeworkRate !== null || fb.examAverage !== null) && (
-                    <div className="grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-2xl border border-slate-200/60 text-center">
-                      <div>
-                        <span className="block text-[10px] uppercase font-bold text-slate-400">Attendance</span>
-                        <strong className="text-xs font-black text-slate-900">
-                          {fb.attendanceRate !== null ? `${Number(fb.attendanceRate)}%` : 'N/A'}
-                        </strong>
+                  {/* Body */}
+                  <div className="p-5 space-y-4 flex-1">
+                    {/* 3 Performance Gauges */}
+                    {(attPct !== null || hwPct !== null || exPct !== null) && (
+                      <div className="grid grid-cols-3 gap-3">
+                        {[
+                          { label: 'Attendance', val: attPct, bar: 'bg-blue-600', bg: 'bg-blue-50/70 border-blue-100' },
+                          { label: 'Homework', val: hwPct, bar: 'bg-indigo-600', bg: 'bg-indigo-50/70 border-indigo-100' },
+                          { label: 'Test Average', val: exPct, bar: 'bg-emerald-600', bg: 'bg-emerald-50/70 border-emerald-100' },
+                        ].map((m) => (
+                          <div key={m.label} className={`p-3 rounded-xl border ${m.bg} space-y-1.5`}>
+                            <div className="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-slate-700">
+                              <span>{m.label}</span>
+                              <span className="text-xs font-black text-slate-900">{m.val !== null ? `${m.val}%` : 'N/A'}</span>
+                            </div>
+                            <div className="w-full h-1.5 rounded-full bg-white/90 border border-slate-200/70 overflow-hidden">
+                              <div
+                                className={`h-full rounded-full ${m.bar}`}
+                                style={{ width: `${m.val !== null ? Math.min(100, Math.max(4, m.val)) : 0}%` }}
+                              />
+                            </div>
+                          </div>
+                        ))}
                       </div>
-                      <div className="border-x border-slate-200/60">
-                        <span className="block text-[10px] uppercase font-bold text-slate-400">Homework</span>
-                        <strong className="text-xs font-black text-slate-900">
-                          {fb.homeworkRate !== null ? `${Number(fb.homeworkRate)}%` : 'N/A'}
-                        </strong>
+                    )}
+
+                    {/* 2-Column Observation Split */}
+                    <div className={`grid grid-cols-1 ${filteredFeedbacks.length === 1 ? 'md:grid-cols-2' : ''} gap-3.5`}>
+                      <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 border-l-4 border-l-indigo-600 flex flex-col justify-center">
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700 mb-1 block">
+                          Faculty Observation
+                        </span>
+                        <p className="text-xs font-medium text-slate-900 leading-relaxed">
+                          "{fb.remarks}"
+                        </p>
                       </div>
-                      <div>
-                        <span className="block text-[10px] uppercase font-bold text-slate-400">Test Average</span>
-                        <strong className="text-xs font-black text-slate-900">
-                          {fb.examAverage !== null ? `${Number(fb.examAverage)}%` : 'N/A'}
-                        </strong>
+
+                      <div className="space-y-2 text-xs">
+                        {fb.strengths && (
+                          <div className="p-2.5 rounded-xl bg-emerald-50/80 border border-emerald-200 text-emerald-950 flex items-start gap-2">
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                            <div>
+                              <strong className="block text-[10px] uppercase font-extrabold text-emerald-800">Key Strengths</strong>
+                              <span>{fb.strengths}</span>
+                            </div>
+                          </div>
+                        )}
+                        {fb.improvements && (
+                          <div className="p-2.5 rounded-xl bg-amber-50/80 border border-amber-200 text-amber-950 flex items-start gap-2">
+                            <TrendingUp className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                            <div>
+                              <strong className="block text-[10px] uppercase font-extrabold text-amber-800">Growth Areas</strong>
+                              <span>{fb.improvements}</span>
+                            </div>
+                          </div>
+                        )}
+                        {fb.recommendations && (
+                          <div className="p-2.5 rounded-xl bg-sky-50/80 border border-sky-200 text-sky-950 flex items-start gap-2">
+                            <Sparkles className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
+                            <div>
+                              <strong className="block text-[10px] uppercase font-extrabold text-sky-800">Recommended Actions</strong>
+                              <span>{fb.recommendations}</span>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </div>
-                  )}
-
-                  {/* Teacher Observations / Remarks */}
-                  <p className="text-xs text-slate-900 leading-relaxed bg-slate-50 p-3 rounded-2xl border border-slate-200">
-                    "{fb.remarks}"
-                  </p>
-
-                  {/* Strengths, Improvements, Recommendations */}
-                  <div className="space-y-2 text-xs">
-                    {fb.strengths && (
-                      <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900">
-                        <strong className="block text-[10px] uppercase font-bold text-emerald-800 mb-0.5">
-                          Key Strengths:
-                        </strong>
-                        {fb.strengths}
-                      </div>
-                    )}
-                    {fb.improvements && (
-                      <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
-                        <strong className="block text-[10px] uppercase font-bold text-amber-800 mb-0.5">
-                          Growth Areas:
-                        </strong>
-                        {fb.improvements}
-                      </div>
-                    )}
-                    {fb.recommendations && (
-                      <div className="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-900">
-                        <strong className="block text-[10px] uppercase font-bold text-sky-800 mb-0.5">
-                          Recommended Actions:
-                        </strong>
-                        {fb.recommendations}
-                      </div>
-                    )}
                   </div>
 
-                  {/* Card Footer */}
-                  <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+                  {/* Transcript Footer */}
+                  <div className="px-5 py-3 bg-slate-50 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700 font-medium">
                     <span>
-                      Faculty: <strong>{fb.staff?.fullName || 'Assigned Staff'}</strong> &bull;{' '}
-                      {new Date(fb.createdAt).toLocaleDateString()}
+                      Assessed By: <strong className="text-slate-900">{fb.staff?.fullName || 'Assigned Staff'}</strong> &bull;{' '}
+                      {new Date(fb.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </span>
 
-                    {/* Staff Actions */}
-                    {isStaffOrAdmin && (
-                      <div className="flex items-center gap-2">
-                        {!fb.isPublished && (
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handlePrintReport(fb)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-bold text-[11px] transition cursor-pointer"
+                        title="Print / Save Report Card"
+                      >
+                        <Printer className="w-3.5 h-3.5" />
+                        <span>Print</span>
+                      </button>
+
+                      {/* Staff Actions */}
+                      {isStaffOrAdmin && (
+                        <>
+                          {!fb.isPublished && (
+                            <button
+                              onClick={() => handleDirectPublish(fb.id)}
+                              className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] shadow-xs transition-all cursor-pointer"
+                            >
+                              Publish Now
+                            </button>
+                          )}
                           <button
-                            onClick={() => handleDirectPublish(fb.id)}
-                            className="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[10px] shadow-sm transition-all"
+                            onClick={() => handleEditReport(fb)}
+                            className="p-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition cursor-pointer"
+                            title="Edit Report"
                           >
-                            Publish Now
+                            <Edit3 className="w-3.5 h-3.5" />
                           </button>
-                        )}
-                        <button
-                          onClick={() => handleEditReport(fb)}
-                          className="p-1 text-slate-500 hover:text-slate-900"
-                          title="Edit Report"
-                        >
-                          <Edit3 className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          onClick={() => handleDeleteFeedback(fb.id)}
-                          className="p-1 text-rose-600 hover:text-rose-800"
-                          title="Delete Report"
-                        >
-                          <X className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    )}
+                          <button
+                            onClick={() => handleDeleteFeedback(fb.id)}
+                            className="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition cursor-pointer"
+                            title="Delete Report"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </>
+                      )}
+                    </div>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
       )}
 
       {/* Tab: Parent Feedback & Inquiries */}
-      {activeTab === 'parent_inquiries' && (
-        <div className="space-y-6">
-          {/* Filters Bar */}
-          <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      {activeTab === 'parent_inquiries' && (() => {
+        const filteredParentFeedbacks = parentFeedbacks.filter((fb) => {
+          if (!feedbackSearch.trim()) return true;
+          const q = feedbackSearch.toLowerCase();
+          return (
+            fb.parent?.user?.fullName?.toLowerCase().includes(q) ||
+            fb.parent?.user?.phone?.toLowerCase().includes(q) ||
+            fb.parent?.user?.email?.toLowerCase().includes(q) ||
+            fb.student?.firstName?.toLowerCase().includes(q) ||
+            fb.student?.lastName?.toLowerCase().includes(q) ||
+            fb.student?.admissionNumber?.toLowerCase().includes(q) ||
+            fb.feedbackText?.toLowerCase().includes(q) ||
+            fb.category?.toLowerCase().includes(q)
+          );
+        });
+
+        return (
+        <div className="space-y-5">
+          {/* Filters & Search Bar */}
+          <div className="bg-white p-4 rounded-2xl border border-blue-100 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold text-[var(--role-primary)] uppercase tracking-wider flex items-center gap-1.5 mr-1">
-                <Filter className="w-3.5 h-3.5" /> Status:
+              <span className="text-xs font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-1.5 mr-1">
+                <Filter className="w-3.5 h-3.5 text-blue-600" /> Status:
               </span>
               {(['ALL', 'OPEN', 'RESPONDED', 'RESOLVED'] as const).map((st) => (
                 <button
                   key={st}
                   onClick={() => setFeedbackFilterStatus(st)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     feedbackFilterStatus === st
-                      ? 'bg-[var(--role-primary)] text-white shadow-xs'
-                      : 'bg-slate-50 text-slate-500 hover:bg-slate-100'
+                      ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-xs'
+                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                   }`}
                 >
                   {st === 'ALL' ? 'All Feedback' : st === 'OPEN' ? 'Open / Pending' : st}
@@ -973,12 +1233,22 @@ export const ProgressReviewsManagement: React.FC = () => {
               ))}
             </div>
 
-            <div className="flex items-center gap-2">
-              <label className="text-xs font-semibold text-slate-500">Category:</label>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="relative w-full sm:w-56">
+                <Search className="w-3.5 h-3.5 text-blue-600 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  placeholder="Search parent, phone, student..."
+                  value={feedbackSearch}
+                  onChange={(e) => setFeedbackSearch(e.target.value)}
+                  className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-50 focus:bg-white border border-slate-300 text-xs font-medium text-slate-900 placeholder:text-slate-500 focus:border-blue-500 focus:outline-none"
+                />
+              </div>
+
               <select
                 value={feedbackFilterCategory}
                 onChange={(e) => setFeedbackFilterCategory(e.target.value)}
-                className="bg-slate-50 border border-slate-200 text-slate-900 text-xs font-semibold rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-slate-400"
+                className="bg-slate-50 border border-slate-300 text-slate-900 text-xs font-bold rounded-xl px-3 py-1.5 focus:outline-none focus:border-blue-500"
               >
                 <option value="ALL">All Categories</option>
                 <option value="Academic Progress">Academic Progress</option>
@@ -993,204 +1263,303 @@ export const ProgressReviewsManagement: React.FC = () => {
 
           {/* Feedback List */}
           {loading ? (
-            <div className="p-12 text-center text-slate-400 text-sm">Loading parent feedback & inquiries...</div>
-          ) : parentFeedbacks.length === 0 ? (
-            <div className="p-12 text-center rounded-2xl bg-white border border-slate-200 text-slate-400 text-sm shadow-sm space-y-2">
-              <MessageSquare className="w-8 h-8 mx-auto text-slate-300" />
-              <p>No parent feedback found matching the selected filters.</p>
+            <div className="p-12 text-center text-slate-600 font-medium text-sm">Loading parent feedback &amp; inquiries...</div>
+          ) : filteredParentFeedbacks.length === 0 ? (
+            <div className="p-12 text-center rounded-2xl bg-white border border-blue-100 text-slate-700 text-sm shadow-sm space-y-2">
+              <MessageSquare className="w-8 h-8 mx-auto text-blue-400" />
+              <p className="font-bold text-slate-900">No parent feedback found</p>
+              <p className="text-xs text-slate-600">Try adjusting your status, category, or search filters.</p>
             </div>
           ) : (
-            <div className="space-y-4">
-              {parentFeedbacks.map((fb) => (
+            <div className="grid grid-cols-1 gap-4">
+              {filteredParentFeedbacks.map((fb) => {
+                const parentRel = fb.parent?.studentRelations?.find((r: any) => r.studentId === fb.student?.id) || fb.parent?.studentRelations?.[0];
+                const studentBatch = fb.student?.enrollments?.[0]?.batch;
+                const parentName = fb.parent?.user?.fullName || 'Parent';
+
+                return (
                 <div
                   key={fb.id}
-                  className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm hover:shadow-md transition-shadow space-y-4"
+                  className="bg-white border border-blue-200/80 rounded-2xl shadow-sm hover:shadow-lg transition-all overflow-hidden flex flex-col lg:flex-row"
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[var(--role-primary)]/10 text-[var(--role-primary)] border border-slate-200">
-                        {fb.category}
-                      </span>
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                          fb.status === 'RESOLVED'
-                            ? 'bg-slate-100 text-slate-700 border border-slate-300'
-                            : fb.status === 'RESPONDED'
-                            ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                            : 'bg-amber-100 text-amber-800 border border-amber-300'
-                        }`}
-                      >
-                        {fb.status === 'OPEN' ? 'Awaiting Response' : fb.status}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
-                      <Clock className="w-3.5 h-3.5" />
-                      <span>
-                        {new Intl.DateTimeFormat('en-IN', {
-                          timeZone: 'Asia/Kolkata',
-                          day: 'numeric',
-                          month: 'short',
-                          year: 'numeric',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        }).format(new Date(fb.createdAt))}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
-                    <div>
-                      <span className="text-slate-400">Student:</span>{' '}
-                      <strong className="text-slate-900">
-                        {fb.student?.firstName} {fb.student?.lastName}
-                      </strong>{' '}
-                      {fb.student?.admissionNumber && (
-                        <span className="text-[11px] text-slate-500">({fb.student.admissionNumber})</span>
-                      )}
-                    </div>
-                    <div>
-                      <span className="text-slate-400">Submitted By:</span>{' '}
-                      <strong className="text-slate-900">
-                        {fb.parent?.user?.fullName || 'Parent'}
-                      </strong>
-                      {fb.parent?.user?.phone && (
-                        <span className="text-[11px] text-slate-500 ml-1">({fb.parent.user.phone})</span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Feedback Text */}
-                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 leading-relaxed">
-                    "{fb.feedbackText}"
-                  </div>
-
-                  {/* Teacher Response Display */}
-                  {fb.teacherResponse && (
-                    <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-xs text-emerald-950 space-y-1">
-                      <div className="flex items-center justify-between text-[11px] font-bold text-emerald-900 mb-1">
-                        <span className="flex items-center gap-1.5">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-700" />
-                          Faculty Response {fb.respondedBy?.fullName ? `(${fb.respondedBy.fullName})` : ''}:
+                  {/* Left: Ticket Meta & Linked Student Rail */}
+                  <div className="lg:w-64 bg-slate-50 border-b lg:border-b-0 lg:border-r border-slate-200 p-4 sm:p-5 flex flex-col justify-between gap-4 shrink-0">
+                    <div className="space-y-2.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-blue-100 text-blue-800 border border-blue-200">
+                          {fb.category}
                         </span>
-                        {fb.respondedAt && (
-                          <span className="text-[10px] font-normal text-emerald-700">
-                            {new Intl.DateTimeFormat('en-IN', {
-                              timeZone: 'Asia/Kolkata',
-                              day: 'numeric',
-                              month: 'short',
-                              hour: '2-digit',
-                              minute: '2-digit',
-                            }).format(new Date(fb.respondedAt))}
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider border ${
+                            fb.status === 'RESOLVED'
+                              ? 'bg-slate-200 text-slate-800 border-slate-300'
+                              : fb.status === 'RESPONDED'
+                              ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                              : 'bg-amber-100 text-amber-800 border-amber-300'
+                          }`}
+                        >
+                          {fb.status === 'OPEN' ? 'Awaiting Response' : fb.status}
+                        </span>
+                      </div>
+
+                      {fb.staff?.fullName && (
+                        <div className="text-[11px] font-bold text-violet-800 bg-violet-50 border border-violet-200 px-2.5 py-1 rounded-lg inline-block">
+                          Assigned: {fb.staff.fullName}
+                        </div>
+                      )}
+
+                      <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
+                        <Clock className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                        <span>
+                          {new Intl.DateTimeFormat('en-IN', {
+                            timeZone: 'Asia/Kolkata',
+                            day: 'numeric',
+                            month: 'short',
+                            year: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          }).format(new Date(fb.createdAt))}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Linked Student Box */}
+                    <div className="p-3 rounded-xl bg-white border border-slate-200 space-y-1">
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 block">
+                        Regarding Student
+                      </span>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <GraduationCap className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                        <span className="text-xs font-extrabold text-slate-900">
+                          {fb.student?.firstName} {fb.student?.lastName}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
+                        {fb.student?.admissionNumber && (
+                          <span className="font-mono font-bold px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">
+                            {fb.student.admissionNumber}
                           </span>
                         )}
+                        <span className="font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
+                          {studentBatch?.name || 'Enrolled'}
+                        </span>
                       </div>
-                      <p className="leading-relaxed">{fb.teacherResponse}</p>
                     </div>
-                  )}
+                  </div>
 
-                  {/* Actions */}
-                  {isStaffOrAdmin && (
-                    <div className="pt-2 flex flex-wrap items-center justify-end gap-2 border-t border-slate-100">
-                      {fb.status !== 'RESOLVED' && (
-                        <button
-                          onClick={() => handleStaffUpdateStatus(fb.id, 'RESOLVED')}
-                          className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-500 hover:bg-slate-50 transition-all"
-                        >
-                          Mark as Resolved
-                        </button>
+                  {/* Right: Parent Thread & Faculty Response */}
+                  <div className="flex-1 p-5 flex flex-col justify-between space-y-4">
+                    <div className="space-y-3.5">
+                      {/* Parent Header */}
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-500 to-orange-600 text-white font-extrabold text-sm flex items-center justify-center shadow-xs shrink-0">
+                            {parentName[0]?.toUpperCase() || 'P'}
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="text-sm font-extrabold text-slate-900">{parentName}</span>
+                              {parentRel?.relation && (
+                                <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200">
+                                  {parentRel.relation}
+                                </span>
+                              )}
+                              {parentRel?.isPrimaryContact && (
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                  Primary Contact
+                                </span>
+                              )}
+                            </div>
+                            <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium text-slate-700 mt-0.5">
+                              {fb.parent?.user?.phone && (
+                                <a href={`tel:${fb.parent.user.phone}`} className="inline-flex items-center gap-1 text-blue-700 hover:underline font-mono font-bold">
+                                  <Phone className="w-3 h-3" /> {fb.parent.user.phone}
+                                </a>
+                              )}
+                              {fb.parent?.user?.email && (
+                                <a href={`mailto:${fb.parent.user.email}`} className="inline-flex items-center gap-1 text-slate-700 hover:text-blue-700 hover:underline">
+                                  <Mail className="w-3 h-3 text-slate-500" /> {fb.parent.user.email}
+                                </a>
+                              )}
+                              {fb.parent?.occupation && (
+                                <span className="inline-flex items-center gap-1 text-slate-600">
+                                  <Briefcase className="w-3 h-3 text-slate-500" /> {fb.parent.occupation}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Parent Message Bubble */}
+                      <div className="p-4 rounded-2xl rounded-tl-none bg-amber-50/60 border border-amber-200/80 text-sm font-medium text-slate-900 leading-relaxed">
+                        "{fb.feedbackText}"
+                      </div>
+
+                      {/* Faculty Response Bubble */}
+                      {fb.teacherResponse && (
+                        <div className="ml-4 sm:ml-8 p-4 rounded-2xl rounded-tr-none bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 space-y-1">
+                          <div className="flex items-center justify-between text-[11px] font-bold text-emerald-900">
+                            <span className="flex items-center gap-1.5">
+                              <CheckCircle2 className="w-4 h-4 text-emerald-700" />
+                              Faculty Response {fb.respondedBy?.fullName ? `(${fb.respondedBy.fullName})` : ''}
+                            </span>
+                            {fb.respondedAt && (
+                              <span className="text-[11px] font-semibold text-emerald-800">
+                                {new Intl.DateTimeFormat('en-IN', {
+                                  timeZone: 'Asia/Kolkata',
+                                  day: 'numeric',
+                                  month: 'short',
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                }).format(new Date(fb.respondedAt))}
+                              </span>
+                            )}
+                          </div>
+                          <p className="leading-relaxed font-medium">{fb.teacherResponse}</p>
+                        </div>
                       )}
-                      <button
-                        onClick={() => {
-                          setRespondingFeedback(fb);
-                          setStaffResponseText(fb.teacherResponse || '');
-                          setStaffResponseStatus(fb.status === 'RESOLVED' ? 'RESOLVED' : 'RESPONDED');
-                        }}
-                        className="px-4 py-1.5 rounded-xl bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5"
-                      >
-                        <Send className="w-3.5 h-3.5" />
-                        {fb.teacherResponse ? 'Update Response' : 'Reply to Parent'}
-                      </button>
                     </div>
-                  )}
+
+                    {/* Actions */}
+                    {isStaffOrAdmin && (
+                      <div className="pt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100">
+                        <button
+                          type="button"
+                          onClick={() => handleStartDirectChatWithParent(fb)}
+                          disabled={startingParentChatId === fb.id || !fb.parent?.user?.id}
+                          className="px-3.5 py-1.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-xs font-bold text-blue-700 transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                        >
+                          <MessageCircle className="w-3.5 h-3.5" />
+                          <span>{startingParentChatId === fb.id ? 'Opening...' : 'Direct Chat with Parent'}</span>
+                        </button>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          {fb.status !== 'RESOLVED' && (
+                            <button
+                              onClick={() => handleStaffUpdateStatus(fb.id, 'RESOLVED')}
+                              className="px-3.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 transition-all cursor-pointer"
+                            >
+                              Mark as Resolved
+                            </button>
+                          )}
+                          <button
+                            onClick={() => {
+                              setRespondingFeedback(fb);
+                              setStaffResponseText(fb.teacherResponse || '');
+                              setStaffResponseStatus(fb.status === 'RESOLVED' ? 'RESOLVED' : 'RESPONDED');
+                            }}
+                            className="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <Send className="w-3.5 h-3.5" />
+                            {fb.teacherResponse ? 'Update Response' : 'Reply to Parent'}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
-      )}
+        );
+      })()}
 
       {/* Response Modal for Parent Feedback */}
-      {respondingFeedback && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 border border-slate-200 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <MessageSquare className="w-4 h-4 text-[var(--role-primary)]" /> Respond to Parent Feedback
-              </h3>
+      {respondingFeedback && createPortal(
+        <div className="fixed inset-0 z-[9999] bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
+          <div className="bg-slate-50 rounded-2xl max-w-lg w-full overflow-hidden border border-slate-200 shadow-2xl text-slate-900">
+            <div className={`px-6 py-4 bg-gradient-to-r ${theme.darkBgGradient} border-b border-white/10 text-white flex items-center justify-between`}>
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-sky-300">
+                  <MessageSquare className="w-4 h-4" />
+                </div>
+                <h3 className="text-base font-extrabold text-white">Respond to Parent Feedback</h3>
+              </div>
               <button
                 onClick={() => setRespondingFeedback(null)}
-                className="p-1 rounded-lg text-slate-400 hover:bg-slate-50"
+                className="p-1.5 rounded-xl text-slate-200 hover:text-white bg-white/5 hover:bg-white/15 border border-white/10 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 space-y-1">
-              <div className="flex items-center justify-between text-[11px] text-slate-500 font-semibold">
-                <span>Student: {respondingFeedback.student?.firstName} {respondingFeedback.student?.lastName}</span>
-                <span>Category: {respondingFeedback.category}</span>
-              </div>
-              <p className="italic">"{respondingFeedback.feedbackText}"</p>
-            </div>
-
-            <form onSubmit={handleStaffSubmitResponse} className="space-y-3">
-              <div>
-                <label className="block text-xs font-semibold text-[var(--role-primary)] mb-1">Your Response *</label>
-                <textarea
-                  rows={4}
-                  required
-                  placeholder="Provide detailed feedback or resolution actions for the parent..."
-                  value={staffResponseText}
-                  onChange={(e) => setStaffResponseText(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-900 focus:ring-1 focus:ring-slate-400"
-                />
+            <div className="p-5 space-y-4">
+              <div className="p-3.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-900 space-y-1">
+                <div className="flex items-center justify-between text-[11px] text-slate-700 font-bold">
+                  <span>Student: {respondingFeedback.student?.firstName} {respondingFeedback.student?.lastName}</span>
+                  <span className="text-blue-700">{respondingFeedback.category}</span>
+                </div>
+                <p className="italic text-slate-800 font-medium">"{respondingFeedback.feedbackText}"</p>
               </div>
 
-              <div className="flex items-center justify-between">
+              <form id="parent-feedback-reply-form" onSubmit={handleStaffSubmitResponse} className="space-y-3 bg-white p-4 rounded-xl border border-slate-200">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] font-bold text-slate-600 mr-1">Quick Replies:</span>
+                  {[
+                    'Thank you for your feedback. We will review this with the concerned faculty and share an update.',
+                    'We have noted your concern and scheduled extra attention during class.',
+                    'Issue reviewed and resolved. Please reach out if you need further assistance.',
+                  ].map((tpl, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setStaffResponseText(tpl)}
+                      className="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-bold transition cursor-pointer"
+                    >
+                      {idx === 0 ? 'Acknowledge & Review' : idx === 1 ? 'Extra Attention' : 'Resolved'}
+                    </button>
+                  ))}
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-800 mb-1.5">Your Response *</label>
+                  <textarea
+                    rows={4}
+                    required
+                    placeholder="Provide detailed feedback or resolution actions for the parent..."
+                    value={staffResponseText}
+                    onChange={(e) => setStaffResponseText(e.target.value)}
+                    className="w-full bg-slate-50 focus:bg-white border border-slate-300 rounded-xl p-3 text-xs text-slate-900 focus:border-blue-500 focus:outline-none"
+                  />
+                </div>
+
                 <div className="flex items-center gap-2 text-xs">
-                  <label className="text-[11px] text-slate-500 font-semibold">Update Status:</label>
+                  <label className="text-xs text-slate-700 font-bold">Update Status:</label>
                   <select
                     value={staffResponseStatus}
                     onChange={(e) => setStaffResponseStatus(e.target.value as any)}
-                    className="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1 text-xs font-semibold text-slate-900"
+                    className="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-900"
                   >
                     <option value="RESPONDED">Responded</option>
                     <option value="RESOLVED">Resolved</option>
                   </select>
                 </div>
+              </form>
+            </div>
 
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setRespondingFeedback(null)}
-                    className="px-3 py-1.5 text-xs text-slate-500 hover:bg-slate-50 rounded-xl"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={submittingStaffResponse}
-                    className="px-4 py-1.5 bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white rounded-xl text-xs font-bold shadow-sm transition-all disabled:opacity-50 flex items-center gap-1.5"
-                  >
-                    <Send className="w-3.5 h-3.5" />
-                    {submittingStaffResponse ? 'Saving...' : 'Submit Response'}
-                  </button>
-                </div>
-              </div>
-            </form>
+            <div className="px-6 py-3.5 bg-white border-t border-slate-200 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setRespondingFeedback(null)}
+                className="px-4 py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-xl cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                form="parent-feedback-reply-form"
+                disabled={submittingStaffResponse}
+                className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-xs font-bold shadow-sm transition-all disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
+              >
+                <Send className="w-3.5 h-3.5" />
+                {submittingStaffResponse ? 'Saving...' : 'Submit Response'}
+              </button>
+            </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* TAB 2: PRIVATE PARENT INQUIRIES */}
@@ -1427,383 +1796,425 @@ markNotificationEntityAsRead('PROGRESS_REPORT', rev.id);
         </div>
       )}
 
-      {/* TAB 2: LOG / EDIT ACADEMIC PROGRESS REPORT (IN-PAGE SECTION TAB) */}
+      {/* TAB 2: LOG / EDIT ACADEMIC PROGRESS REPORT (FACULTY EVALUATION STUDIO) */}
       {isStaffOrAdmin && activeTab === 'log-report' && (
-        <div className="space-y-6">
-          <div className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-6">
-            {/* Header with Title & Action */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
-              <div className="flex items-center gap-3">
-                <div className="p-3 rounded-2xl bg-slate-50 border border-slate-100 text-[var(--role-primary)]">
-                  <Sparkles className="w-6 h-6" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-xl font-black text-slate-900">
-                      {editingFeedbackId ? 'Edit Academic Progress Report' : 'Log Academic Progress Report'}
-                    </h2>
-                    {editingFeedbackId && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
-                        Editing Mode
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Official faculty evaluation, database-verified student performance aggregates, and actionable recommendations.
-                  </p>
-                </div>
+        <div className="bg-white rounded-2xl border border-slate-200/90 shadow-md overflow-hidden">
+          {/* Dark Executive Composer Banner */}
+          <div className={`px-6 py-5 bg-gradient-to-r ${theme.darkBgGradient} text-white flex flex-col lg:flex-row lg:items-center justify-between gap-4`}>
+            <div className="flex items-start sm:items-center gap-3.5">
+              <div className="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center shrink-0 shadow-inner">
+                <GraduationCap className="w-5 h-5 text-white" />
               </div>
-
-              <div className="flex items-center gap-2 self-start sm:self-auto">
-                <button
-                  type="button"
-                  onClick={() => {
-                    resetFeedbackForm();
-                    setActiveTab('progress');
-                  }}
-                  className="px-4 py-2 text-xs font-bold text-slate-500 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 rounded-xl transition-all border border-slate-200 flex items-center gap-1.5"
-                >
-                  <ArrowLeft className="w-3.5 h-3.5" /> Back to Reports List
-                </button>
-              </div>
-            </div>
-
-            {/* In-Form Section Switcher Tabs */}
-            <div className="flex items-center gap-1.5 p-1 bg-slate-50 rounded-2xl border border-slate-200 overflow-x-auto">
-              <button
-                type="button"
-                onClick={() => setActiveFormSection('all')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-                  activeFormSection === 'all'
-                    ? 'bg-[var(--role-primary)] text-white shadow-sm'
-                    : 'text-slate-500 hover:text-slate-900'
-                }`}
-              >
-                All Sections
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveFormSection('target')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-                  activeFormSection === 'target'
-                    ? 'bg-[var(--role-primary)] text-white shadow-sm'
-                    : 'text-slate-500 hover:text-slate-900'
-                }`}
-              >
-                1. Target Student & Term
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveFormSection('metrics')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-                  activeFormSection === 'metrics'
-                    ? 'bg-[var(--role-primary)] text-white shadow-sm'
-                    : 'text-slate-500 hover:text-slate-900'
-                }`}
-              >
-                2. System Performance Aggregates
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveFormSection('remarks')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-                  activeFormSection === 'remarks'
-                    ? 'bg-[var(--role-primary)] text-white shadow-sm'
-                    : 'text-slate-500 hover:text-slate-900'
-                }`}
-              >
-                3. Teacher Observations & Actions
-              </button>
-            </div>
-
-            <div className="space-y-6">
-              {/* SECTION 1: TARGET STUDENT & ACADEMIC ALLOCATION */}
-              {(activeFormSection === 'all' || activeFormSection === 'target') && (
-                <div className="p-5 sm:p-6 rounded-2xl bg-slate-50 border border-slate-100 space-y-4">
-                  <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
-                    <span className="w-6 h-6 rounded-lg bg-[var(--role-primary)] text-white text-xs font-bold flex items-center justify-center">1</span>
-                    <h3 className="text-sm font-bold text-slate-900">Target Student & Academic Term Details</h3>
-                  </div>
-
-                  {/* Batch, Subject, Student Row */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div>
-                      <label className="block text-xs font-bold text-[var(--role-primary)] mb-1">Batch *</label>
-                      <select
-                        required
-                        disabled={!!editingFeedbackId}
-                        value={formBatchId}
-                        onChange={(e) => handleBatchChange(e.target.value)}
-                        className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 font-medium shadow-sm focus:ring-1 focus:ring-slate-400"
-                      >
-                        <option value="">Select Batch</option>
-                        {batches.map((b) => (
-                          <option key={b.id} value={b.id}>
-                            {b.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-[var(--role-primary)] mb-1">Subject (Optional)</label>
-                      <select
-                        disabled={!formBatchId}
-                        value={formSubjectId}
-                        onChange={(e) => setFormSubjectId(e.target.value)}
-                        className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 font-medium shadow-sm focus:ring-1 focus:ring-slate-400 disabled:opacity-50"
-                      >
-                        <option value="">All / Comprehensive (Batch-wide)</option>
-                        {modalAvailableSubjects.map((s: any) => (
-                          <option key={s.id} value={s.id}>
-                            {s.name} {s.code ? `(${s.code})` : ''}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-[var(--role-primary)] mb-1">
-                        Student * {loadingBatchStudents && <span className="font-normal text-[10px] text-slate-400">(Loading students...)</span>}
-                      </label>
-                      <select
-                        required
-                        disabled={!!editingFeedbackId || !formBatchId}
-                        value={formStudentId}
-                        onChange={(e) => setFormStudentId(e.target.value)}
-                        className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 font-medium shadow-sm focus:ring-1 focus:ring-slate-400 disabled:opacity-50"
-                      >
-                        <option value="">Select Enrolled Student</option>
-                        {batchStudents.map((st) => (
-                          <option key={st.id} value={st.id}>
-                            {st.firstName} {st.lastName} ({st.admissionNumber})
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  {/* Term, Period Type, Rating Row */}
-                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 pt-1">
-                    <div className="sm:col-span-2">
-                      <label className="block text-xs font-bold text-[var(--role-primary)] mb-1">Report Title / Term *</label>
-                      <input
-                        type="text"
-                        required
-                        placeholder="e.g. October Monthly Progress Review"
-                        value={formTermName}
-                        onChange={(e) => setFormTermName(e.target.value)}
-                        className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 shadow-sm focus:ring-1 focus:ring-slate-400"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-[var(--role-primary)] mb-1">Period Type</label>
-                      <select
-                        value={formPeriodType}
-                        onChange={(e) => setFormPeriodType(e.target.value as any)}
-                        className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 shadow-sm focus:ring-1 focus:ring-slate-400"
-                      >
-                        <option value="WEEKLY">Weekly</option>
-                        <option value="MONTHLY">Monthly</option>
-                        <option value="TERM">Term / Midterm</option>
-                        <option value="ANNUAL">Annual</option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-[var(--role-primary)] mb-1">Overall Rating</label>
-                      <select
-                        value={formRating}
-                        onChange={(e) => setFormRating(parseInt(e.target.value, 10))}
-                        className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 shadow-sm focus:ring-1 focus:ring-slate-400"
-                      >
-                        <option value={5}>5 Stars - Excellent</option>
-                        <option value={4}>4 Stars - Very Good</option>
-                        <option value={3}>3 Stars - Satisfactory</option>
-                        <option value={2}>2 Stars - Needs Attention</option>
-                        <option value={1}>1 Star - Unsatisfactory</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  {/* Date Range Row */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                    <div>
-                      <label className="block text-[11px] font-semibold text-slate-500 mb-1">Period Start Date (Optional)</label>
-                      <input
-                        type="date"
-                        value={formStartDate}
-                        onChange={(e) => setFormStartDate(e.target.value)}
-                        className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 shadow-sm focus:ring-1 focus:ring-slate-400"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[11px] font-semibold text-slate-500 mb-1">Period End Date (Optional)</label>
-                      <input
-                        type="date"
-                        value={formEndDate}
-                        onChange={(e) => setFormEndDate(e.target.value)}
-                        className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 shadow-sm focus:ring-1 focus:ring-slate-400"
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* SECTION 2: SYSTEM PERFORMANCE AGGREGATES */}
-              {(activeFormSection === 'all' || activeFormSection === 'metrics') && (
-                <div className="p-5 sm:p-6 rounded-2xl bg-slate-50 border border-slate-100 space-y-4">
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                    <div className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-[var(--role-primary)] text-white text-xs font-bold flex items-center justify-center">2</span>
-                      <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-                        <Award className="w-4 h-4 text-slate-500" /> System Performance Aggregates
-                      </h3>
-                    </div>
-                    <span className="text-[11px] text-slate-400 italic">
-                      Derived in real-time from active database records
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-white/15 text-blue-100 border border-white/15">
+                    Evaluation Studio
+                  </span>
+                  {editingFeedbackId && (
+                    <span className="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-amber-400/25 text-amber-200 border border-amber-300/30">
+                      Editing Mode
                     </span>
-                  </div>
-
-                  {loadingMetrics ? (
-                    <div className="text-center py-6 text-xs text-slate-400 flex items-center justify-center gap-2">
-                      <div className="w-3.5 h-3.5 rounded-full bg-slate-500 animate-ping" />
-                      <span>Calculating performance statistics...</span>
-                    </div>
-                  ) : metricsPreview ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-center text-xs">
-                      <div className="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-sm">
-                        <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Attendance Rate</span>
-                        <strong className="text-xl font-black text-slate-900 mt-1 block">
-                          {metricsPreview.attendance.attendanceRate !== null ? `${metricsPreview.attendance.attendanceRate}%` : 'N/A'}
-                        </strong>
-                        <span className="text-[11px] text-slate-400 mt-0.5 block">
-                          {metricsPreview.attendance.presentCount} of {metricsPreview.attendance.totalSessions} sessions attended
-                        </span>
-                      </div>
-
-                      <div className="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-sm">
-                        <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Homework Completion</span>
-                        <strong className="text-xl font-black text-slate-900 mt-1 block">
-                          {metricsPreview.homework.homeworkRate !== null ? `${metricsPreview.homework.homeworkRate}%` : 'N/A'}
-                        </strong>
-                        <span className="text-[11px] text-slate-400 mt-0.5 block">
-                          {metricsPreview.homework.completedCount} of {metricsPreview.homework.totalAssigned} tasks submitted
-                        </span>
-                      </div>
-
-                      <div className="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-sm">
-                        <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Exams Average</span>
-                        <strong className="text-xl font-black text-slate-900 mt-1 block">
-                          {metricsPreview.exams.examAverage !== null ? `${metricsPreview.exams.examAverage}%` : 'N/A'}
-                        </strong>
-                        <span className="text-[11px] text-slate-400 mt-0.5 block">
-                          {metricsPreview.exams.passedCount} of {metricsPreview.exams.totalExams} tests passed
-                        </span>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="text-center py-6 text-xs text-slate-400 bg-white rounded-2xl border border-dashed border-slate-200">
-                      Select an enrolled student to automatically load attendance, homework, and exam statistics.
-                    </div>
                   )}
+                  <h2 className="text-lg sm:text-xl font-black tracking-tight text-white">
+                    {editingFeedbackId ? 'Edit Academic Progress Report' : 'Log Academic Progress Report'}
+                  </h2>
                 </div>
-              )}
-
-              {/* SECTION 3: TEACHER OBSERVATIONS & RECOMMENDATIONS */}
-              {(activeFormSection === 'all' || activeFormSection === 'remarks') && (
-                <div className="p-5 sm:p-6 rounded-2xl bg-slate-50 border border-slate-100 space-y-4">
-                  <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
-                    <span className="w-6 h-6 rounded-lg bg-[var(--role-primary)] text-white text-xs font-bold flex items-center justify-center">3</span>
-                    <h3 className="text-sm font-bold text-slate-900">Teacher Observations & Recommendations</h3>
-                  </div>
-
-                  {/* Teacher Remarks */}
-                  <div>
-                    <label className="block text-xs font-bold text-[var(--role-primary)] mb-1">
-                      Teacher Remarks & Observations <span className="text-rose-500">*</span>
-                    </label>
-                    <textarea
-                      rows={4}
-                      required
-                      placeholder="Assess student comprehension, engagement, homework discipline, class participation, and areas of growth..."
-                      value={formRemarks}
-                      onChange={(e) => setFormRemarks(e.target.value)}
-                      className="w-full bg-white border border-slate-200 rounded-xl p-3 text-xs text-slate-900 shadow-sm focus:ring-1 focus:ring-slate-400 leading-relaxed"
-                    />
-                  </div>
-
-                  {/* Strengths & Growth Areas */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-bold text-[var(--role-primary)] mb-1">Key Strengths</label>
-                      <input
-                        type="text"
-                        placeholder="e.g. Quick problem solving, neat presentations, active questions"
-                        value={formStrengths}
-                        onChange={(e) => setFormStrengths(e.target.value)}
-                        className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 shadow-sm focus:ring-1 focus:ring-slate-400"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-[var(--role-primary)] mb-1">Growth Areas</label>
-                      <input
-                        type="text"
-                        placeholder="e.g. Needs to practice quadratic formula proofs and speed"
-                        value={formImprovements}
-                        onChange={(e) => setFormImprovements(e.target.value)}
-                        className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 shadow-sm focus:ring-1 focus:ring-slate-400"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Recommended Actions */}
-                  <div>
-                    <label className="block text-xs font-bold text-[var(--role-primary)] mb-1">Recommended Actions for Student / Parent</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. 20 minutes daily revision and attend Friday doubt-clearing sessions"
-                      value={formRecommendations}
-                      onChange={(e) => setFormRecommendations(e.target.value)}
-                      className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 shadow-sm focus:ring-1 focus:ring-slate-400"
-                    />
-                  </div>
-                </div>
-              )}
+                <p className="text-xs text-slate-200/90 mt-0.5">
+                  {(() => {
+                    const selectedStudent = batchStudents.find((st) => st.id === formStudentId);
+                    if (selectedStudent) {
+                      return `Drafting ${formPeriodType.toLowerCase()} evaluation for ${selectedStudent.firstName} ${selectedStudent.lastName} (${selectedStudent.admissionNumber})`;
+                    }
+                    return 'Select a batch & student to load live telemetry and compose an official progress dossier.';
+                  })()}
+                </p>
+              </div>
             </div>
 
-            {/* Bottom Form Actions */}
-            <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-100">
+            <div className="flex flex-wrap items-center gap-3 self-start lg:self-auto">
+              {/* Interactive Star Rating Selector in Banner */}
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 backdrop-blur-sm">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-200">Rating</span>
+                <div className="flex items-center gap-0.5">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => setFormRating(star)}
+                      title={`${star} Star${star > 1 ? 's' : ''}`}
+                      className="p-0.5 transition-transform hover:scale-110 cursor-pointer"
+                    >
+                      <Star
+                        className={`w-4 h-4 ${
+                          star <= formRating
+                            ? 'text-amber-300 fill-amber-300'
+                            : 'text-white/30'
+                        }`}
+                      />
+                    </button>
+                  ))}
+                </div>
+                <span className="text-xs font-extrabold text-amber-200 ml-0.5">{formRating}/5</span>
+              </div>
+
               <button
                 type="button"
                 onClick={() => {
                   resetFeedbackForm();
                   setActiveTab('progress');
                 }}
-                className="w-full sm:w-auto px-5 py-2.5 text-xs font-bold text-slate-500 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 rounded-xl transition-colors border border-slate-200"
+                className="px-3.5 py-2 text-xs font-bold text-white bg-white/15 hover:bg-white/25 rounded-xl transition border border-white/20 flex items-center gap-1.5 cursor-pointer"
               >
-                Cancel & Discard
+                <ArrowLeft className="w-3.5 h-3.5" /> Back to Reports
               </button>
+            </div>
+          </div>
 
-              <div className="w-full sm:w-auto flex items-center gap-3">
+          {/* Asymmetric Studio Split */}
+          <div className="grid grid-cols-1 lg:grid-cols-12">
+            {/* LEFT RAIL: Target Context, Live Telemetry HUD & Term Window */}
+            <div className="lg:col-span-4 bg-slate-50/80 border-b lg:border-b-0 lg:border-r border-slate-200 p-5 space-y-5">
+              {/* Step 1: Student & Scope */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                    <span className="w-5 h-5 rounded-full bg-indigo-600 text-white text-[10px] font-black flex items-center justify-center">1</span>
+                    Student &amp; Scope
+                  </span>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">Batch *</label>
+                  <select
+                    required
+                    disabled={!!editingFeedbackId}
+                    value={formBatchId}
+                    onChange={(e) => handleBatchChange(e.target.value)}
+                    className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 font-semibold focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 focus:outline-none disabled:opacity-60"
+                  >
+                    <option value="">Select Batch</option>
+                    {batches.map((b) => (
+                      <option key={b.id} value={b.id}>{b.name}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    Student * {loadingBatchStudents && <span className="font-normal text-[10px] text-indigo-600">(Loading...)</span>}
+                  </label>
+                  <select
+                    required
+                    disabled={!!editingFeedbackId || !formBatchId}
+                    value={formStudentId}
+                    onChange={(e) => setFormStudentId(e.target.value)}
+                    className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 font-semibold focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 focus:outline-none disabled:opacity-60"
+                  >
+                    <option value="">Select Student</option>
+                    {batchStudents.map((st) => (
+                      <option key={st.id} value={st.id}>
+                        {st.firstName} {st.lastName} ({st.admissionNumber})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">Subject Focus (Optional)</label>
+                  <select
+                    disabled={!formBatchId}
+                    value={formSubjectId}
+                    onChange={(e) => setFormSubjectId(e.target.value)}
+                    className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 font-semibold focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 focus:outline-none disabled:opacity-60"
+                  >
+                    <option value="">All / Batch-wide</option>
+                    {modalAvailableSubjects.map((s: any) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name} {s.code ? `(${s.code})` : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Dark Telemetry HUD */}
+              <div className="p-4 rounded-2xl bg-slate-900 text-white shadow-sm space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-200 flex items-center gap-1.5">
+                    <Award className="w-3.5 h-3.5 text-amber-300" /> Live Telemetry
+                  </h3>
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-200">
+                    Auto-synced
+                  </span>
+                </div>
+
+                {loadingMetrics ? (
+                  <div className="py-4 text-center text-xs font-semibold text-indigo-200">
+                    Loading performance metrics...
+                  </div>
+                ) : metricsPreview ? (
+                  <div className="space-y-2.5">
+                    {[
+                      {
+                        label: 'Attendance',
+                        rate: metricsPreview.attendance.attendanceRate,
+                        sub: `${metricsPreview.attendance.presentCount}/${metricsPreview.attendance.totalSessions} sessions`,
+                        barClass: 'bg-emerald-400',
+                      },
+                      {
+                        label: 'Homework',
+                        rate: metricsPreview.homework.homeworkRate,
+                        sub: `${metricsPreview.homework.completedCount}/${metricsPreview.homework.totalAssigned} tasks`,
+                        barClass: 'bg-sky-400',
+                      },
+                      {
+                        label: 'Exams Avg',
+                        rate: metricsPreview.exams.examAverage,
+                        sub: `${metricsPreview.exams.passedCount}/${metricsPreview.exams.totalExams} passed`,
+                        barClass: 'bg-amber-400',
+                      },
+                    ].map((m) => (
+                      <div key={m.label} className="space-y-1">
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="font-bold text-slate-200">{m.label}</span>
+                          <span className="font-extrabold text-white">
+                            {m.rate !== null ? `${m.rate}%` : 'N/A'}{' '}
+                            <span className="text-[10px] font-normal text-slate-400">({m.sub})</span>
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${m.barClass} transition-all duration-500`}
+                            style={{ width: `${Math.min(100, Math.max(0, m.rate ?? 0))}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-[11px] font-medium text-slate-300 py-3 text-center rounded-xl border border-dashed border-white/15 bg-white/5 px-3">
+                    Select a student above to inspect attendance, homework &amp; exam averages.
+                  </p>
+                )}
+              </div>
+
+              {/* Step 2: Evaluation Period & Dates */}
+              <div className="space-y-3 pt-1">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                  <span className="w-5 h-5 rounded-full bg-indigo-600 text-white text-[10px] font-black flex items-center justify-center">2</span>
+                  Term &amp; Window
+                </span>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1">Report Title / Term *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Quarter 1 Progress Review"
+                    value={formTermName}
+                    onChange={(e) => setFormTermName(e.target.value)}
+                    className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 font-semibold focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 mb-1.5">Evaluation Cycle</label>
+                  <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-slate-200/70">
+                    {[
+                      { value: 'WEEKLY', label: 'Weekly' },
+                      { value: 'MONTHLY', label: 'Monthly' },
+                      { value: 'TERM', label: 'Term' },
+                      { value: 'ANNUAL', label: 'Annual' },
+                    ].map((cycle) => (
+                      <button
+                        key={cycle.value}
+                        type="button"
+                        onClick={() => setFormPeriodType(cycle.value as any)}
+                        className={`py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer ${
+                          formPeriodType === cycle.value
+                            ? 'bg-white text-indigo-700 shadow-xs'
+                            : 'text-slate-600 hover:text-slate-900'
+                        }`}
+                      >
+                        {cycle.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-600 mb-1">Start Date (Optional)</label>
+                    <input
+                      type="date"
+                      value={formStartDate}
+                      onChange={(e) => setFormStartDate(e.target.value)}
+                      className="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-slate-600 mb-1">End Date (Optional)</label>
+                    <input
+                      type="date"
+                      value={formEndDate}
+                      onChange={(e) => setFormEndDate(e.target.value)}
+                      className="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* RIGHT CANVAS: Editorial Observation Sheet & 3-Pillar Rubric */}
+            <div className="lg:col-span-8 p-5 sm:p-6 flex flex-col justify-between space-y-5 bg-white">
+              <div className="space-y-5">
+                {/* Quick-Fill Tone Presets Bar */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                    <span className="w-5 h-5 rounded-full bg-indigo-600 text-white text-[10px] font-black flex items-center justify-center">3</span>
+                    Faculty Observations &amp; Rubric
+                  </span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1">Quick Fill:</span>
+                    {[
+                      {
+                        label: 'Excellent',
+                        chipClass: 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200',
+                        remarks: 'Shows strong conceptual understanding, consistent class participation, and timely homework submission.',
+                        strengths: 'Quick problem solving, neat presentation, active participation',
+                        improvements: 'Challenge with higher-order application problems',
+                        actions: 'Continue regular practice and attempt weekly bonus worksheets',
+                      },
+                      {
+                        label: 'Consistent',
+                        chipClass: 'bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200',
+                        remarks: 'Steady academic progress with good effort in class. Continues to improve accuracy in tests.',
+                        strengths: 'Regular attendance and attentive during lectures',
+                        improvements: 'Speed and time management during timed tests',
+                        actions: 'Practice 20 minutes daily revision and review solved examples',
+                      },
+                      {
+                        label: 'Needs Support',
+                        chipClass: 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200',
+                        remarks: 'Requires additional focus on core fundamentals and regular revision to improve test scores.',
+                        strengths: 'Willingness to ask questions when guided',
+                        improvements: 'Concept retention and homework consistency',
+                        actions: 'Attend Friday doubt-clearing sessions and complete daily practice sheets',
+                      },
+                    ].map((tpl) => (
+                      <button
+                        key={tpl.label}
+                        type="button"
+                        onClick={() => {
+                          setFormRemarks(tpl.remarks);
+                          setFormStrengths(tpl.strengths);
+                          setFormImprovements(tpl.improvements);
+                          setFormRecommendations(tpl.actions);
+                        }}
+                        className={`px-2.5 py-1 rounded-full border text-[11px] font-bold transition cursor-pointer ${tpl.chipClass}`}
+                      >
+                        + {tpl.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Editorial Remarks Block */}
+                <div className="rounded-2xl border border-slate-200 border-l-4 border-l-indigo-600 bg-slate-50/40 p-4 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                      <Edit3 className="w-3.5 h-3.5 text-indigo-600" />
+                      Teacher Remarks &amp; Observations <span className="text-rose-600">*</span>
+                    </label>
+                    <span className="text-[10px] font-semibold text-slate-400">
+                      {formRemarks.length} chars
+                    </span>
+                  </div>
+                  <textarea
+                    rows={4}
+                    required
+                    placeholder="Write clear observations on comprehension, class participation, homework discipline, and progress..."
+                    value={formRemarks}
+                    onChange={(e) => setFormRemarks(e.target.value)}
+                    className="w-full bg-white border border-slate-200 rounded-xl p-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 focus:outline-none leading-relaxed"
+                  />
+                </div>
+
+                {/* 3-Pillar Structured Rubric Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div className="p-3.5 rounded-2xl bg-emerald-50/50 border border-emerald-200/80 space-y-1.5">
+                    <label className="text-xs font-extrabold text-emerald-900 flex items-center gap-1.5">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Key Strengths
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Quick problem solving, neat work"
+                      value={formStrengths}
+                      onChange={(e) => setFormStrengths(e.target.value)}
+                      className="w-full bg-white border border-emerald-200 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="p-3.5 rounded-2xl bg-amber-50/50 border border-amber-200/80 space-y-1.5">
+                    <label className="text-xs font-extrabold text-amber-900 flex items-center gap-1.5">
+                      <TrendingUp className="w-3.5 h-3.5 text-amber-600" /> Growth Areas
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Needs practice on speed & formulas"
+                      value={formImprovements}
+                      onChange={(e) => setFormImprovements(e.target.value)}
+                      className="w-full bg-white border border-amber-200 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="p-3.5 rounded-2xl bg-indigo-50/50 border border-indigo-200/80 space-y-1.5">
+                  <label className="text-xs font-extrabold text-indigo-900 flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-indigo-600" /> Recommended Actions for Student / Parent
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. 20 minutes daily revision and Friday doubt-clearing"
+                    value={formRecommendations}
+                    onChange={(e) => setFormRecommendations(e.target.value)}
+                    className="w-full bg-white border border-indigo-200 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              {/* Action Footer */}
+              <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-200">
                 <button
                   type="button"
-                  disabled={submittingFeedback}
-                  onClick={() => handleSubmitFeedback(false)}
-                  className="flex-1 sm:flex-none px-5 py-2.5 bg-slate-50 hover:bg-slate-100 text-[var(--role-primary)] border border-slate-200 rounded-xl text-xs font-bold shadow-sm transition-all disabled:opacity-50"
+                  onClick={() => {
+                    resetFeedbackForm();
+                    setActiveTab('progress');
+                  }}
+                  className="w-full sm:w-auto px-4 py-2.5 text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer"
                 >
-                  Save as Draft
+                  Cancel &amp; Discard
                 </button>
-                <button
-                  type="button"
-                  disabled={submittingFeedback}
-                  onClick={() => handleSubmitFeedback(true)}
-                  className="flex-1 sm:flex-none px-6 py-2.5 bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white rounded-xl text-xs font-bold shadow-md transition-all disabled:opacity-50 flex items-center justify-center gap-1.5"
-                >
-                  <CheckCircle className="w-4 h-4 text-emerald-400" />
-                  <span>{submittingFeedback ? 'Publishing...' : 'Publish Official Report'}</span>
-                </button>
+
+                <div className="w-full sm:w-auto flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    disabled={submittingFeedback}
+                    onClick={() => handleSubmitFeedback(false)}
+                    className="flex-1 sm:flex-none px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold shadow-xs transition disabled:opacity-50 cursor-pointer"
+                  >
+                    Save as Draft
+                  </button>
+                  <button
+                    type="button"
+                    disabled={submittingFeedback}
+                    onClick={() => handleSubmitFeedback(true)}
+                    className="flex-1 sm:flex-none px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white rounded-xl text-xs font-bold shadow-md transition disabled:opacity-50 flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <CheckCircle className="w-4 h-4 text-emerald-300" />
+                    <span>{submittingFeedback ? 'Publishing...' : 'Publish Official Report'}</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>

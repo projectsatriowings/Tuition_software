@@ -369,7 +369,7 @@ export const NotificationBell: React.FC = () => {
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2 rounded-xl text-slate-700 hover:text-slate-900 hover:bg-slate-50 border border-slate-200/60 transition-colors focus:outline-none"
+        className="relative p-2 rounded-xl bg-white/10 hover:bg-white/20 text-indigo-100 hover:text-white border border-white/15 transition-all focus:outline-none cursor-pointer"
         title="Notifications"
         aria-label="Notifications"
       >
@@ -382,13 +382,16 @@ export const NotificationBell: React.FC = () => {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white border border-slate-200 rounded-2xl shadow-xl z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
+        <div className="absolute right-0 mt-2.5 w-80 sm:w-96 bg-slate-50 border border-indigo-200/80 rounded-2xl shadow-2xl shadow-slate-950/25 z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
           {/* Header */}
-          <div className="p-4 border-b border-slate-100 bg-slate-50/60 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="font-extrabold text-sm text-slate-900">Notifications</span>
+          <div className="px-4 py-3.5 bg-gradient-to-r from-[#0F172A] via-[#1E1B4B] to-[#0F172A] border-b border-indigo-500/20 text-white flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <span className="w-7 h-7 rounded-lg bg-indigo-500/25 border border-indigo-400/30 text-cyan-300 flex items-center justify-center">
+                <Bell className="w-4 h-4" />
+              </span>
+              <span className="font-extrabold text-sm text-white tracking-tight">Notifications</span>
               {unreadCount > 0 && (
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-600/10 text-indigo-600 border border-slate-200">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200 border border-cyan-400/30">
                   {unreadCount} unread
                 </span>
               )}
@@ -398,31 +401,31 @@ export const NotificationBell: React.FC = () => {
               {unreadCount > 0 && (
                 <button
                   onClick={handleMarkAllAsRead}
-                  className="text-xs font-semibold text-slate-500 hover:text-indigo-700 flex items-center gap-1 transition-colors"
+                  className="text-[11px] font-semibold text-indigo-100 hover:text-white bg-white/10 hover:bg-white/20 border border-white/15 px-2.5 py-1 rounded-lg flex items-center gap-1 transition-all cursor-pointer"
                   title="Mark all as read"
                 >
-                  <CheckCheck className="w-3.5 h-3.5" /> Mark all read
+                  <CheckCheck className="w-3.5 h-3.5 text-cyan-300" /> Mark all read
                 </button>
               )}
             </div>
           </div>
 
           {/* Filter Bar */}
-          <div className="flex items-center gap-2 px-4 py-2 border-b border-slate-100 bg-white text-xs">
+          <div className="flex items-center gap-2 px-4 py-2.5 border-b border-indigo-100 bg-indigo-50/70 text-xs">
             <button
               onClick={() => setFilterUnread(false)}
-              className={`px-2.5 py-1 rounded-lg font-semibold transition-all ${!filterUnread
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'text-slate-500 hover:bg-slate-50'
+              className={`px-3 py-1 rounded-lg font-bold transition-all cursor-pointer ${!filterUnread
+                  ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm'
+                  : 'text-slate-600 hover:text-indigo-700 hover:bg-white/80'
                 }`}
             >
               All
             </button>
             <button
               onClick={() => setFilterUnread(true)}
-              className={`px-2.5 py-1 rounded-lg font-semibold transition-all ${filterUnread
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'text-slate-500 hover:bg-slate-50'
+              className={`px-3 py-1 rounded-lg font-bold transition-all cursor-pointer ${filterUnread
+                  ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm'
+                  : 'text-slate-600 hover:text-indigo-700 hover:bg-white/80'
                 }`}
             >
               Unread only
@@ -430,16 +433,18 @@ export const NotificationBell: React.FC = () => {
           </div>
 
           {/* Notification List */}
-          <div className="max-h-[380px] overflow-y-auto divide-y divide-slate-100">
+          <div className="max-h-[380px] overflow-y-auto divide-y divide-slate-200/70 bg-slate-50/50">
             {loading && notifications.length === 0 ? (
-              <div className="p-8 text-center text-xs text-slate-400">
+              <div className="p-8 text-center text-xs font-medium text-slate-500">
                 Loading notifications...
               </div>
             ) : notifications.length === 0 ? (
-              <div className="p-8 text-center text-xs text-slate-400 space-y-1">
-                <Bell className="w-8 h-8 text-slate-200 mx-auto mb-2" />
-                <p className="font-semibold text-slate-700">No notifications yet</p>
-                <p className="text-[11px] text-slate-400">
+              <div className="p-8 text-center text-xs space-y-1.5">
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-100 to-violet-100 border border-indigo-200/80 text-indigo-600 mx-auto mb-3 flex items-center justify-center shadow-xs">
+                  <Bell className="w-6 h-6" />
+                </div>
+                <p className="font-bold text-slate-800 text-sm">No notifications yet</p>
+                <p className="text-[11px] text-slate-500 max-w-[240px] mx-auto leading-relaxed">
                   Student check-in, check-out, and academic updates will appear here in real time.
                 </p>
               </div>
@@ -448,7 +453,9 @@ export const NotificationBell: React.FC = () => {
                 <div
                   key={notif.id}
                   onClick={() => handleNotificationClick(notif)}
-                  className={`p-3.5 hover:bg-slate-50/70 transition-colors cursor-pointer flex items-start gap-3 ${!notif.isRead ? 'bg-slate-50/40 font-medium' : 'bg-white'
+                  className={`p-3.5 transition-colors cursor-pointer flex items-start gap-3 ${!notif.isRead
+                      ? 'bg-indigo-50/70 hover:bg-indigo-100/60 border-l-4 border-l-indigo-500 font-medium'
+                      : 'bg-white hover:bg-slate-50'
                     }`}
                 >
                   {/* Icon */}
@@ -461,7 +468,7 @@ export const NotificationBell: React.FC = () => {
                         {notif.title}
                       </span>
                       {!notif.isRead && (
-                        <span className="w-2 h-2 rounded-full bg-[#B91C1C] shrink-0" />
+                        <span className="w-2 h-2 rounded-full bg-indigo-600 shrink-0" />
                       )}
                     </div>
 
@@ -469,9 +476,9 @@ export const NotificationBell: React.FC = () => {
                       {notif.message}
                     </p>
 
-                    <div className="flex items-center gap-2 mt-1.5 text-[10px] text-slate-400">
+                    <div className="flex items-center gap-2 mt-1.5 text-[10px] text-slate-500">
                       <span className="flex items-center gap-1 font-semibold text-indigo-600">
-                        <Clock className="w-3 h-3 text-slate-500" />
+                        <Clock className="w-3 h-3 text-indigo-500" />
                         {notif.timeFormatted ||
                           new Intl.DateTimeFormat('en-IN', {
                             timeZone: 'Asia/Kolkata',
@@ -491,8 +498,8 @@ export const NotificationBell: React.FC = () => {
           </div>
 
           {/* Footer */}
-          <div className="p-2.5 bg-slate-50/60 border-t border-slate-100 text-center text-[10px] text-slate-400 font-medium flex items-center justify-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <div className="px-3 py-2.5 bg-gradient-to-r from-slate-100 via-indigo-50/70 to-slate-100 border-t border-indigo-100 text-center text-[11px] text-slate-600 font-medium flex items-center justify-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
             Real-time in-app attendance & academic notifications active
           </div>
         </div>

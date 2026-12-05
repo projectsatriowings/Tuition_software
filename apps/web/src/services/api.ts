@@ -224,6 +224,17 @@ export function getMaterialDownloadUrl(materialId: string, forceDownload = false
   return '/api/materials/' + materialId + '/download' + (qStr ? '?' + qStr : '');
 }
 
+export function getExamAttachmentUrl(examId: string, forceDownload = false): string {
+  const token = getAuthToken();
+  const instId = getActiveInstituteId();
+  const query = new URLSearchParams();
+  if (token) query.set('token', token);
+  if (instId) query.set('instituteId', instId);
+  if (forceDownload) query.set('download', 'true');
+  const qStr = query.toString();
+  return '/api/exams/' + examId + '/attachment' + (qStr ? '?' + qStr : '');
+}
+
 /**
  * Generates an authenticated download / inline view URL for student homework submissions.
  */

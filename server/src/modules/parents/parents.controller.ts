@@ -1332,6 +1332,36 @@ export async function getParentStudentTeachers(req: AuthenticatedRequest, res: R
       }
     }
 
+    // Also include Institute Administrators so parents can message Academic Admins directly
+    const adminMemberships = await prisma.instituteMembership.findMany({
+      where: {
+        instituteId: student.instituteId,
+        isActive: true,
+        role: { in: ['ACADEMIC_ADMIN', 'SUPER_ADMIN'] },
+        user: { isActive: true },
+      },
+      include: {
+        user: { select: { id: true, fullName: true, email: true, phone: true, role: true } },
+      },
+    });
+
+    for (const adm of adminMemberships) {
+      if (adm.user && !teachersMap.has(adm.user.id)) {
+        teachersMap.set(adm.user.id, {
+          staffProfileId: null,
+          userId: adm.user.id,
+          fullName: adm.user.fullName,
+          email: adm.user.email,
+          phone: adm.user.phone,
+          role: adm.role,
+          designation: adm.role === 'SUPER_ADMIN' ? 'Institute Director' : 'Academic Admin',
+          qualification: null,
+          batchName: 'Institute Administration',
+          subjects: ['Administration & Support'],
+        });
+      }
+    }
+
     const teachers = Array.from(teachersMap.values());
 
     return res.json({

@@ -19,6 +19,7 @@ import {
   Compass,
   Banknote,
   Building2,
+  FileSpreadsheet,
   X,
 } from 'lucide-react';
 
@@ -183,10 +184,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </button>
 
               <button
-                onClick={() => handleItemClick('attendance')}
-                className={navItemClass('attendance')}
+                onClick={() => handleItemClick('attendance_reports')}
+                className={navItemClass('attendance_reports')}
               >
-                <Calendar className="w-4 h-4" /> Student Attendance
+                <FileSpreadsheet className="w-4 h-4" /> Attendance Report
               </button>
 
               <button
@@ -209,24 +210,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
               >
                 <Award className="w-4 h-4" /> Exams & Grading
               </button>
-
-              {aiModules.evaluateAi !== false && (
-                <button
-                  onClick={() => handleItemClick('evaluate_ai')}
-                  className={navItemClass('evaluate_ai')}
-                >
-                  <Sparkles className="w-4 h-4" /> Evaluate AI (MarkWise)
-                </button>
-              )}
-
-              {aiModules.questionPaperAi !== false && (
-                <button
-                  onClick={() => handleItemClick('question_generator')}
-                  className={navItemClass('question_generator')}
-                >
-                  <FileText className="w-4 h-4" /> Question Paper AI
-                </button>
-              )}
 
               <button
                 onClick={() => handleItemClick('progress_reviews')}

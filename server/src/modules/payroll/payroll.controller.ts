@@ -62,6 +62,8 @@ export const generatePayrollRunSchema = z.object({
   year: z.number().int().min(2020).max(2050),
   month: z.number().int().min(1).max(12),
   notes: z.string().optional(),
+  forceUnlock: z.boolean().optional(),
+  ignoreMissingAttendance: z.boolean().optional(),
 });
 
 export const addAdjustmentSchema = z.object({
@@ -530,17 +532,26 @@ export async function generateMonthlyPayroll(req: AuthenticatedRequest, res: Res
       return res.status(400).json({ success: false, error: parse.error.errors[0]?.message });
     }
 
-    const { year, month, notes } = parse.data;
+    const { year, month, notes, forceUnlock, ignoreMissingAttendance } = parse.data;
 
     // Check if approved or paid run already exists
     const existingRun = await prisma.payrollRun.findUnique({
       where: { instituteId_year_month: { instituteId, year, month } },
+      include: { _count: { select: { records: true } } },
     });
 
-    if (existingRun && (existingRun.status === PayrollRunStatus.APPROVED || existingRun.status === PayrollRunStatus.PAID)) {
+    const isEmptyRun = existingRun && existingRun._count.records === 0;
+    const canForceUnlock = existingRun && forceUnlock && Number(existingRun.totalPaid || 0) === 0;
+
+    if (
+      existingRun &&
+      (existingRun.status === PayrollRunStatus.APPROVED || existingRun.status === PayrollRunStatus.PAID) &&
+      !isEmptyRun &&
+      !canForceUnlock
+    ) {
       return res.status(400).json({
         success: false,
-        error: `Payroll for ${month}/${year} is already approved and locked against silent recalculations.`,
+        error: `Payroll for ${month}/${year} is already approved with recorded payments and locked against recalculation.`,
       });
     }
 
@@ -613,6 +624,7 @@ export async function generateMonthlyPayroll(req: AuthenticatedRequest, res: Res
         attendanceSessions: staffSessions,
         month,
         year,
+        ignoreMissingAttendance: Boolean(ignoreMissingAttendance),
       };
 
       const calc = calculateStaffMonthlyPayroll(calcInput);
@@ -785,6 +797,13 @@ export async function approvePayrollRun(req: AuthenticatedRequest, res: Response
 
     if (run.status === PayrollRunStatus.APPROVED || run.status === PayrollRunStatus.PAID) {
       return res.status(400).json({ success: false, error: 'Payroll is already approved.' });
+    }
+
+    if (run.records.length === 0) {
+      return res.status(400).json({
+        success: false,
+        error: 'Cannot approve an empty payroll run. Configure staff salaries and calculate payroll first.',
+      });
     }
 
     const institute = await prisma.institute.findUnique({

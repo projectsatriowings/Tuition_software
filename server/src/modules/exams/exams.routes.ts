@@ -11,6 +11,7 @@ import {
   toggleExamPublish,
   deleteExam,
   getStudentReportCard,
+  getExamAttachment,
 } from './exams.controller.js';
 import { authenticateToken, requireRole, requireInstituteContext } from '../../middleware/auth.js';
 import { fileUpload } from '../../utils/storage.js';
@@ -28,6 +29,7 @@ router.post(
   createExam
 );
 router.get('/:id', getExamById);
+router.get('/:id/attachment', getExamAttachment);
 router.patch(
   '/:id',
   requireRole('SUPER_ADMIN', 'ACADEMIC_ADMIN', 'STAFF'),

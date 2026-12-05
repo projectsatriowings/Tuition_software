@@ -311,6 +311,12 @@ export async function getOrCreateConversation(req: AuthenticatedRequest, res: Re
             error: 'Forbidden: You are not authorized to start a conversation regarding this student.',
           });
         }
+        if (!['STAFF', 'ACADEMIC_ADMIN', 'SUPER_ADMIN'].includes(recipientUser.role)) {
+          return res.status(403).json({
+            success: false,
+            error: 'Forbidden: Parents can only message teachers or institute administrators.',
+          });
+        }
       } else if (userRole === 'STAFF') {
         // Staff must have assignment to student's batch or subject
         const studentBatchIds = student.enrollments.map((e) => e.batchId);
@@ -862,6 +868,38 @@ export async function getEligibleContacts(req: AuthenticatedRequest, res: Respon
         }
       }
 
+      // Also include institute administrators so students can message Academic Admins directly
+      const adminMemberships = await prisma.instituteMembership.findMany({
+        where: {
+          instituteId,
+          isActive: true,
+          role: { in: ['ACADEMIC_ADMIN', 'SUPER_ADMIN'] },
+          user: { isActive: true },
+        },
+        include: {
+          user: { select: { id: true, fullName: true, role: true, email: true } },
+        },
+      });
+
+      for (const adm of adminMemberships) {
+        const u = adm.user;
+        if (!u || u.id === currentUserId) continue;
+        if (!teachersMap.has(u.id)) {
+          teachersMap.set(u.id, {
+            contactType: 'TEACHER',
+            studentId: student.id,
+            studentName: studentFullName,
+            admissionNumber: student.admissionNumber,
+            teacherUserId: u.id,
+            teacherName: u.fullName,
+            designation: adm.role === 'SUPER_ADMIN' ? 'Institute Director' : 'Academic Admin',
+            role: adm.role,
+            batchName: 'Institute Administration',
+            subjects: ['Administration & Support'],
+          });
+        }
+      }
+
       return res.json({ success: true, data: { contacts: Array.from(teachersMap.values()) } });
     }
 
@@ -963,6 +1001,18 @@ export async function getEligibleContacts(req: AuthenticatedRequest, res: Respon
         },
       });
 
+      const adminMemberships = await prisma.instituteMembership.findMany({
+        where: {
+          instituteId,
+          isActive: true,
+          role: { in: ['ACADEMIC_ADMIN', 'SUPER_ADMIN'] },
+          user: { isActive: true },
+        },
+        include: {
+          user: { select: { id: true, fullName: true, role: true, email: true } },
+        },
+      });
+
       const childrenContacts: any[] = [];
       const studentRelations = parentProfile?.studentRelations || [];
 
@@ -1007,6 +1057,21 @@ export async function getEligibleContacts(req: AuthenticatedRequest, res: Respon
                 });
               }
             }
+          }
+        }
+
+        for (const adm of adminMemberships) {
+          const u = adm.user;
+          if (!u || u.id === currentUserId) continue;
+          if (!teachersMap.has(u.id)) {
+            teachersMap.set(u.id, {
+              teacherUserId: u.id,
+              teacherName: u.fullName,
+              designation: adm.role === 'SUPER_ADMIN' ? 'Institute Director' : 'Academic Admin',
+              role: adm.role,
+              batchName: 'Institute Administration',
+              subjects: ['Administration & Support'],
+            });
           }
         }
 

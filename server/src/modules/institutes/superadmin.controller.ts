@@ -11,10 +11,12 @@ import {
 } from '../ai/gemini.service.js';
 import {
   PlatformBroadcast,
+  BroadcastAudience,
   loadGovernanceStore,
   saveGovernanceStore,
   setInstituteSubscription,
   setInstituteAiToggles,
+  getInstituteSubscription,
 } from './governance.service.js';
 
 export async function getPlatformGovernance(_req: AuthenticatedRequest, res: Response) {
@@ -209,12 +211,61 @@ export async function createPlatformBroadcast(req: AuthenticatedRequest, res: Re
       return res.status(400).json({ success: false, error: 'Title and message are required' });
     }
     const store = loadGovernanceStore();
+    const severity: 'INFO' | 'WARNING' | 'CRITICAL' = ['INFO', 'WARNING', 'CRITICAL'].includes(req.body?.severity)
+      ? req.body.severity
+      : 'INFO';
+    const targetPlan: 'ALL' | 'BASIC' | 'PRO' | 'ENTERPRISE' = ['ALL', 'BASIC', 'PRO', 'ENTERPRISE'].includes(req.body?.targetPlan)
+      ? req.body.targetPlan
+      : 'ALL';
+    const targetRole: BroadcastAudience = ['ALL', 'ACADEMIC_ADMIN', 'STAFF', 'STUDENT', 'PARENT'].includes(req.body?.targetRole)
+      ? req.body.targetRole
+      : 'ALL';
+
+    const broadcastId = crypto.randomUUID();
+
+    // Deliver in-app notifications to matching active users
+    const memberships = await prisma.instituteMembership.findMany({
+      where: {
+        isActive: true,
+        institute: { status: 'ACTIVE' },
+        ...(targetRole !== 'ALL' ? { role: targetRole } : {}),
+      },
+      select: {
+        instituteId: true,
+        userId: true,
+        role: true,
+      },
+    });
+
+    const filteredRecipients = memberships.filter((m) => {
+      if (targetPlan === 'ALL') return true;
+      const sub = getInstituteSubscription(m.instituteId);
+      return sub.plan === targetPlan;
+    });
+
+    if (filteredRecipients.length > 0) {
+      await prisma.notification.createMany({
+        data: filteredRecipients.map((m) => ({
+          instituteId: m.instituteId,
+          userId: m.userId,
+          role: m.role,
+          title: `[${severity}] ${title}`,
+          message,
+          type: 'GENERAL',
+          entityType: 'PlatformBroadcast',
+          entityId: broadcastId,
+        })),
+      });
+    }
+
     const broadcast: PlatformBroadcast = {
-      id: crypto.randomUUID(),
+      id: broadcastId,
       title,
       message,
-      severity: ['INFO', 'WARNING', 'CRITICAL'].includes(req.body?.severity) ? req.body.severity : 'INFO',
-      targetPlan: ['ALL', 'BASIC', 'PRO', 'ENTERPRISE'].includes(req.body?.targetPlan) ? req.body.targetPlan : 'ALL',
+      severity,
+      targetPlan,
+      targetRole,
+      deliveredCount: filteredRecipients.length,
       createdAt: new Date().toISOString(),
     };
     store.broadcasts.unshift(broadcast);
@@ -226,13 +277,39 @@ export async function createPlatformBroadcast(req: AuthenticatedRequest, res: Re
         action: 'PLATFORM_BROADCAST_CREATED',
         entityType: 'PlatformBroadcast',
         entityId: broadcast.id,
-        newValues: { title, severity: broadcast.severity, targetPlan: broadcast.targetPlan },
+        newValues: {
+          title,
+          severity: broadcast.severity,
+          targetPlan: broadcast.targetPlan,
+          targetRole,
+          deliveredCount: filteredRecipients.length,
+        },
       },
     });
 
     return res.status(201).json({ success: true, data: broadcast });
   } catch (err: any) {
     return res.status(500).json({ success: false, error: err?.message || 'Failed to create broadcast' });
+  }
+}
+
+export async function getActiveBroadcasts(req: AuthenticatedRequest, res: Response) {
+  try {
+    const store = loadGovernanceStore();
+    const role = req.user?.role;
+    const instituteId = req.instituteId;
+    const plan = instituteId ? getInstituteSubscription(instituteId).plan : 'ALL';
+
+    const active = (store.broadcasts || []).filter((b) => {
+      if (role === 'SUPER_ADMIN') return true;
+      const planMatch = b.targetPlan === 'ALL' || b.targetPlan === plan;
+      const roleMatch = !b.targetRole || b.targetRole === 'ALL' || b.targetRole === role;
+      return planMatch && roleMatch;
+    });
+
+    return res.json({ success: true, data: active.slice(0, 5) });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, error: err?.message || 'Failed to fetch active broadcasts' });
   }
 }
 

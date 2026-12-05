@@ -1,8 +1,10 @@
 import { markNotificationEntityAsRead } from '../services/notificationService';
 import React, { useEffect, useState } from 'react';
-import { apiFetch, getMaterialDownloadUrl } from '../services/api';
+import { createPortal } from 'react-dom';
+import { apiFetch, getExamAttachmentUrl } from '../services/api';
 import { useAuth } from '../context/useAuth';
 import { useToast } from '../context/ToastContext';
+import { getRoleTheme } from '../utils/roleTheme';
 import {
   Award,
   Calendar,
@@ -10,6 +12,7 @@ import {
   AlertCircle,
   FileText,
   Plus,
+  Edit2,
   Users,
   Eye,
   TrendingUp,
@@ -30,6 +33,7 @@ import { MaterialViewerModal } from '../components/MaterialViewerModal';
 
 export const ExaminationsManagement: React.FC = () => {
   const { user } = useAuth();
+  const theme = getRoleTheme(user?.role);
   const toast = useToast();
   const isStaffOrAdmin = user?.role === 'SUPER_ADMIN' || user?.role === 'ACADEMIC_ADMIN' || user?.role === 'STAFF';
   const isStudent = user?.role === 'STUDENT';
@@ -48,6 +52,7 @@ export const ExaminationsManagement: React.FC = () => {
 
   // Exam creation / edit modal
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [editingExam, setEditingExam] = useState<any | null>(null);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [examType, setExamType] = useState('Unit Test');
@@ -118,7 +123,31 @@ export const ExaminationsManagement: React.FC = () => {
     }
   }
 
-  async function handleCreateExam(e: React.FormEvent) {
+  function openCreateExamModal() {
+    setEditingExam(null);
+    resetForm();
+    setShowCreateModal(true);
+  }
+
+  function openEditExamModal(ex: any) {
+    setEditingExam(ex);
+    setBatchId(ex.batchId || ex.batch?.id || '');
+    setSubjectId(ex.subjectId || ex.subject?.id || '');
+    setTitle(ex.title || '');
+    setDescription(ex.description || '');
+    setExamType(ex.examType || 'Unit Test');
+    setTotalMarks(Number(ex.totalMarks) || 50);
+    setPassingMarks(Number(ex.passingMarks) || 20);
+    setExamDate(ex.examDate ? new Date(ex.examDate).toISOString().split('T')[0] : '');
+    setStartTime(ex.startTime || '');
+    setEndTime(ex.endTime || '');
+    setInstructions(ex.instructions || '');
+    setExamFile(null);
+    setIsSchedulePublished(Boolean(ex.isPublished));
+    setShowCreateModal(true);
+  }
+
+  async function handleSaveExam(e: React.FormEvent) {
     e.preventDefault();
     if (Number(passingMarks) > Number(totalMarks)) {
       toast.warning('Passing marks cannot exceed maximum marks.');
@@ -128,8 +157,11 @@ export const ExaminationsManagement: React.FC = () => {
     try {
       setSubmitting(true);
       const formData = new FormData();
-      formData.append('batchId', batchId);
-      formData.append('subjectId', subjectId);
+      if (!editingExam) {
+        formData.append('batchId', batchId);
+        formData.append('subjectId', subjectId);
+        formData.append('isPublished', String(isSchedulePublished));
+      }
       formData.append('title', title);
       formData.append('description', description);
       formData.append('examType', examType);
@@ -139,33 +171,40 @@ export const ExaminationsManagement: React.FC = () => {
       formData.append('startTime', startTime);
       formData.append('endTime', endTime);
       formData.append('instructions', instructions);
-      formData.append('isPublished', String(isSchedulePublished));
 
       if (examFile) {
         formData.append('file', examFile);
       }
 
-      const res = await apiFetch('/exams', {
-        method: 'POST',
+      const res = await apiFetch(editingExam ? `/exams/${editingExam.id}` : '/exams', {
+        method: editingExam ? 'PATCH' : 'POST',
         body: formData,
       });
 
       if (res.success) {
-        toast.success('Examination scheduled successfully!');
+        toast.success(
+          editingExam
+            ? 'Examination updated successfully!'
+            : 'Examination scheduled successfully!'
+        );
         setShowCreateModal(false);
+        setEditingExam(null);
         resetForm();
         loadExams();
       }
     } catch (err: any) {
-      toast.error(err.message || 'Failed to schedule exam');
+      toast.error(err.message || (editingExam ? 'Failed to update exam' : 'Failed to schedule exam'));
     } finally {
       setSubmitting(false);
     }
   }
 
   function resetForm() {
+    setBatchId('');
+    setSubjectId('');
     setTitle('');
     setDescription('');
+    setExamType('Unit Test');
     setExamDate('');
     setStartTime('10:00 AM');
     setEndTime('12:00 PM');
@@ -214,11 +253,11 @@ export const ExaminationsManagement: React.FC = () => {
 
       // Validate entries
       const marksPayload = Object.entries(marksState)
-        .filter(([_, data]) => data.isAbsent || data.marksObtained !== '')
+        .filter(([_, data]) => data.isAbsent || (data.marksObtained !== '' && data.marksObtained !== undefined))
         .map(([studentId, data]) => {
           const score = data.isAbsent ? 0 : Number(data.marksObtained);
-          if (!data.isAbsent && score > maxMarks) {
-            throw new Error(`Marks cannot exceed ${maxMarks}`);
+          if (!data.isAbsent && (isNaN(score) || score < 0 || score > maxMarks)) {
+            throw new Error(`Marks must be between 0 and ${maxMarks}`);
           }
           return {
             studentId,
@@ -258,6 +297,33 @@ export const ExaminationsManagement: React.FC = () => {
 
     try {
       setPublishingResults(true);
+
+      // If publishing directly from inside the Marks Entry modal, save any entered/modified marks first
+      if (selectedExamForMarks?.id === exam.id) {
+        const maxMarks = Number(exam.totalMarks);
+        const marksPayload = Object.entries(marksState)
+          .filter(([_, data]) => data.isAbsent || (data.marksObtained !== '' && data.marksObtained !== undefined))
+          .map(([studentId, data]) => {
+            const score = data.isAbsent ? 0 : Number(data.marksObtained);
+            if (!data.isAbsent && (isNaN(score) || score < 0 || score > maxMarks)) {
+              throw new Error(`Marks must be between 0 and ${maxMarks}`);
+            }
+            return {
+              studentId,
+              marksObtained: score,
+              isAbsent: data.isAbsent,
+              remarks: data.remarks || '',
+            };
+          });
+
+        if (marksPayload.length > 0) {
+          await apiFetch(`/exams/${exam.id}/marks`, {
+            method: 'POST',
+            body: JSON.stringify({ marks: marksPayload, isDraft: false }),
+          });
+        }
+      }
+
       const res = await apiFetch(`/exams/${exam.id}/publish-results`, {
         method: 'PATCH',
       });
@@ -329,43 +395,93 @@ export const ExaminationsManagement: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 flex items-center gap-2.5">
-            <Award className="w-7 h-7 text-slate-500" />
-            <span>Examinations, Marks & Academic Grading</span>
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            {isStudent
-              ? 'View your upcoming examination schedule, timetable instructions, and official published test scores'
-              : 'Schedule exams, manage validated marks entry as drafts, and publish verified report cards'}
-          </p>
+      {/* Hero Banner */}
+      <div className={`bg-gradient-to-r ${theme.darkBgGradient} rounded-2xl p-5 sm:p-6 text-white shadow-lg border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4`}>
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-sky-300 shadow-lg shrink-0">
+            <Award className="w-6 h-6" />
+          </div>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+              Examinations, Marks &amp; Academic Grading
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-200/85 mt-0.5">
+              {isStudent
+                ? 'View your upcoming examination schedule, timetable instructions, and official published test scores'
+                : 'Schedule exams, manage validated marks entry as drafts, and publish verified report cards'}
+            </p>
+          </div>
         </div>
 
         {isStaffOrAdmin && (
           <button
-            onClick={() => setShowCreateModal(true)}
-            className="flex items-center gap-2 px-4 py-2.5 bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white rounded-xl font-semibold text-sm shadow-sm transition-all self-start sm:self-auto"
+            onClick={openCreateExamModal}
+            className={`flex items-center gap-2 px-4 py-2.5 ${theme.primaryBtn} border border-white/20 rounded-xl font-bold text-xs sm:text-sm shadow-lg transition-all self-start sm:self-auto cursor-pointer shrink-0`}
           >
             <Plus className="w-4 h-4" /> Schedule Exam
           </button>
         )}
       </div>
 
+      {/* Summary KPI Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="bg-white rounded-2xl p-4 border border-blue-200/80 border-t-4 border-t-blue-600 shadow-sm flex items-center justify-between">
+          <div>
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-blue-800 block">Total Exams</span>
+            <strong className="text-2xl font-black text-slate-900 mt-0.5 block">{exams.length}</strong>
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+            <Award className="w-5 h-5" />
+          </div>
+        </div>
+        <div className="bg-white rounded-2xl p-4 border border-indigo-200/80 border-t-4 border-t-indigo-600 shadow-sm flex items-center justify-between">
+          <div>
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-800 block">Scheduled</span>
+            <strong className="text-2xl font-black text-slate-900 mt-0.5 block">
+              {exams.filter((e) => e.isPublished && !e.isResultsPublished).length}
+            </strong>
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+            <Calendar className="w-5 h-5" />
+          </div>
+        </div>
+        <div className="bg-white rounded-2xl p-4 border border-emerald-200/80 border-t-4 border-t-emerald-600 shadow-sm flex items-center justify-between">
+          <div>
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 block">Results Published</span>
+            <strong className="text-2xl font-black text-slate-900 mt-0.5 block">
+              {exams.filter((e) => e.isResultsPublished).length}
+            </strong>
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+            <CheckCircle2 className="w-5 h-5" />
+          </div>
+        </div>
+        <div className="bg-white rounded-2xl p-4 border border-amber-200/80 border-t-4 border-t-amber-500 shadow-sm flex items-center justify-between">
+          <div>
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-800 block">Drafts / Pending</span>
+            <strong className="text-2xl font-black text-slate-900 mt-0.5 block">
+              {exams.filter((e) => !e.isPublished).length}
+            </strong>
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+            <Clock className="w-5 h-5" />
+          </div>
+        </div>
+      </div>
+
       {/* Filter Toolbar */}
-      <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 text-xs">
+      <div className="p-4 rounded-2xl bg-white border border-blue-100 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 text-xs">
         <div className="flex flex-wrap items-center gap-2">
           {/* Status Tabs */}
-          <div className="flex items-center bg-slate-50 p-1 rounded-xl border border-slate-200">
+          <div className="flex items-center bg-slate-100/90 p-1 rounded-xl border border-slate-200">
             {(['ALL', 'DRAFT', 'PUBLISHED', 'RESULTS_PUBLISHED'] as const).map((st) => (
               <button
                 key={st}
                 onClick={() => setSelectedStatus(st)}
-                className={`px-3 py-1.5 rounded-lg font-bold transition-colors ${
+                className={`px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
                   selectedStatus === st
-                    ? 'bg-[var(--role-primary)] text-white shadow-xs'
-                    : 'text-slate-500 hover:text-slate-900'
+                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/70'
                 }`}
               >
                 {st === 'ALL'
@@ -384,7 +500,7 @@ export const ExaminationsManagement: React.FC = () => {
             <select
               value={selectedBatch}
               onChange={(e) => setSelectedBatch(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-semibold"
+              className="px-3 py-2 rounded-xl bg-slate-50 focus:bg-white border border-slate-200 text-slate-900 font-bold focus:outline-none focus:border-blue-500 transition"
             >
               <option value="ALL">All Batches</option>
               {batches.map((b) => (
@@ -400,7 +516,7 @@ export const ExaminationsManagement: React.FC = () => {
             <select
               value={selectedSubject}
               onChange={(e) => setSelectedSubject(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 font-semibold"
+              className="px-3 py-2 rounded-xl bg-slate-50 focus:bg-white border border-slate-200 text-slate-900 font-bold focus:outline-none focus:border-blue-500 transition"
             >
               <option value="ALL">All Subjects</option>
               {subjects.map((s) => (
@@ -414,170 +530,163 @@ export const ExaminationsManagement: React.FC = () => {
 
         {/* Search */}
         <div className="relative">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-blue-500" />
           <input
             type="text"
             placeholder="Search exams..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && loadExams()}
-            className="w-full md:w-60 pl-8 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400"
+            className="w-full md:w-64 pl-8 pr-3 py-2 rounded-xl bg-slate-50 focus:bg-white border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition"
           />
         </div>
       </div>
 
       {/* Exam Cards Grid */}
       {loading ? (
-        <div className="p-16 text-center text-slate-400 text-sm flex items-center justify-center gap-3">
-          <div className="w-4 h-4 rounded-full bg-slate-500 animate-ping"></div>
+        <div className="p-16 text-center text-slate-500 text-sm flex items-center justify-center gap-3 font-medium">
+          <div className="w-4 h-4 rounded-full bg-blue-600 animate-ping"></div>
           <span>Loading examinations...</span>
         </div>
       ) : exams.length === 0 ? (
-        <div className="p-16 text-center rounded-2xl bg-white border border-slate-200 text-slate-400 text-sm shadow-sm space-y-2">
-          <Award className="w-10 h-10 mx-auto text-slate-300" />
-          <h3 className="font-bold text-slate-900">No Examinations Found</h3>
-          <p className="text-xs text-slate-400">
+        <div className="p-14 text-center rounded-2xl bg-white border border-blue-100 text-sm shadow-sm space-y-3">
+          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-100 to-indigo-100 border border-blue-200 text-blue-600 mx-auto flex items-center justify-center shadow-xs">
+            <Award className="w-7 h-7" />
+          </div>
+          <h3 className="font-extrabold text-slate-900 text-base">No Examinations Found</h3>
+          <p className="text-xs text-slate-600 max-w-sm mx-auto leading-relaxed">
             {isStudent
               ? 'No upcoming scheduled examinations or published test reports for your active batches.'
               : 'Try adjusting your batch or status filters, or schedule a new exam.'}
           </p>
+          {isStaffOrAdmin && (
+            <button
+              onClick={() => setShowCreateModal(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold shadow-md transition cursor-pointer"
+            >
+              <Plus className="w-4 h-4" /> Schedule First Exam
+            </button>
+          )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="space-y-4">
           {exams.map((ex) => {
             const isResultsPub = ex.isResultsPublished;
             const isSchedPub = ex.isPublished;
             const studentMark = ex.studentMark;
+            const examDt = ex.examDate ? new Date(ex.examDate) : null;
+            const monthStr = examDt ? examDt.toLocaleDateString('en-IN', { month: 'short', timeZone: 'Asia/Kolkata' }).toUpperCase() : 'TBD';
+            const dayStr = examDt ? examDt.toLocaleDateString('en-IN', { day: '2-digit', timeZone: 'Asia/Kolkata' }) : '--';
+            const yearStr = examDt ? examDt.toLocaleDateString('en-IN', { year: 'numeric', timeZone: 'Asia/Kolkata' }) : '';
+            const passPct = Number(ex.totalMarks) > 0 ? Math.round((Number(ex.passingMarks) / Number(ex.totalMarks)) * 100) : 0;
 
             return (
               <div
                 key={ex.id}
-                className="group rounded-2xl bg-white border border-slate-200/80 hover:border-slate-300 transition-all duration-200 hover:shadow-lg flex flex-col justify-between overflow-hidden"
+                className="group rounded-2xl bg-white border border-blue-100 hover:border-blue-300 transition-all duration-200 shadow-sm hover:shadow-lg flex flex-col lg:flex-row overflow-hidden"
               >
-                {/* Main Card Content */}
-                <div className="p-5 space-y-3.5">
-                  {/* Header: Exam Type & Status Badges (Left), Quick Action Icons (Right) */}
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-[var(--role-primary)] border border-slate-200/60 whitespace-nowrap">
-                        {ex.examType?.replace('_', ' ') || 'EXAM'}
-                      </span>
-
-                      {isResultsPub ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 whitespace-nowrap">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Results Published
-                        </span>
-                      ) : isSchedPub ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 text-sky-800 border border-sky-200 whitespace-nowrap">
-                          <span className="w-1.5 h-1.5 rounded-full bg-sky-500" /> Scheduled
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
-                          <span className="w-1.5 h-1.5 rounded-full bg-amber-500" /> Draft
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Staff Quick Action Icons */}
-                    {isStaffOrAdmin && (
-                      <div className="flex items-center gap-1 shrink-0">
-                        <button
-                          onClick={() => openClassAnalytics(ex)}
-                          className="p-1.5 rounded-lg border border-slate-100 bg-slate-50 hover:bg-slate-50 text-slate-500 hover:text-slate-900 transition-all active:scale-95"
-                          title="View Class Analytics & Performance Breakdown"
-                        >
-                          <TrendingUp className="w-3.5 h-3.5" />
-                        </button>
-
-                        <button
-                          onClick={() => handleDeleteExam(ex.id)}
-                          className="p-1.5 rounded-lg border border-rose-200/80 bg-rose-50 hover:bg-rose-100 text-rose-600 hover:border-rose-300 transition-all active:scale-95"
-                          title="Delete Examination"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Title & Batch/Subject Chips */}
+                {/* Left: Dark Calendar & Time Stub */}
+                <div className={`lg:w-44 bg-gradient-to-br ${theme.darkBgGradient} text-white p-4 sm:p-5 flex lg:flex-col items-center justify-between lg:justify-center text-center shrink-0 gap-3`}>
                   <div>
-                    <h3
-                      className="font-bold text-slate-900 text-base leading-snug line-clamp-1 group-hover:text-[var(--role-primary)] transition-colors"
-                      title={ex.title}
-                    >
-                      {ex.title}
-                    </h3>
-
-                    <div className="flex flex-wrap items-center gap-1.5 pt-2">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200/70 text-[11px] font-medium text-[var(--role-primary)]">
-                        <BookOpen className="w-3 h-3 text-slate-400" />
-                        <span>{ex.subject?.name || 'Subject'}</span>
-                      </span>
-
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200/70 text-[11px] font-medium text-[var(--role-primary)]">
-                        <Users className="w-3 h-3 text-slate-400" />
-                        <span>{ex.batch?.name || 'Class Batch'}</span>
-                      </span>
-                    </div>
-
-                    {ex.description && (
-                      <p className="text-xs text-slate-500 mt-2 line-clamp-2 leading-relaxed">
-                        {ex.description}
-                      </p>
-                    )}
+                    <span className="text-[11px] font-extrabold uppercase tracking-widest text-sky-300 block">{monthStr}</span>
+                    <span className="text-3xl sm:text-4xl font-black text-white leading-none block my-1">{dayStr}</span>
+                    <span className="text-xs font-semibold text-slate-300 block">{yearStr}</span>
                   </div>
-
-                  {/* Marks Info Cards */}
-                  <div className="grid grid-cols-2 gap-2 text-xs pt-0.5">
-                    <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
-                      <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Max Marks</span>
-                      <strong className="text-slate-900 font-mono text-sm">{ex.totalMarks}</strong>
+                  {(ex.startTime || ex.endTime) && (
+                    <div className="px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-[11px] font-bold text-sky-100 flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5 text-sky-300 shrink-0" />
+                      <span>{ex.startTime || 'Start'} &ndash; {ex.endTime || 'End'}</span>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
-                      <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Pass Marks</span>
-                      <strong className="text-emerald-700 font-mono text-sm">{ex.passingMarks}</strong>
-                    </div>
-                  </div>
+                  )}
+                </div>
 
-                  {/* Date, Time & Question Paper */}
-                  <div className="space-y-2 pt-1 text-xs">
-                    <div className="flex items-center justify-between text-[11px] text-slate-500">
-                      <span className="inline-flex items-center gap-1.5 font-medium">
-                        <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                        <span>{formatExamDate(ex.examDate)}</span>
-                      </span>
-
-                      {(ex.startTime || ex.endTime) && (
-                        <span className="inline-flex items-center gap-1.5 font-mono text-slate-400">
-                          <Clock className="w-3 h-3 text-slate-400" />
-                          <span>{ex.startTime || 'Start'} &ndash; {ex.endTime || 'End'}</span>
+                {/* Center: Assessment Details & Marks Threshold */}
+                <div className="flex-1 p-5 flex flex-col justify-between space-y-3.5 min-w-0">
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200">
+                          {ex.examType?.replace('_', ' ') || 'EXAM'}
                         </span>
+
+                        {isResultsPub ? (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Results Published
+                          </span>
+                        ) : isSchedPub ? (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-800 border border-sky-200">
+                            <span className="w-1.5 h-1.5 rounded-full bg-sky-500" /> Scheduled
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500" /> Draft
+                          </span>
+                        )}
+                      </div>
+
+                      {ex.fileUrl && (
+                        <button
+                          onClick={() => setPreviewMaterial({
+                            id: ex.id,
+                            title: `${ex.title} - Question Paper / Syllabus`,
+                            fileUrl: ex.fileUrl,
+                            fileName: ex.fileName,
+                            mimeType: ex.mimeType,
+                            downloadUrl: getExamAttachmentUrl(ex.id),
+                            disableTracking: true,
+                            type: 'DOCUMENT',
+                            subject: ex.subject,
+                            batch: ex.batch,
+                          })}
+                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold transition cursor-pointer"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>View Question Paper / Syllabus</span>
+                        </button>
                       )}
                     </div>
 
-                    {ex.fileUrl && (
-                      <button
-                        onClick={() => setPreviewMaterial({
-                          id: ex.id,
-                          title: `${ex.title} - Question Paper / Syllabus`,
-                          fileUrl: ex.fileUrl,
-                          fileName: ex.fileName,
-                          type: 'DOCUMENT',
-                          subject: ex.subject,
-                          batch: ex.batch,
-                        })}
-                        className="inline-flex items-center gap-1.5 text-xs text-[var(--role-primary)] hover:text-slate-900 hover:underline font-semibold pt-0.5"
-                      >
-                        <Eye className="w-3.5 h-3.5 text-slate-400" />
-                        <span>View Question Paper / Syllabus</span>
-                      </button>
-                    )}
+                    <div>
+                      <h3 className="font-black text-slate-900 text-lg leading-snug group-hover:text-blue-700 transition-colors">
+                        {ex.title}
+                      </h3>
+                      <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800">
+                          <BookOpen className="w-3.5 h-3.5 text-blue-600" />
+                          <span>{ex.subject?.name || 'Subject'}</span>
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800">
+                          <Users className="w-3.5 h-3.5 text-indigo-600" />
+                          <span>{ex.batch?.name || 'Class Batch'}</span>
+                        </span>
+                      </div>
+                      {ex.description && (
+                        <p className="text-xs text-slate-600 mt-2 line-clamp-2 leading-relaxed">{ex.description}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Passing Criteria Bar */}
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-bold text-slate-700">
+                        Max Marks: <strong className="font-mono text-slate-900">{ex.totalMarks}</strong>
+                      </span>
+                      <span className="font-bold text-emerald-700">
+                        Pass Threshold: <strong className="font-mono">{ex.passingMarks}</strong> ({passPct}%)
+                      </span>
+                    </div>
+                    <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-blue-600"
+                        style={{ width: `${Math.min(100, Math.max(5, passPct))}%` }}
+                      />
+                    </div>
                   </div>
 
                   {/* Student View Score Result Card */}
                   {isStudent && (
-                    <div className="pt-2 border-t border-slate-200/60">
+                    <div>
                       {isResultsPub && studentMark ? (
                         <div className={`p-3 rounded-xl border text-xs space-y-1.5 ${
                           studentMark.isPassed
@@ -591,11 +700,11 @@ export const ExaminationsManagement: React.FC = () => {
                             </span>
                           </div>
                           {studentMark.remarks && (
-                            <p className="text-[11px] text-[var(--role-primary)] italic">"{studentMark.remarks}"</p>
+                            <p className="text-[11px] text-blue-700 italic">"{studentMark.remarks}"</p>
                           )}
                         </div>
                       ) : (
-                        <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center gap-2">
+                        <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900 flex items-center gap-2">
                           <Clock className="w-3.5 h-3.5 text-amber-700 shrink-0" />
                           <span>Results not yet published by academic staff.</span>
                         </div>
@@ -604,17 +713,40 @@ export const ExaminationsManagement: React.FC = () => {
                   )}
                 </div>
 
-                {/* Staff / Admin Actions Footer */}
+                {/* Right: Staff / Admin Grading & Publishing Rail */}
                 {isStaffOrAdmin && (
-                  <div className="px-5 py-3.5 bg-slate-50/80 border-t border-slate-100 space-y-2">
-                    {/* Action Row 1: Enter/Review Marks + Publish/Resend Schedule */}
-                    <div className="flex items-center gap-2">
+                  <div className="lg:w-64 p-4 sm:p-5 bg-slate-50/90 border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col justify-between gap-3 shrink-0">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Actions</span>
+                      <div className="flex items-center gap-1">
+                        <button
+                          onClick={() => openEditExamModal(ex)}
+                          className="p-1.5 rounded-lg border border-blue-200 bg-white hover:bg-blue-50 text-blue-700 transition cursor-pointer"
+                          title="Edit Exam Date, Time & Details"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          onClick={() => openClassAnalytics(ex)}
+                          className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 transition cursor-pointer"
+                          title="View Class Analytics"
+                        >
+                          <TrendingUp className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteExam(ex.id)}
+                          className="p-1.5 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 transition cursor-pointer"
+                          title="Delete Examination"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
                       <button
                         onClick={() => openMarksEntry(ex)}
-                        className={`py-2 px-3 rounded-xl bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white flex items-center justify-center gap-1.5 font-semibold text-xs shadow-sm transition-all active:scale-95 whitespace-nowrap ${
-                          isResultsPub ? 'w-full' : 'flex-1'
-                        }`}
-                        title="Enter and grade student examination marks"
+                        className="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white flex items-center justify-center gap-1.5 font-bold text-xs shadow-sm transition cursor-pointer"
                       >
                         <FileText className="w-3.5 h-3.5" />
                         <span>{isResultsPub ? 'Review Marks' : 'Enter Marks'}</span>
@@ -623,29 +755,26 @@ export const ExaminationsManagement: React.FC = () => {
                       {!isResultsPub && (
                         <button
                           onClick={() => handlePublishSchedule(ex)}
-                          className="flex-1 py-2 px-3 rounded-xl bg-white hover:bg-slate-50 text-[var(--role-primary)] border border-slate-200 flex items-center justify-center gap-1.5 font-semibold text-xs transition-all active:scale-95 whitespace-nowrap shadow-sm hover:border-slate-300"
-                          title={isSchedPub ? 'Resend schedule notification to students & parents' : 'Publish schedule to students & parents'}
+                          className="w-full py-2 px-3 rounded-xl bg-white hover:bg-slate-100 text-blue-700 border border-slate-300 flex items-center justify-center gap-1.5 font-bold text-xs transition cursor-pointer"
                         >
-                          <Send className="w-3.5 h-3.5 text-slate-500" />
+                          <Send className="w-3.5 h-3.5" />
                           <span>{isSchedPub ? 'Resend Schedule' : 'Publish Schedule'}</span>
                         </button>
                       )}
-                    </div>
 
-                    {/* Action Row 2: Publish / Republish Official Results */}
-                    <button
-                      onClick={() => handlePublishResults(ex)}
-                      disabled={publishingResults}
-                      className={`w-full py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 font-semibold text-xs transition-all active:scale-95 shadow-sm disabled:opacity-50 whitespace-nowrap ${
-                        isResultsPub
-                          ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300'
-                          : 'bg-slate-500 hover:bg-[var(--role-primary)] text-white'
-                      }`}
-                      title={isResultsPub ? 'Republish verified results with any mark updates' : 'Publish official results to students & parents'}
-                    >
-                      <CheckCircle2 className={`w-3.5 h-3.5 ${isResultsPub ? 'text-emerald-600' : 'text-amber-300'}`} />
-                      <span>{isResultsPub ? 'Republish Official Results' : 'Publish Official Results'}</span>
-                    </button>
+                      <button
+                        onClick={() => handlePublishResults(ex)}
+                        disabled={publishingResults}
+                        className={`w-full py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 font-bold text-xs transition shadow-sm disabled:opacity-50 cursor-pointer ${
+                          isResultsPub
+                            ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300'
+                            : 'bg-slate-900 hover:bg-slate-800 text-white'
+                        }`}
+                      >
+                        <CheckCircle2 className={`w-3.5 h-3.5 ${isResultsPub ? 'text-emerald-600' : 'text-amber-300'}`} />
+                        <span>{isResultsPub ? 'Republish Results' : 'Publish Results'}</span>
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>
@@ -655,28 +784,49 @@ export const ExaminationsManagement: React.FC = () => {
       )}
 
       {/* Schedule Exam Modal */}
-      {showCreateModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 max-w-2xl w-full max-h-[90vh] flex flex-col space-y-4 shadow-2xl overflow-hidden my-6">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div>
-                <h2 className="text-xl font-bold text-slate-900">Schedule New Examination</h2>
-                <p className="text-xs text-slate-500">Configure test dates, timings, passing criteria, and attachments</p>
+      {showCreateModal && createPortal(
+        <div className="fixed inset-0 z-[9999] bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 animate-in fade-in duration-200">
+          <div className="bg-gradient-to-b from-slate-100 via-[#EEF2F8] to-blue-50/40 border border-indigo-200/80 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden text-slate-900">
+            <div className={`px-6 py-4 bg-gradient-to-r ${theme.darkBgGradient} border-b border-white/10 text-white flex items-center justify-between shrink-0`}>
+              <div className="flex items-center gap-3.5">
+                <div className="w-11 h-11 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-sky-300 shadow-lg shrink-0">
+                  <Award className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="text-base sm:text-lg font-extrabold text-white tracking-tight">
+                    {editingExam ? 'Edit Examination Schedule' : 'Schedule New Examination'}
+                  </h2>
+                  <p className="text-xs text-slate-200/85">
+                    {editingExam
+                      ? 'Update exam date, timings, passing marks, or question paper'
+                      : 'Configure test dates, timings, passing criteria, and attachments'}
+                  </p>
+                </div>
               </div>
-              <button onClick={() => setShowCreateModal(false)} className="text-slate-400 hover:text-slate-900">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowCreateModal(false);
+                  setEditingExam(null);
+                }}
+                className="text-slate-200 hover:text-white p-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 transition cursor-pointer"
+                aria-label="Close modal"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleCreateExam} className="flex-1 overflow-y-auto space-y-4 pr-1 text-xs">
+            <form id="schedule-exam-form" onSubmit={handleSaveExam} className="flex-1 overflow-y-auto px-6 py-5 text-xs">
+              <div className="bg-white border border-blue-100 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[var(--role-primary)] font-semibold mb-1">Batch *</label>
+                  <label className="block text-slate-800 font-bold mb-1">Batch *</label>
                   <select
                     required
+                    disabled={Boolean(editingExam)}
                     value={batchId}
                     onChange={(e) => setBatchId(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 disabled:opacity-60"
                   >
                     <option value="">Select Enrolled Batch</option>
                     {batches.map((b) => (
@@ -688,12 +838,13 @@ export const ExaminationsManagement: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-[var(--role-primary)] font-semibold mb-1">Subject *</label>
+                  <label className="block text-slate-800 font-bold mb-1">Subject *</label>
                   <select
                     required
+                    disabled={Boolean(editingExam)}
                     value={subjectId}
                     onChange={(e) => setSubjectId(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 disabled:opacity-60"
                   >
                     <option value="">Select Subject</option>
                     {subjects.map((s) => (
@@ -706,7 +857,7 @@ export const ExaminationsManagement: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[var(--role-primary)] font-semibold mb-1">Examination Title *</label>
+                <label className="block text-blue-700 font-semibold mb-1">Examination Title *</label>
                 <input
                   required
                   type="text"
@@ -719,7 +870,7 @@ export const ExaminationsManagement: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[var(--role-primary)] font-semibold mb-1">Exam Type</label>
+                  <label className="block text-blue-700 font-semibold mb-1">Exam Type</label>
                   <select
                     value={examType}
                     onChange={(e) => setExamType(e.target.value)}
@@ -733,7 +884,7 @@ export const ExaminationsManagement: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-[var(--role-primary)] font-semibold mb-1">Max Marks *</label>
+                  <label className="block text-blue-700 font-semibold mb-1">Max Marks *</label>
                   <input
                     required
                     type="number"
@@ -745,7 +896,7 @@ export const ExaminationsManagement: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-[var(--role-primary)] font-semibold mb-1">Passing Marks *</label>
+                  <label className="block text-blue-700 font-semibold mb-1">Passing Marks *</label>
                   <input
                     required
                     type="number"
@@ -759,7 +910,7 @@ export const ExaminationsManagement: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[var(--role-primary)] font-semibold mb-1">Exam Date *</label>
+                  <label className="block text-blue-700 font-semibold mb-1">Exam Date *</label>
                   <input
                     required
                     type="date"
@@ -770,7 +921,7 @@ export const ExaminationsManagement: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-[var(--role-primary)] font-semibold mb-1">Start Time</label>
+                  <label className="block text-blue-700 font-semibold mb-1">Start Time</label>
                   <input
                     type="text"
                     placeholder="e.g. 10:00 AM"
@@ -781,7 +932,7 @@ export const ExaminationsManagement: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-[var(--role-primary)] font-semibold mb-1">End Time</label>
+                  <label className="block text-blue-700 font-semibold mb-1">End Time</label>
                   <input
                     type="text"
                     placeholder="e.g. 12:00 PM"
@@ -793,7 +944,7 @@ export const ExaminationsManagement: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[var(--role-primary)] font-semibold mb-1">Instructions / Syllabus</label>
+                <label className="block text-blue-700 font-semibold mb-1">Instructions / Syllabus</label>
                 <textarea
                   rows={2}
                   placeholder="Specific rules, calculator allowed, syllabus topics..."
@@ -804,11 +955,11 @@ export const ExaminationsManagement: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[var(--role-primary)] font-semibold mb-1">Attachment (Optional Question Paper / Syllabus PDF)</label>
+                <label className="block text-blue-700 font-semibold mb-1">Attachment (Optional Question Paper / Syllabus PDF)</label>
                 <input
                   type="file"
                   onChange={(e) => setExamFile(e.target.files?.[0] || null)}
-                  className="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[var(--role-primary)] file:text-white hover:file:bg-[var(--role-hover)]"
+                  className="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-600 file:text-white hover:file:bg-blue-700 file:cursor-pointer"
                 />
               </div>
 
@@ -825,86 +976,135 @@ export const ExaminationsManagement: React.FC = () => {
                 </label>
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => setShowCreateModal(false)}
-                  className="px-4 py-2 border border-slate-200 text-slate-500 rounded-xl hover:bg-slate-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="px-5 py-2 bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white rounded-xl font-semibold shadow-xs disabled:opacity-50"
-                >
-                  {submitting ? 'Saving...' : 'Schedule Exam'}
-                </button>
               </div>
             </form>
+
+            {/* Sticky Footer */}
+            <div className="px-6 py-4 bg-white/95 backdrop-blur-sm border-t border-slate-200/80 flex items-center justify-end gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowCreateModal(false);
+                  setEditingExam(null);
+                }}
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 font-bold text-xs rounded-xl transition cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                form="schedule-exam-form"
+                disabled={submitting}
+                className="px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl font-bold text-xs shadow-md shadow-blue-700/25 disabled:opacity-50 transition cursor-pointer"
+              >
+                {submitting ? 'Saving...' : editingExam ? 'Save Exam Changes' : 'Schedule Exam'}
+              </button>
+            </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* Marks Entry Modal */}
-      {selectedExamForMarks && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-          <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-7 max-w-4xl w-full max-h-[90vh] flex flex-col space-y-4 shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div>
-                <h2 className="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
-                  <Award className="w-5 h-5 text-slate-500" />
-                  <span>Marks Entry: {selectedExamForMarks.title}</span>
-                </h2>
-                <div className="text-xs text-slate-500 flex items-center gap-2 mt-0.5">
-                  <span>Max Marks: <strong>{Number(selectedExamForMarks.totalMarks)}</strong></span>
-                  <span>&bull;</span>
-                  <span>Pass Marks: <strong>{Number(selectedExamForMarks.passingMarks)}</strong></span>
-                  <span>&bull;</span>
-                  <span>Status: <strong>{selectedExamForMarks.isResultsPublished ? 'Results Published' : 'Draft / Unpublished'}</strong></span>
+      {selectedExamForMarks && createPortal(
+        <div className="fixed inset-0 z-[9999] bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 animate-in fade-in duration-200">
+          <div className="bg-slate-50 border border-slate-200 rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden text-slate-900">
+            <div className={`px-6 py-4 bg-gradient-to-r ${theme.darkBgGradient} border-b border-white/10 text-white flex items-center justify-between shrink-0`}>
+              <div className="flex items-center gap-3.5">
+                <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-sky-300 shrink-0">
+                  <Award className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="text-base sm:text-lg font-extrabold text-white tracking-tight">
+                    Marks Entry: {selectedExamForMarks.title}
+                  </h2>
+                  <div className="text-xs text-slate-200/90 flex flex-wrap items-center gap-2 mt-0.5">
+                    <span>Max Marks: <strong className="text-white">{Number(selectedExamForMarks.totalMarks)}</strong></span>
+                    <span>&bull;</span>
+                    <span>Pass Marks: <strong className="text-emerald-300">{Number(selectedExamForMarks.passingMarks)}</strong></span>
+                    <span>&bull;</span>
+                    <span>Status: <strong className="text-sky-200">{selectedExamForMarks.isResultsPublished ? 'Results Published' : 'Draft / Unpublished'}</strong></span>
+                  </div>
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => setSelectedExamForMarks(null)}
-                className="text-slate-400 hover:text-slate-900 p-1"
+                className="text-slate-200 hover:text-white p-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 transition cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Summary Bar */}
-            {marksSummary && (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
-                <div className="p-2 rounded-xl bg-slate-50 border border-slate-200">
-                  <span className="text-[10px] text-slate-400 uppercase font-bold block">Enrolled Students</span>
-                  <strong className="text-sm font-bold text-slate-900">{marksSummary.totalEligible}</strong>
-                </div>
-                <div className="p-2 rounded-xl bg-emerald-50 border border-emerald-200">
-                  <span className="text-[10px] text-emerald-800 uppercase font-bold block">Marks Entered</span>
-                  <strong className="text-sm font-bold text-emerald-800">{marksSummary.enteredCount}</strong>
-                </div>
-                <div className="p-2 rounded-xl bg-amber-50 border border-amber-200">
-                  <span className="text-[10px] text-amber-800 uppercase font-bold block">Marks Pending</span>
-                  <strong className="text-sm font-bold text-amber-800">{marksSummary.pendingCount}</strong>
-                </div>
-                <div className="p-2 rounded-xl bg-rose-50 border border-rose-200">
-                  <span className="text-[10px] text-rose-800 uppercase font-bold block">Marked Absent</span>
-                  <strong className="text-sm font-bold text-rose-800">{marksSummary.absentCount}</strong>
-                </div>
-              </div>
-            )}
+            <div className="flex-1 overflow-y-auto p-5 space-y-4">
+            {/* Live Summary Bar */}
+            {(() => {
+              const totalEligible = marksRoster.length;
+              const maxM = Number(selectedExamForMarks.totalMarks) || 100;
+              const passM = Number(selectedExamForMarks.passingMarks) || 0;
+              let enteredCount = 0;
+              let absentCount = 0;
+              let passCount = 0;
+              let sumMarks = 0;
 
-            {/* Filters & Search */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1 text-xs">
-              <div className="flex items-center gap-1">
+              for (const r of marksRoster) {
+                const stState = marksState[r.student.id];
+                if (stState?.isAbsent) {
+                  absentCount++;
+                } else if (stState?.marksObtained !== '' && stState?.marksObtained !== undefined) {
+                  const num = Number(stState.marksObtained);
+                  if (!isNaN(num)) {
+                    enteredCount++;
+                    sumMarks += num;
+                    if (num >= passM) passCount++;
+                  }
+                }
+              }
+              const pendingCount = Math.max(0, totalEligible - enteredCount - absentCount);
+              const avgPct = enteredCount > 0 ? Math.round((sumMarks / (enteredCount * maxM)) * 100) : 0;
+
+              return (
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-center text-xs">
+                  <div className="p-3 rounded-xl bg-white border border-slate-200 shadow-xs">
+                    <span className="text-[10px] text-slate-600 uppercase font-bold block">Enrolled</span>
+                    <strong className="text-lg font-black text-slate-900">{totalEligible}</strong>
+                  </div>
+                  <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 shadow-xs">
+                    <span className="text-[10px] text-emerald-800 uppercase font-bold block">Entered</span>
+                    <strong className="text-lg font-black text-emerald-800">{enteredCount}</strong>
+                  </div>
+                  <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 shadow-xs">
+                    <span className="text-[10px] text-amber-800 uppercase font-bold block">Pending</span>
+                    <strong className="text-lg font-black text-amber-800">{pendingCount}</strong>
+                  </div>
+                  <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 shadow-xs">
+                    <span className="text-[10px] text-rose-800 uppercase font-bold block">Absent</span>
+                    <strong className="text-lg font-black text-rose-800">{absentCount}</strong>
+                  </div>
+                  <div className="p-3 rounded-xl bg-blue-50 border border-blue-200 shadow-xs">
+                    <span className="text-[10px] text-blue-800 uppercase font-bold block">Passing</span>
+                    <strong className="text-lg font-black text-blue-900">{passCount}</strong>
+                  </div>
+                  <div className="p-3 rounded-xl bg-indigo-50 border border-indigo-200 shadow-xs">
+                    <span className="text-[10px] text-indigo-800 uppercase font-bold block">Class Avg</span>
+                    <strong className="text-lg font-black text-indigo-900">{avgPct}%</strong>
+                  </div>
+                </div>
+              );
+            })()}
+
+            {/* Filters, Quick Tools & Search */}
+            <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-1.5 flex-wrap">
                 {(['ALL', 'PENDING', 'ENTERED', 'ABSENT'] as const).map((tab) => (
                   <button
                     key={tab}
+                    type="button"
                     onClick={() => setMarksFilter(tab)}
-                    className={`px-3 py-1.5 rounded-xl font-bold transition-colors ${
+                    className={`px-3.5 py-1.5 rounded-xl font-bold transition-colors cursor-pointer ${
                       marksFilter === tab
-                        ? 'bg-[var(--role-primary)] text-white shadow-xs'
-                        : 'bg-slate-50 text-slate-500 border border-slate-200'
+                        ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-xs'
+                        : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
                     }`}
                   >
                     {tab === 'ALL'
@@ -918,31 +1118,75 @@ export const ExaminationsManagement: React.FC = () => {
                 ))}
               </div>
 
-              <input
-                type="text"
-                placeholder="Search student or admission no..."
-                value={marksSearch}
-                onChange={(e) => setMarksSearch(e.target.value)}
-                className="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900"
-              />
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const maxM = Number(selectedExamForMarks.totalMarks) || 100;
+                    const passM = Number(selectedExamForMarks.passingMarks) || 0;
+                    setMarksState((prev) => {
+                      const next = { ...prev };
+                      for (const r of marksRoster) {
+                        const cur = next[r.student.id] || { marksObtained: '', isAbsent: false, remarks: '' };
+                        if (!cur.remarks?.trim()) {
+                          if (cur.isAbsent) {
+                            next[r.student.id] = { ...cur, remarks: 'Absent for examination' };
+                          } else if (cur.marksObtained !== '' && cur.marksObtained !== undefined) {
+                            const score = Number(cur.marksObtained);
+                            const pct = (score / maxM) * 100;
+                            const autoRemark =
+                              pct >= 85
+                                ? 'Excellent performance!'
+                                : pct >= 65
+                                ? 'Good work, keep it up.'
+                                : score >= passM
+                                ? 'Passed, can improve further.'
+                                : 'Needs more practice and revision.';
+                            next[r.student.id] = { ...cur, remarks: autoRemark };
+                          }
+                        }
+                      }
+                      return next;
+                    });
+                    toast.success('Auto-filled remarks for entered students');
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 font-bold transition cursor-pointer"
+                  title="Auto-generate constructive remarks based on score"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Auto-Fill Remarks</span>
+                </button>
+
+                <div className="relative w-full sm:w-60">
+                  <Search className="w-3.5 h-3.5 text-blue-600 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    placeholder="Search student or admission no..."
+                    value={marksSearch}
+                    onChange={(e) => setMarksSearch(e.target.value)}
+                    className="w-full pl-8 pr-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-medium text-slate-900 placeholder:text-slate-500 focus:border-blue-500 focus:outline-none"
+                  />
+                </div>
+              </div>
             </div>
 
             {/* Student Marks Table */}
-            <div className="flex-1 overflow-y-auto overflow-x-auto border border-slate-200 rounded-2xl">
+            <div className="overflow-x-auto bg-white border border-slate-200 rounded-2xl shadow-xs">
               {loadingMarksRoster ? (
-                <div className="p-12 text-center text-slate-400 text-xs">Loading roster...</div>
+                <div className="p-12 text-center text-slate-600 font-medium text-xs">Loading student roster...</div>
               ) : (
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[10px] sticky top-0">
+                  <thead className="bg-slate-100 border-b border-slate-200 text-slate-700 uppercase tracking-wider text-[10px] font-extrabold sticky top-0">
                     <tr>
-                      <th className="py-2.5 px-3">Student</th>
-                      <th className="py-2.5 px-3">Admission No</th>
-                      <th className="py-2.5 px-3 w-32">Marks Obtained (Max: {Number(selectedExamForMarks.totalMarks)})</th>
-                      <th className="py-2.5 px-3 text-center">Absent</th>
-                      <th className="py-2.5 px-3">Remarks / Feedback</th>
+                      <th className="py-3 px-4">Student</th>
+                      <th className="py-3 px-4">Admission No</th>
+                      <th className="py-3 px-4">Marks Obtained</th>
+                      <th className="py-3 px-4">Result Status</th>
+                      <th className="py-3 px-4 text-center">Attendance</th>
+                      <th className="py-3 px-4">Remarks / Feedback</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-slate-200/80">
                     {(() => {
                       let filtered = marksRoster;
                       if (marksFilter === 'PENDING') {
@@ -972,66 +1216,132 @@ export const ExaminationsManagement: React.FC = () => {
                       if (filtered.length === 0) {
                         return (
                           <tr>
-                            <td colSpan={5} className="p-8 text-center text-xs text-slate-400">
+                            <td colSpan={6} className="p-8 text-center text-xs font-medium text-slate-600">
                               No students match the current filter.
                             </td>
                           </tr>
                         );
                       }
 
-                      return filtered.map((r) => {
+                      return filtered.map((r, rowIndex) => {
                         const st = r.student;
                         const state = marksState[st.id] || { marksObtained: '', isAbsent: false, remarks: '' };
                         const maxMarks = Number(selectedExamForMarks.totalMarks);
+                        const passMarks = Number(selectedExamForMarks.passingMarks);
+                        const hasScore = !state.isAbsent && state.marksObtained !== '' && state.marksObtained !== undefined;
+                        const numScore = hasScore ? Number(state.marksObtained) : null;
+                        const isInvalid = numScore !== null && (isNaN(numScore) || numScore < 0 || numScore > maxMarks);
+                        const pct = numScore !== null && !isInvalid && maxMarks > 0 ? Math.round((numScore / maxMarks) * 100) : null;
+                        const isPassed = numScore !== null && !isInvalid && numScore >= passMarks;
 
                         return (
-                          <tr key={st.id} className="hover:bg-slate-50/50">
-                            <td className="py-2.5 px-3 font-semibold text-slate-900">
-                              {st.firstName} {st.lastName}
+                          <tr key={st.id} className="hover:bg-blue-50/40 transition">
+                            <td className="py-3 px-4">
+                              <div className="flex items-center gap-2.5">
+                                <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 font-extrabold text-xs flex items-center justify-center shrink-0">
+                                  {st.firstName?.[0]?.toUpperCase() || 'S'}
+                                </div>
+                                <span className="font-bold text-slate-900">
+                                  {st.firstName} {st.lastName}
+                                </span>
+                              </div>
                             </td>
-                            <td className="py-2.5 px-3 font-mono text-slate-500">
+                            <td className="py-3 px-4 font-mono font-bold text-blue-700">
                               {st.admissionNumber}
                             </td>
-                            <td className="py-2.5 px-3">
-                              <input
-                                type="number"
-                                min="0"
-                                max={maxMarks}
-                                disabled={state.isAbsent}
-                                value={state.isAbsent ? '' : state.marksObtained}
-                                onChange={(e) => {
-                                  const val = e.target.value;
+                            <td className="py-3 px-4">
+                              <div className="flex items-center gap-1.5">
+                                <input
+                                  type="number"
+                                  min="0"
+                                  max={maxMarks}
+                                  step="0.5"
+                                  data-marks-index={rowIndex}
+                                  disabled={state.isAbsent}
+                                  value={state.isAbsent ? '' : state.marksObtained}
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Enter' || e.key === 'ArrowDown') {
+                                      e.preventDefault();
+                                      const nextEl = document.querySelector<HTMLInputElement>(`input[data-marks-index="${rowIndex + 1}"]`);
+                                      nextEl?.focus();
+                                      nextEl?.select();
+                                    } else if (e.key === 'ArrowUp') {
+                                      e.preventDefault();
+                                      const prevEl = document.querySelector<HTMLInputElement>(`input[data-marks-index="${rowIndex - 1}"]`);
+                                      prevEl?.focus();
+                                      prevEl?.select();
+                                    }
+                                  }}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    setMarksState((prev) => ({
+                                      ...prev,
+                                      [st.id]: {
+                                        ...prev[st.id],
+                                        marksObtained: val,
+                                      },
+                                    }));
+                                  }}
+                                  placeholder={state.isAbsent ? 'Absent' : `0-${maxMarks}`}
+                                  className={`w-24 bg-slate-50 focus:bg-white border rounded-xl px-3 py-1.5 text-xs font-mono font-bold text-slate-900 disabled:bg-slate-100 disabled:text-slate-400 focus:outline-none focus:ring-2 transition ${
+                                    isInvalid
+                                      ? 'border-rose-500 ring-2 ring-rose-500/20 text-rose-700'
+                                      : 'border-slate-300 focus:border-blue-500 focus:ring-blue-500/20'
+                                  }`}
+                                />
+                                <span className="text-[11px] font-bold text-slate-500">/ {maxMarks}</span>
+                              </div>
+                            </td>
+                            <td className="py-3 px-4">
+                              {state.isAbsent ? (
+                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200">
+                                  ABSENT
+                                </span>
+                              ) : isInvalid ? (
+                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800 border border-rose-300">
+                                  MAX {maxMarks}
+                                </span>
+                              ) : numScore !== null ? (
+                                <div className="flex items-center gap-1.5">
+                                  <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${
+                                    isPassed
+                                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                      : 'bg-rose-50 text-rose-800 border-rose-200'
+                                  }`}>
+                                    {isPassed ? 'PASS' : 'FAIL'}
+                                  </span>
+                                  <span className="font-mono text-[11px] font-bold text-slate-700">{pct}%</span>
+                                </div>
+                              ) : (
+                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                                  PENDING
+                                </span>
+                              )}
+                            </td>
+                            <td className="py-3 px-4 text-center">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const nextAbsent = !state.isAbsent;
                                   setMarksState((prev) => ({
                                     ...prev,
                                     [st.id]: {
                                       ...prev[st.id],
-                                      marksObtained: val,
+                                      isAbsent: nextAbsent,
+                                      marksObtained: nextAbsent ? 0 : '',
                                     },
                                   }));
                                 }}
-                                placeholder={state.isAbsent ? 'Absent' : `0 - ${maxMarks}`}
-                                className="w-24 bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs text-slate-900 disabled:bg-gray-100 disabled:text-gray-400 font-mono"
-                              />
+                                className={`px-3 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
+                                  state.isAbsent
+                                    ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
+                                    : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
+                                }`}
+                              >
+                                {state.isAbsent ? 'Absent' : 'Present'}
+                              </button>
                             </td>
-                            <td className="py-2.5 px-3 text-center">
-                              <input
-                                type="checkbox"
-                                checked={state.isAbsent}
-                                onChange={(e) => {
-                                  const checked = e.target.checked;
-                                  setMarksState((prev) => ({
-                                    ...prev,
-                                    [st.id]: {
-                                      ...prev[st.id],
-                                      isAbsent: checked,
-                                      marksObtained: checked ? 0 : '',
-                                    },
-                                  }));
-                                }}
-                                className="accent-blue-600 w-4 h-4 cursor-pointer"
-                              />
-                            </td>
-                            <td className="py-2.5 px-3">
+                            <td className="py-3 px-4">
                               <input
                                 type="text"
                                 placeholder="Optional feedback..."
@@ -1046,7 +1356,7 @@ export const ExaminationsManagement: React.FC = () => {
                                     },
                                   }));
                                 }}
-                                className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-900"
+                                className="w-full min-w-[160px] bg-slate-50 focus:bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none transition"
                               />
                             </td>
                           </tr>
@@ -1057,18 +1367,19 @@ export const ExaminationsManagement: React.FC = () => {
                 </table>
               )}
             </div>
+            </div>
 
             {/* Modal Bottom Actions */}
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-slate-100">
-              <span className="text-[11px] text-slate-400">
-                Saving marks as draft keeps them confidential until you click Publish Results.
+            <div className="px-6 py-4 bg-white border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
+              <span className="text-xs font-medium text-slate-600">
+                Saving marks as draft keeps them confidential until you click Publish Official Results.
               </span>
 
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setSelectedExamForMarks(null)}
-                  className="px-4 py-2 border border-slate-200 text-slate-500 rounded-xl text-xs hover:bg-slate-50"
+                  className="px-4 py-2 border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs cursor-pointer transition"
                 >
                   Close
                 </button>
@@ -1077,7 +1388,7 @@ export const ExaminationsManagement: React.FC = () => {
                   type="button"
                   onClick={() => handleSaveMarks(true)}
                   disabled={savingMarks}
-                  className="px-4 py-2 bg-[var(--role-primary)] hover:bg-[var(--role-hover)] text-white rounded-xl text-xs font-semibold shadow-xs disabled:opacity-50"
+                  className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-xs font-bold shadow-sm disabled:opacity-50 cursor-pointer"
                 >
                   {savingMarks ? 'Saving Draft...' : 'Save Draft Marks'}
                 </button>
@@ -1086,14 +1397,15 @@ export const ExaminationsManagement: React.FC = () => {
                   type="button"
                   onClick={() => handlePublishResults(selectedExamForMarks)}
                   disabled={publishingResults}
-                  className="px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-xs font-semibold shadow-xs disabled:opacity-50"
+                  className="px-4 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-xl text-xs font-bold shadow-sm disabled:opacity-50 cursor-pointer"
                 >
                   {publishingResults ? 'Publishing...' : 'Publish Official Results'}
                 </button>
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* Analytics Modal */}
@@ -1129,7 +1441,7 @@ export const ExaminationsManagement: React.FC = () => {
             <div className="flex justify-end pt-2">
               <button
                 onClick={() => setSelectedAnalyticsExam(null)}
-                className="px-4 py-2 bg-[var(--role-primary)] text-white rounded-xl text-xs font-semibold"
+                className="px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-semibold"
               >
                 Close
               </button>

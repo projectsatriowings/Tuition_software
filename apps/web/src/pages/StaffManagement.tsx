@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { apiFetch } from '../services/api';
 import { StaffMember, Batch } from '../types';
 import { useAuth } from '../context/useAuth';
+import { getRoleTheme } from '../utils/roleTheme';
 import { StaffProfileView } from '../components/staff/StaffProfileView';
 import { AddStaffModal } from '../components/staff/AddStaffModal';
 import { StaffAvatar } from '../components/StaffAvatar';
@@ -33,7 +34,8 @@ import {
 } from 'lucide-react';
 
 export const StaffManagement: React.FC = () => {
-  const { activeInstitute } = useAuth();
+  const { activeInstitute, user } = useAuth();
+  const theme = getRoleTheme(user?.role);
   const [staff, setStaff] = useState<StaffMember[]>([]);
   const [batches, setBatches] = useState<Batch[]>([]);
   const [loading, setLoading] = useState(true);
@@ -358,38 +360,43 @@ export const StaffManagement: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">Staff & Faculty Management</h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Manage teaching faculty, staff profiles, and login credentials
-          </p>
+      {/* Hero Header */}
+      <div className={`bg-gradient-to-r ${theme.darkBgGradient} rounded-2xl p-5 sm:p-6 text-white shadow-lg border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4`}>
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-sky-300 shadow-lg shrink-0">
+            <Users className="w-6 h-6" />
+          </div>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Staff &amp; Faculty Management</h1>
+            <p className="text-xs sm:text-sm text-slate-200/85 mt-0.5">
+              Manage teaching faculty, staff profiles, and login credentials
+            </p>
+          </div>
         </div>
         <button
           onClick={() => setShowAddModal(true)}
-          className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-md shadow-blue-700/25 transition-all self-start"
+          className={`inline-flex items-center gap-2 ${theme.primaryBtn} border border-white/20 text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-lg transition-all self-start sm:self-auto cursor-pointer`}
         >
           <Plus className="w-4 h-4" /> Add New Staff Member
         </button>
       </div>
 
       {/* Directory Table */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-        <div className="flex items-center justify-between gap-4 mb-6">
+      <div className="bg-white border border-blue-100 rounded-2xl shadow-sm overflow-hidden">
+        <div className="px-5 py-4 bg-gradient-to-r from-slate-50 via-blue-50/40 to-white border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-4">
           <div className="w-full sm:w-80 relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+            <Search className="w-4 h-4 text-blue-500 absolute left-3.5 top-2.5" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by name, email, code..."
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-400"
+              className="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition"
             />
           </div>
-          <div className="text-xs text-slate-500 font-medium hidden sm:block">
-            Institute Code:{' '}
-            <span className="font-mono font-bold text-blue-600 bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
+          <div className="text-xs text-slate-600 font-semibold hidden sm:flex items-center gap-2">
+            <span>Institute Code:</span>
+            <span className="font-mono font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200">
               {activeInstitute?.code || 'INST-001'}
             </span>
           </div>
@@ -398,26 +405,36 @@ export const StaffManagement: React.FC = () => {
         <div className="overflow-x-auto min-h-[360px]">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-500 bg-slate-50 uppercase tracking-wider">
-                <th className="py-3 px-4 font-bold">Faculty / Staff</th>
-                <th className="py-3 px-4 font-bold">Employee Code</th>
-                <th className="py-3 px-4 font-bold">Designation</th>
-                <th className="py-3 px-4 font-bold">Batches Assigned</th>
-                <th className="py-3 px-4 font-bold">Status</th>
-                <th className="py-3 px-4 font-bold text-right">Actions</th>
+              <tr className="border-b border-slate-200 text-slate-700 bg-slate-100/90 uppercase tracking-wider text-[11px]">
+                <th className="py-3 px-4 font-extrabold">Faculty / Staff</th>
+                <th className="py-3 px-4 font-extrabold">Employee Code</th>
+                <th className="py-3 px-4 font-extrabold">Designation</th>
+                <th className="py-3 px-4 font-extrabold">Batches Assigned</th>
+                <th className="py-3 px-4 font-extrabold">Status</th>
+                <th className="py-3 px-4 font-extrabold text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-slate-500">
+                  <td colSpan={6} className="py-12 text-center text-slate-500 font-medium">
                     Loading staff directory...
                   </td>
                 </tr>
               ) : staff.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-slate-500">
-                    No staff members found.
+                  <td colSpan={6} className="py-14 text-center">
+                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-100 to-indigo-100 border border-blue-200 text-blue-600 mx-auto mb-3 flex items-center justify-center">
+                      <Users className="w-6 h-6" />
+                    </div>
+                    <p className="text-sm font-bold text-slate-800">No staff members found.</p>
+                    <p className="text-xs text-slate-500 mt-1 mb-4">Add your first faculty or staff member to get started.</p>
+                    <button
+                      onClick={() => setShowAddModal(true)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold shadow-sm transition cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" /> Add New Staff Member
+                    </button>
                   </td>
                 </tr>
               ) : (

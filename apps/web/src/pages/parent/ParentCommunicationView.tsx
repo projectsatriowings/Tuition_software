@@ -430,23 +430,23 @@ export const ParentCommunicationView: React.FC<ParentCommunicationViewProps> = (
       {/* View Header with Sub-tabs */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-stone-900 flex items-center gap-2">
-            <MessageSquare className="w-5 h-5 text-stone-500" /> Faculty Communication & Feedback
+          <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+            <MessageSquare className="w-5 h-5 text-slate-500" /> Faculty Communication & Feedback
           </h2>
-          <p className="text-xs text-stone-500 mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             Direct chat and structured feedback channels for{' '}
-            <strong className="text-stone-900">{student?.firstName}'s</strong> teachers
+            <strong className="text-slate-900">{student?.firstName}'s</strong> teachers
           </p>
         </div>
 
         {/* Sub-tab pills */}
-        <div className="inline-flex p-1 rounded-2xl bg-white border border-amber-200/80 shadow-xs">
+        <div className="inline-flex p-1 rounded-2xl bg-white border border-slate-200 shadow-xs">
           <button
             onClick={() => setActiveSubTab('chat')}
             className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
               activeSubTab === 'chat'
-                ? 'bg-amber-600 text-white shadow-xs'
-                : 'text-stone-500 hover:text-stone-900'
+                ? 'bg-rose-600 text-white shadow-xs'
+                : 'text-slate-500 hover:text-slate-900'
             }`}
           >
             <MessageSquare className="w-3.5 h-3.5" /> Direct Chat
@@ -455,8 +455,8 @@ export const ParentCommunicationView: React.FC<ParentCommunicationViewProps> = (
             onClick={() => setActiveSubTab('feedback')}
             className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
               activeSubTab === 'feedback'
-                ? 'bg-amber-600 text-white shadow-xs'
-                : 'text-stone-500 hover:text-stone-900'
+                ? 'bg-rose-600 text-white shadow-xs'
+                : 'text-slate-500 hover:text-slate-900'
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" /> Structured Feedback ({feedbacks.length})
@@ -482,47 +482,59 @@ export const ParentCommunicationView: React.FC<ParentCommunicationViewProps> = (
       {activeSubTab === 'chat' && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 h-[640px]">
           {/* Left: Faculty Directory */}
-          <div className="bg-white rounded-3xl border border-amber-200/80 shadow-sm flex flex-col overflow-hidden">
-            <div className="p-4 border-b border-amber-50 bg-amber-50/60/60">
-              <h3 className="text-xs font-bold text-amber-600 uppercase tracking-wider">
-                Assigned Teachers ({teachers.length})
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+            <div className="p-4 border-b border-amber-100 bg-amber-50/70">
+              <h3 className="text-xs font-extrabold text-amber-800 uppercase tracking-wider">
+                Teachers &amp; Institute Admin ({teachers.length})
               </h3>
             </div>
 
             <div className="flex-1 overflow-y-auto divide-y divide-amber-50">
               {loadingTeachers ? (
-                <div className="p-8 text-center text-xs text-stone-400 flex items-center justify-center gap-2">
-                  <Loader2 className="w-4 h-4 animate-spin text-stone-500" />
+                <div className="p-8 text-center text-xs text-slate-400 flex items-center justify-center gap-2">
+                  <Loader2 className="w-4 h-4 animate-spin text-slate-500" />
                   <span>Loading teachers...</span>
                 </div>
               ) : teachers.length === 0 ? (
-                <div className="p-8 text-center text-xs text-stone-400">
+                <div className="p-8 text-center text-xs text-slate-400">
                   No teachers currently assigned to {student?.firstName}'s batch.
                 </div>
               ) : (
                 teachers.map((t) => {
                   const isSelected = selectedTeacher?.userId === t.userId;
+                  const isAdmin = t.role === 'ACADEMIC_ADMIN' || t.role === 'SUPER_ADMIN';
                   return (
                     <div
                       key={t.userId}
                       onClick={() => handleSelectTeacher(t)}
                       className={`p-4 transition-colors cursor-pointer flex items-start gap-3 ${
                         isSelected
-                          ? 'bg-amber-50/60 border-l-4 border-amber-600'
-                          : 'hover:bg-amber-50/60/60'
+                          ? 'bg-amber-50/80 border-l-4 border-amber-600'
+                          : 'hover:bg-amber-50/40'
                       }`}
                     >
-                      <div className="w-10 h-10 rounded-2xl bg-amber-600/10 text-amber-600 flex items-center justify-center font-bold text-sm shrink-0">
+                      <div className={`w-10 h-10 rounded-2xl flex items-center justify-center font-bold text-sm shrink-0 ${
+                        isAdmin ? 'bg-blue-600/15 text-blue-700' : 'bg-rose-600/10 text-amber-700'
+                      }`}>
                         {t.fullName?.[0] || 'T'}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h4 className="text-xs font-bold text-stone-900 truncate">{t.fullName}</h4>
-                        <p className="text-[11px] text-stone-500 truncate">{t.designation}</p>
+                        <div className="flex items-center gap-1.5">
+                          <h4 className="text-xs font-bold text-slate-900 truncate">{t.fullName}</h4>
+                          {isAdmin && (
+                            <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 shrink-0">
+                              Admin
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-slate-600 truncate">{t.designation}</p>
                         <div className="mt-1 flex flex-wrap gap-1">
                           {t.subjects?.map((sub: string, sIdx: number) => (
                             <span
                               key={sIdx}
-                              className="text-[9px] font-semibold bg-amber-600/10 text-amber-600 px-1.5 py-0.5 rounded"
+                              className={`text-[9px] font-semibold px-1.5 py-0.5 rounded ${
+                                isAdmin ? 'bg-blue-50 text-blue-700' : 'bg-rose-600/10 text-amber-700'
+                              }`}
                             >
                               {sub}
                             </span>
@@ -537,18 +549,18 @@ export const ParentCommunicationView: React.FC<ParentCommunicationViewProps> = (
           </div>
 
           {/* Right: Active Chat Conversation */}
-          <div className="md:col-span-2 bg-white rounded-3xl border border-amber-200/80 shadow-sm flex flex-col overflow-hidden">
+          <div className="md:col-span-2 bg-white rounded-3xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
             {selectedTeacher ? (
               <>
                 {/* Chat Header */}
-                <div className="p-4 border-b border-amber-50 bg-amber-50/60/60 flex items-center justify-between">
+                <div className="p-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-2xl bg-amber-600 text-white flex items-center justify-center font-bold text-sm">
+                    <div className="w-10 h-10 rounded-2xl bg-rose-600 text-white flex items-center justify-center font-bold text-sm">
                       {selectedTeacher.fullName?.[0]}
                     </div>
                     <div>
-                      <h3 className="text-xs font-bold text-stone-900">{selectedTeacher.fullName}</h3>
-                      <p className="text-[11px] text-stone-500">
+                      <h3 className="text-xs font-bold text-slate-900">{selectedTeacher.fullName}</h3>
+                      <p className="text-[11px] text-slate-500">
                         {selectedTeacher.designation} &bull; {selectedTeacher.subjects?.join(', ')}
                       </p>
                     </div>
@@ -561,12 +573,12 @@ export const ParentCommunicationView: React.FC<ParentCommunicationViewProps> = (
                 {/* Chat Messages Log */}
                 <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-[#FAF8F6]">
                   {loadingMessages ? (
-                    <div className="p-12 text-center text-xs text-stone-400 flex items-center justify-center gap-2">
-                      <Loader2 className="w-4 h-4 animate-spin text-stone-500" />
+                    <div className="p-12 text-center text-xs text-slate-400 flex items-center justify-center gap-2">
+                      <Loader2 className="w-4 h-4 animate-spin text-slate-500" />
                       <span>Loading message history...</span>
                     </div>
                   ) : messages.length === 0 ? (
-                    <div className="p-12 text-center text-xs text-stone-400 space-y-2">
+                    <div className="p-12 text-center text-xs text-slate-400 space-y-2">
                       <MessageSquare className="w-8 h-8 mx-auto text-amber-300" />
                       <p>No messages yet. Send a message to start the conversation with {selectedTeacher.fullName}.</p>
                     </div>
@@ -596,16 +608,16 @@ export const ParentCommunicationView: React.FC<ParentCommunicationViewProps> = (
                           <div
                             className={`max-w-[80%] p-3.5 rounded-2xl text-xs leading-relaxed shadow-sm space-y-2 ${
                               isMe
-                                ? 'bg-amber-600 text-white rounded-tr-none'
-                                : 'bg-white text-stone-900 border border-amber-200/80 rounded-tl-none'
+                                ? 'bg-rose-600 text-white rounded-tr-none'
+                                : 'bg-white text-slate-900 border border-slate-200 rounded-tl-none'
                             }`}
                           >
                             {!isMe && (
                               <div className="flex items-center gap-2">
-                                <span className="text-[10px] font-semibold text-amber-600">
+                                <span className="text-[10px] font-semibold text-rose-600">
                                   {m.sender?.fullName || selectedTeacher?.fullName || 'Teacher'}
                                 </span>
-                                <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-amber-50/60 border border-amber-200/80 text-stone-500">
+                                <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-slate-500">
                                   {roleBadgeLabel}
                                 </span>
                               </div>
@@ -653,7 +665,7 @@ export const ParentCommunicationView: React.FC<ParentCommunicationViewProps> = (
 
                             <div
                               className={`mt-1 flex items-center justify-end gap-1 text-[10px] ${
-                                isMe ? 'text-amber-200/80' : 'text-stone-400'
+                                isMe ? 'text-rose-200' : 'text-slate-400'
                               }`}
                             >
                               <span>{formatMessageTime(m.createdAt)}</span>
@@ -664,7 +676,7 @@ export const ParentCommunicationView: React.FC<ParentCommunicationViewProps> = (
                                   </span>
                                 ) : (
                                   <span title="Delivered to server">
-                                    <Check className="w-3.5 h-3.5 text-amber-200/80" />
+                                    <Check className="w-3.5 h-3.5 text-rose-200" />
                                   </span>
                                 )
                               )}
@@ -680,14 +692,14 @@ export const ParentCommunicationView: React.FC<ParentCommunicationViewProps> = (
                 {/* Uploading progress indicator */}
                 {uploadingAttachment && (
                   <div className="px-4 py-1.5 bg-amber-50 border-t border-amber-200 text-amber-800 text-[11px] flex items-center gap-2">
-                    <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-600" />
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-rose-600" />
                     <span>Sending attachment...</span>
                   </div>
                 )}
 
                 {/* Voice Recording Active Bar */}
                 {isRecording ? (
-                  <div className="p-3 border-t border-amber-50 bg-gradient-to-r from-rose-50 via-white to-rose-50 flex items-center justify-between gap-3">
+                  <div className="p-3 border-t border-slate-100 bg-gradient-to-r from-rose-50 via-white to-rose-50 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2 shrink-0">
                       <span className="w-2.5 h-2.5 rounded-full bg-rose-600 animate-ping" />
                       <span className="text-xs font-bold text-rose-800 font-mono">
@@ -710,7 +722,7 @@ export const ParentCommunicationView: React.FC<ParentCommunicationViewProps> = (
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
-                      <button type="button" onClick={cancelRecording} className="px-2.5 py-1 text-xs text-stone-500">
+                      <button type="button" onClick={cancelRecording} className="px-2.5 py-1 text-xs text-slate-500">
                         Cancel
                       </button>
                       <button
@@ -724,7 +736,7 @@ export const ParentCommunicationView: React.FC<ParentCommunicationViewProps> = (
                   </div>
                 ) : (
                   /* Chat Input Form */
-                  <form onSubmit={handleSendMessage} className="p-3 border-t border-amber-50 bg-white flex items-center gap-2">
+                  <form onSubmit={handleSendMessage} className="p-3 border-t border-slate-100 bg-white flex items-center gap-2">
                     <input
                       type="file"
                       ref={imageInputRef}
@@ -754,7 +766,7 @@ export const ParentCommunicationView: React.FC<ParentCommunicationViewProps> = (
                       type="button"
                       onClick={() => imageInputRef.current?.click()}
                       title="Attach Image"
-                      className="p-2 text-stone-400 hover:text-amber-600 rounded-xl hover:bg-amber-50/60"
+                      className="p-2 text-slate-400 hover:text-rose-600 rounded-xl hover:bg-slate-50"
                     >
                       <ImageIcon className="w-4 h-4" />
                     </button>
@@ -762,7 +774,7 @@ export const ParentCommunicationView: React.FC<ParentCommunicationViewProps> = (
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
                       title="Attach Document"
-                      className="p-2 text-stone-400 hover:text-amber-600 rounded-xl hover:bg-amber-50/60"
+                      className="p-2 text-slate-400 hover:text-rose-600 rounded-xl hover:bg-slate-50"
                     >
                       <Paperclip className="w-4 h-4" />
                     </button>
@@ -770,7 +782,7 @@ export const ParentCommunicationView: React.FC<ParentCommunicationViewProps> = (
                       type="button"
                       onClick={startRecording}
                       title="Record Voice Note"
-                      className="p-2 text-stone-400 hover:text-rose-600 rounded-xl hover:bg-amber-50/60"
+                      className="p-2 text-slate-400 hover:text-rose-600 rounded-xl hover:bg-slate-50"
                     >
                       <Mic className="w-4 h-4" />
                     </button>
@@ -780,12 +792,12 @@ export const ParentCommunicationView: React.FC<ParentCommunicationViewProps> = (
                       value={newMessage}
                       onChange={(e) => setNewMessage(e.target.value)}
                       placeholder={`Write message to ${selectedTeacher.fullName}...`}
-                      className="flex-1 px-4 py-2.5 rounded-xl border border-amber-200/80 text-xs focus:outline-none focus:ring-2 focus:ring-amber-600"
+                      className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-rose-600"
                     />
                     <button
                       type="submit"
                       disabled={!newMessage.trim() || sending}
-                      className="p-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white transition-colors shadow-sm flex items-center justify-center shrink-0 cursor-pointer"
+                      className="p-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white transition-colors shadow-sm flex items-center justify-center shrink-0 cursor-pointer"
                     >
                       <Send className="w-4 h-4" />
                     </button>
@@ -793,8 +805,8 @@ export const ParentCommunicationView: React.FC<ParentCommunicationViewProps> = (
                 )}
               </>
             ) : (
-              <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-stone-400 text-xs space-y-2">
-                <MessageSquare className="w-10 h-10 text-amber-200/80" />
+              <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-slate-400 text-xs space-y-2">
+                <MessageSquare className="w-10 h-10 text-rose-200" />
                 <p>Select a faculty teacher from the left directory to view conversations.</p>
               </div>
             )}
@@ -806,19 +818,19 @@ export const ParentCommunicationView: React.FC<ParentCommunicationViewProps> = (
       {activeSubTab === 'feedback' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left Column: Submit New Feedback */}
-          <div className="bg-white rounded-3xl border border-amber-200/80 p-6 shadow-sm space-y-4">
-            <div className="flex items-center gap-2 border-b border-amber-50 pb-3">
-              <Sparkles className="w-4 h-4 text-amber-600" />
-              <h3 className="text-sm font-bold text-stone-900">Submit Structured Feedback</h3>
+          <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+              <Sparkles className="w-4 h-4 text-rose-600" />
+              <h3 className="text-sm font-bold text-slate-900">Submit Structured Feedback</h3>
             </div>
 
             <form onSubmit={handleSubmitFeedback} className="space-y-4 text-xs">
               <div>
-                <label className="block font-bold text-stone-500 mb-1">Feedback Category</label>
+                <label className="block font-bold text-slate-500 mb-1">Feedback Category</label>
                 <select
                   value={feedbackCategory}
                   onChange={(e) => setFeedbackCategory(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-amber-200/80 text-xs text-stone-900 focus:ring-2 focus:ring-amber-600"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-900 focus:ring-2 focus:ring-rose-600"
                 >
                   <option value="Academic Progress">Academic Progress</option>
                   <option value="Teaching Method">Teaching Method</option>
@@ -830,11 +842,11 @@ export const ParentCommunicationView: React.FC<ParentCommunicationViewProps> = (
               </div>
 
               <div>
-                <label className="block font-bold text-stone-500 mb-1">Target Faculty (Optional)</label>
+                <label className="block font-bold text-slate-500 mb-1">Target Faculty (Optional)</label>
                 <select
                   value={feedbackTargetStaffId}
                   onChange={(e) => setFeedbackTargetStaffId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-amber-200/80 text-xs text-stone-900 focus:ring-2 focus:ring-amber-600"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-900 focus:ring-2 focus:ring-rose-600"
                 >
                   <option value="">Any / General Faculty In-charge</option>
                   {teachers.map((t) => (
@@ -846,22 +858,22 @@ export const ParentCommunicationView: React.FC<ParentCommunicationViewProps> = (
               </div>
 
               <div>
-                <label className="block font-bold text-stone-500 mb-1">
-                  Feedback Details <span className="text-stone-400 font-normal">({feedbackText.length}/2000)</span>
+                <label className="block font-bold text-slate-500 mb-1">
+                  Feedback Details <span className="text-slate-400 font-normal">({feedbackText.length}/2000)</span>
                 </label>
                 <textarea
                   rows={5}
                   value={feedbackText}
                   onChange={(e) => setFeedbackText(e.target.value)}
                   placeholder="Share details regarding learning observations, syllabus pace, or questions..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-amber-200/80 text-xs text-stone-900 focus:ring-2 focus:ring-amber-600"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-900 focus:ring-2 focus:ring-rose-600"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={feedbackText.trim().length < 5 || submittingFeedback}
-                className="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs disabled:opacity-50 transition-all shadow-sm cursor-pointer"
+                className="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs disabled:opacity-50 transition-all shadow-sm cursor-pointer"
               >
                 {submittingFeedback ? 'Submitting...' : 'Submit Feedback'}
               </button>
@@ -869,24 +881,24 @@ export const ParentCommunicationView: React.FC<ParentCommunicationViewProps> = (
           </div>
 
           {/* Right Column: Feedback History & Teacher Responses */}
-          <div className="lg:col-span-2 bg-white rounded-3xl border border-amber-200/80 p-6 shadow-sm space-y-4">
-            <div className="flex items-center justify-between border-b border-amber-50 pb-3">
+          <div className="lg:col-span-2 bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-stone-500" />
-                <h3 className="text-sm font-bold text-stone-900">Submitted Feedback & Faculty Responses</h3>
+                <Clock className="w-4 h-4 text-slate-500" />
+                <h3 className="text-sm font-bold text-slate-900">Submitted Feedback & Faculty Responses</h3>
               </div>
               <button
                 onClick={loadFeedbacks}
-                className="text-xs text-stone-500 hover:text-stone-900 font-bold cursor-pointer"
+                className="text-xs text-slate-500 hover:text-slate-900 font-bold cursor-pointer"
               >
                 Refresh
               </button>
             </div>
 
             {loadingFeedbacks ? (
-              <div className="p-12 text-center text-xs text-stone-400">Loading feedback history...</div>
+              <div className="p-12 text-center text-xs text-slate-400">Loading feedback history...</div>
             ) : feedbacks.length === 0 ? (
-              <div className="p-12 text-center text-xs text-stone-400 space-y-2">
+              <div className="p-12 text-center text-xs text-slate-400 space-y-2">
                 <HelpCircle className="w-8 h-8 mx-auto text-amber-300" />
                 <p>No feedback submitted yet. Use the form on the left to submit inquiries.</p>
               </div>
@@ -895,11 +907,11 @@ export const ParentCommunicationView: React.FC<ParentCommunicationViewProps> = (
                 {feedbacks.map((item) => (
                   <div
                     key={item.id}
-                    className="p-4 rounded-2xl bg-[#FAF8F6] border border-amber-50 space-y-3"
+                    className="p-4 rounded-2xl bg-[#FAF8F6] border border-slate-100 space-y-3"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-amber-600/10 text-amber-600">
+                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-rose-600/10 text-rose-600">
                           {item.category}
                         </span>
                         {item.status === 'RESOLVED' ? (
@@ -916,45 +928,45 @@ export const ParentCommunicationView: React.FC<ParentCommunicationViewProps> = (
                           </span>
                         )}
                       </div>
-                      <span className="text-[10px] text-stone-400">{formatMessageTime(item.createdAt)}</span>
+                      <span className="text-[10px] text-slate-400">{formatMessageTime(item.createdAt)}</span>
                     </div>
 
-                    <p className="text-xs text-stone-900 leading-relaxed">{item.feedbackText}</p>
+                    <p className="text-xs text-slate-900 leading-relaxed">{item.feedbackText}</p>
 
                     {item.staff && (
-                      <p className="text-[11px] text-stone-500">
+                      <p className="text-[11px] text-slate-500">
                         Assigned Faculty: <strong>{item.staff.fullName}</strong>
                       </p>
                     )}
 
                     {/* Teacher Response Box */}
                     {item.teacherResponse ? (
-                      <div className="p-3.5 rounded-xl bg-white border border-amber-200/80 space-y-1.5">
+                      <div className="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1.5">
                         <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-bold text-amber-600 flex items-center gap-1.5">
+                          <span className="text-[11px] font-bold text-rose-600 flex items-center gap-1.5">
                             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                             Faculty Response ({item.respondedBy?.fullName || 'Teacher'}):
                           </span>
                           {item.respondedAt && (
-                            <span className="text-[10px] text-stone-400">
+                            <span className="text-[10px] text-slate-400">
                               {formatMessageTime(item.respondedAt)}
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-stone-900 leading-relaxed italic">
+                        <p className="text-xs text-slate-900 leading-relaxed italic">
                           "{item.teacherResponse}"
                         </p>
                         {item.status !== 'RESOLVED' && (
                           <button
                             onClick={() => handleResolveFeedback(item.id)}
-                            className="mt-2 text-[10px] font-bold text-amber-600 hover:underline cursor-pointer"
+                            className="mt-2 text-[10px] font-bold text-rose-600 hover:underline cursor-pointer"
                           >
                             Mark this issue as Resolved
                           </button>
                         )}
                       </div>
                     ) : (
-                      <div className="text-[11px] text-stone-400 italic">
+                      <div className="text-[11px] text-slate-400 italic">
                         Awaiting response from faculty in-charge.
                       </div>
                     )}

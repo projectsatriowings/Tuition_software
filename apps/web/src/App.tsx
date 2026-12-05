@@ -4,6 +4,7 @@ import { AuthProvider, getDefaultRouteForRole } from './context/AuthContext';
 import { useAuth } from './context/useAuth';
 import { Navbar } from './components/Navbar';
 import { Sidebar } from './components/Sidebar';
+import { PlatformBroadcastBanner } from './components/PlatformBroadcastBanner';
 import { Login } from './pages/Login';
 import { PageSkeleton } from './components/PageSkeleton';
 import { ToastProvider } from './context/ToastContext';
@@ -47,6 +48,7 @@ const StaffMyAttendance = lazyWithRetry(() => import('./pages/StaffMyAttendance'
 const StudentManagement = lazyWithRetry(() => import('./pages/StudentManagement').then((m) => ({ default: m.StudentManagement })));
 const AcademicsManagement = lazyWithRetry(() => import('./pages/AcademicsManagement').then((m) => ({ default: m.AcademicsManagement })));
 const AttendanceManagement = lazyWithRetry(() => import('./pages/AttendanceManagement').then((m) => ({ default: m.AttendanceManagement })));
+const StudentAttendanceReport = lazyWithRetry(() => import('./pages/StudentAttendanceReport').then((m) => ({ default: m.StudentAttendanceReport })));
 const ParentPortal = lazyWithRetry(() => import('./pages/ParentPortal').then((m) => ({ default: m.ParentPortal })));
 const StudentPortal = lazyWithRetry(() => import('./pages/StudentPortal').then((m) => ({ default: m.StudentPortal })));
 const MaterialsManagement = lazyWithRetry(() => import('./pages/MaterialsManagement').then((m) => ({ default: m.MaterialsManagement })));
@@ -94,7 +96,7 @@ const isTabAllowedForRole = (tab: string, role?: string): boolean => {
         'branches',
       ].includes(tab);
     case 'ACADEMIC_ADMIN':
-      return ['academic_dashboard', 'staff', 'staff_attendance', 'attendance', 'students', 'academics', 'exams', 'evaluate_ai', 'question_generator', 'progress_reviews', 'messaging', 'fees', 'payroll', 'branches'].includes(tab);
+      return ['academic_dashboard', 'staff', 'staff_attendance', 'attendance_reports', 'students', 'academics', 'exams', 'progress_reviews', 'messaging', 'fees', 'payroll', 'branches'].includes(tab);
     case 'STAFF':
       return ['my_attendance', 'my_payslips', 'attendance', 'academic_dashboard', 'students', 'materials', 'homework', 'exams', 'evaluate_ai', 'question_generator', 'progress_reviews', 'messaging'].includes(tab);
     case 'PARENT':
@@ -211,6 +213,7 @@ const AppContent: React.FC = () => {
 
         <main className={`flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-gradient-to-br ${theme.pageBg} w-full min-w-0`}>
           <div className="max-w-7xl mx-auto w-full min-w-0">
+            <PlatformBroadcastBanner />
             <Suspense fallback={<PageSkeleton />}>
               <AnimatePresence mode="wait">
                 <motion.div
@@ -346,8 +349,19 @@ const AppContent: React.FC = () => {
                     <Route
                       path="/attendance"
                       element={
-                        user.role === 'STAFF' || user.role === 'ACADEMIC_ADMIN' || user.role === 'SUPER_ADMIN' ? (
+                        user.role === 'STAFF' || user.role === 'SUPER_ADMIN' ? (
                           <AttendanceManagement />
+                        ) : (
+                          <Navigate to={defaultRoute} replace />
+                        )
+                      }
+                    />
+
+                    <Route
+                      path="/attendance_reports"
+                      element={
+                        user.role === 'ACADEMIC_ADMIN' || user.role === 'SUPER_ADMIN' ? (
+                          <StudentAttendanceReport />
                         ) : (
                           <Navigate to={defaultRoute} replace />
                         )
@@ -454,7 +468,7 @@ const AppContent: React.FC = () => {
                     <Route
                       path="/evaluate_ai"
                       element={
-                        user.role === 'STAFF' || user.role === 'ACADEMIC_ADMIN' || user.role === 'SUPER_ADMIN' ? (
+                        user.role === 'STAFF' || user.role === 'SUPER_ADMIN' ? (
                           <EvaluateAiPage />
                         ) : (
                           <Navigate to={defaultRoute} replace />
@@ -465,7 +479,7 @@ const AppContent: React.FC = () => {
                     <Route
                       path="/question_generator"
                       element={
-                        user.role === 'STAFF' || user.role === 'ACADEMIC_ADMIN' || user.role === 'SUPER_ADMIN' ? (
+                        user.role === 'STAFF' || user.role === 'SUPER_ADMIN' ? (
                           <QuestionPaperGeneratorPage />
                         ) : (
                           <Navigate to={defaultRoute} replace />

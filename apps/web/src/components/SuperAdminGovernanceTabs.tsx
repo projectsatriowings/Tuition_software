@@ -36,6 +36,8 @@ export const SuperAdminGovernanceTabs: React.FC<Props> = ({ activeSection, onNot
   const [bcMessage, setBcMessage] = useState('');
   const [bcSeverity, setBcSeverity] = useState<'INFO' | 'WARNING' | 'CRITICAL'>('INFO');
   const [bcPlan, setBcPlan] = useState<'ALL' | 'BASIC' | 'PRO' | 'ENTERPRISE'>('ALL');
+  const [bcRole, setBcRole] = useState<'ALL' | 'ACADEMIC_ADMIN' | 'STAFF' | 'STUDENT' | 'PARENT'>('ALL');
+  const [bcPublishing, setBcPublishing] = useState(false);
 
   const loadGovernance = useCallback(async () => {
     setLoading(true);
@@ -78,14 +80,14 @@ export const SuperAdminGovernanceTabs: React.FC<Props> = ({ activeSection, onNot
     const subs: any[] = gov?.subscriptions || [];
     return (
       <div className="space-y-4">
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 flex items-center justify-between">
+        <div className="bg-gradient-to-r from-indigo-950 via-indigo-900 to-violet-900 text-white rounded-2xl p-5 flex items-center justify-between shadow-md shadow-indigo-950/15">
           <div>
-            <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
-              <CreditCard className="w-4 h-4 text-indigo-600" /> Subscription Plans &amp; Tenant Quotas
+            <h2 className="text-base font-extrabold flex items-center gap-2">
+              <CreditCard className="w-4 h-4 text-indigo-300" /> Subscription Plans &amp; Tenant Quotas
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">Manage plan tiers, student/staff/branch caps, and billing status per institute</p>
+            <p className="text-xs text-indigo-200 mt-0.5">Manage plan tiers, student/staff/branch caps, and billing status per institute</p>
           </div>
-          <button onClick={loadGovernance} className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center gap-1 cursor-pointer">
+          <button onClick={loadGovernance} className="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-white flex items-center gap-1.5 cursor-pointer transition">
             <RefreshCw className="w-3.5 h-3.5" /> Refresh
           </button>
         </div>
@@ -95,7 +97,7 @@ export const SuperAdminGovernanceTabs: React.FC<Props> = ({ activeSection, onNot
             <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center text-xs text-slate-500">Loading subscriptions...</div>
           ) : (
             subs.map((sub) => (
-              <div key={sub.instituteId} className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div key={sub.instituteId} className="bg-gradient-to-r from-white via-white to-indigo-50/50 border border-indigo-200/80 border-l-4 border-l-indigo-600 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-sm">
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-sm text-slate-900">{sub.instituteName}</span>
@@ -181,12 +183,12 @@ export const SuperAdminGovernanceTabs: React.FC<Props> = ({ activeSection, onNot
     const toggles: any[] = gov?.aiToggles || [];
     return (
       <div className="space-y-5">
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
-          <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-indigo-600" /> Global Platform Gemini AI Configuration
+        <div className="bg-gradient-to-br from-indigo-950 via-indigo-900 to-slate-900 text-white rounded-2xl p-5 space-y-4 shadow-md shadow-indigo-950/15">
+          <h2 className="text-base font-extrabold flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-indigo-300" /> Global Platform Gemini AI Configuration
           </h2>
-          <div className="text-xs text-slate-600">
-            Status: <strong className="text-slate-900">{gov?.globalAi?.isConfigured ? `Configured (${gov.globalAi.maskedKey} via ${gov.globalAi.source})` : 'Not Configured'}</strong>
+          <div className="text-xs text-indigo-200">
+            Status: <strong className="text-white">{gov?.globalAi?.isConfigured ? `Configured (${gov.globalAi.maskedKey} via ${gov.globalAi.source})` : 'Not Configured'}</strong>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <input
@@ -194,11 +196,11 @@ export const SuperAdminGovernanceTabs: React.FC<Props> = ({ activeSection, onNot
               value={apiKeyInput}
               onChange={(e) => setApiKeyInput(e.target.value)}
               placeholder="Update Global Gemini API Key..."
-              className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs"
+              className="px-3.5 py-2.5 rounded-xl border border-white/20 bg-white/10 text-white placeholder:text-indigo-200/70 text-xs focus:outline-none focus:border-indigo-400"
             />
-            <select value={modelInput} onChange={(e) => setModelInput(e.target.value)} className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs">
+            <select value={modelInput} onChange={(e) => setModelInput(e.target.value)} className="px-3.5 py-2.5 rounded-xl border border-white/20 bg-slate-900 text-white text-xs focus:outline-none focus:border-indigo-400">
               {(gov?.globalAi?.availableModels || []).map((m: any) => (
-                <option key={m.id} value={m.id}>{m.name}</option>
+                <option key={m.id} value={m.id} className="bg-slate-900 text-white">{m.name}</option>
               ))}
             </select>
           </div>
@@ -211,7 +213,7 @@ export const SuperAdminGovernanceTabs: React.FC<Props> = ({ activeSection, onNot
                 });
                 setTestResult(res);
               }}
-              className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-white/25 bg-white/10 hover:bg-white/20 text-xs font-bold text-white cursor-pointer transition"
             >
               Test Gemini Connection
             </button>
@@ -225,7 +227,7 @@ export const SuperAdminGovernanceTabs: React.FC<Props> = ({ activeSection, onNot
                 onNotify('success', 'Global AI configuration updated!');
                 loadGovernance();
               }}
-              className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-bold cursor-pointer shadow-sm transition"
             >
               Save Global AI Settings
             </button>
@@ -237,25 +239,36 @@ export const SuperAdminGovernanceTabs: React.FC<Props> = ({ activeSection, onNot
           )}
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
-          <h3 className="text-sm font-extrabold text-slate-900">Per-Institute AI Module Entitlements</h3>
-          <div className="divide-y divide-slate-100">
+        <div className="bg-slate-50/90 border border-indigo-200/80 rounded-2xl overflow-hidden shadow-md shadow-indigo-950/5">
+          <div className="px-5 py-3.5 bg-gradient-to-r from-indigo-950 via-indigo-900 to-violet-900 text-white flex items-center justify-between">
+            <h3 className="text-sm font-extrabold">Per-Institute AI Module Entitlements</h3>
+            <span className="text-[11px] text-indigo-200 font-semibold">{toggles.length} Institutes</span>
+          </div>
+          <div className="divide-y divide-indigo-100">
             {toggles.map((t) => (
-              <div key={t.instituteId} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div key={t.instituteId} className="px-5 py-3.5 odd:bg-white even:bg-indigo-50/45 hover:bg-indigo-100/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors">
                 <div>
-                  <div className="font-bold text-xs text-slate-900">{t.instituteName}</div>
-                  <div className="text-[11px] text-slate-500 font-mono">{t.instituteCode}</div>
+                  <div className="font-extrabold text-sm text-slate-900">{t.instituteName}</div>
+                  <div className="inline-block mt-0.5 px-2 py-0.5 rounded bg-indigo-50 border border-indigo-200 text-[11px] text-indigo-800 font-mono font-bold">{t.instituteCode}</div>
                 </div>
-                <div className="flex flex-wrap gap-3 text-xs">
+                <div className="flex flex-wrap gap-2.5 text-xs">
                   {([
                     { key: 'evaluateAi', label: 'Evaluate AI' },
                     { key: 'questionPaperAi', label: 'Question Paper AI' },
                     { key: 'edugenAi', label: 'Edugen AI' },
                   ] as const).map((mod) => (
-                    <label key={mod.key} className="flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+                    <label
+                      key={mod.key}
+                      className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border font-bold cursor-pointer transition ${
+                        t[mod.key]
+                          ? 'bg-indigo-50 border-indigo-300 text-indigo-900 shadow-xs'
+                          : 'bg-slate-100 border-slate-300 text-slate-600'
+                      }`}
+                    >
                       <input
                         type="checkbox"
                         checked={t[mod.key]}
+                        className="w-4 h-4 text-indigo-600 rounded border-slate-300"
                         onChange={async (e) => {
                           await apiFetch(`/institutes/platform/ai-toggles/${t.instituteId}`, {
                             method: 'PUT',
@@ -280,48 +293,48 @@ export const SuperAdminGovernanceTabs: React.FC<Props> = ({ activeSection, onNot
   // TAB: AUDIT & SECURITY LOGS
   if (activeSection === 'audit') {
     return (
-      <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
-            <ShieldAlert className="w-4 h-4 text-indigo-600" /> Platform Audit &amp; Security Logs
+      <div className="bg-slate-50/90 border border-indigo-200/80 rounded-2xl overflow-hidden shadow-md shadow-indigo-950/5">
+        <div className="px-5 py-4 bg-gradient-to-r from-indigo-950 via-indigo-900 to-violet-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h2 className="text-base font-extrabold flex items-center gap-2">
+            <ShieldAlert className="w-4 h-4 text-indigo-300" /> Platform Audit &amp; Security Logs
           </h2>
           <div className="flex gap-2">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+              <Search className="w-3.5 h-3.5 text-indigo-200 absolute left-3 top-2.5" />
               <input
                 value={auditFilter}
                 onChange={(e) => setAuditFilter(e.target.value)}
                 placeholder="Filter by action (e.g. SUBSCRIPTION)..."
-                className="pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs"
+                className="pl-8 pr-3 py-1.5 rounded-xl border border-white/20 bg-white/10 text-white placeholder:text-indigo-200/70 text-xs focus:outline-none focus:border-indigo-400"
               />
             </div>
-            <button onClick={loadAuditLogs} className="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold cursor-pointer">
+            <button onClick={loadAuditLogs} className="px-3.5 py-1.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-bold cursor-pointer transition">
               Search
             </button>
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto bg-white/85">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase">
-                <th className="py-2.5 px-3">Timestamp</th>
-                <th className="py-2.5 px-3">Action</th>
-                <th className="py-2.5 px-3">Entity</th>
-                <th className="py-2.5 px-3">Actor</th>
-                <th className="py-2.5 px-3">Institute</th>
+              <tr className="bg-indigo-100/80 border-b border-indigo-200 text-indigo-950 uppercase font-bold">
+                <th className="py-3 px-4">Timestamp</th>
+                <th className="py-3 px-4">Action</th>
+                <th className="py-3 px-4">Entity</th>
+                <th className="py-3 px-4">Actor</th>
+                <th className="py-3 px-4">Institute</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-indigo-100">
               {auditLogs.map((log) => (
-                <tr key={log.id} className="hover:bg-slate-50">
-                  <td className="py-2.5 px-3 font-mono text-[11px] text-slate-500">
+                <tr key={log.id} className="odd:bg-white even:bg-indigo-50/45 hover:bg-indigo-100/50 transition-colors">
+                  <td className="py-3 px-4 font-mono text-[11px] text-slate-700 font-medium">
                     {new Date(log.createdAt).toLocaleString()}
                   </td>
-                  <td className="py-2.5 px-3 font-bold text-indigo-700">{log.action}</td>
-                  <td className="py-2.5 px-3 text-slate-700">{log.entityType}</td>
-                  <td className="py-2.5 px-3 text-slate-700">{log.user?.fullName || log.user?.email || 'System'}</td>
-                  <td className="py-2.5 px-3 text-slate-500">{log.institute?.name || 'Platform'}</td>
+                  <td className="py-3 px-4 font-extrabold text-indigo-800">{log.action}</td>
+                  <td className="py-3 px-4 text-slate-800 font-semibold">{log.entityType}</td>
+                  <td className="py-3 px-4 text-slate-800 font-medium">{log.user?.fullName || log.user?.email || 'System'}</td>
+                  <td className="py-3 px-4 text-slate-700 font-semibold">{log.institute?.name || 'Platform'}</td>
                 </tr>
               ))}
             </tbody>
@@ -335,78 +348,211 @@ export const SuperAdminGovernanceTabs: React.FC<Props> = ({ activeSection, onNot
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white border border-slate-200 rounded-2xl p-4">
-          <div className="text-xs font-bold text-slate-500 flex items-center gap-1.5"><Activity className="w-4 h-4 text-emerald-600" /> Database (Neon)</div>
+        <div className="bg-gradient-to-br from-emerald-50 via-white to-emerald-100/60 border border-emerald-200 border-t-4 border-t-emerald-600 rounded-2xl p-4 shadow-sm">
+          <div className="text-xs font-bold text-emerald-900 flex items-center gap-1.5"><Activity className="w-4 h-4 text-emerald-600" /> Database (Neon)</div>
           <div className="text-lg font-black text-emerald-700 mt-1">
             {gov?.health?.database?.connected ? `Healthy (${gov.health.database.latencyMs}ms)` : 'Degraded'}
           </div>
         </div>
-        <div className="bg-white border border-slate-200 rounded-2xl p-4">
-          <div className="text-xs font-bold text-slate-500">Server Uptime</div>
+        <div className="bg-gradient-to-br from-slate-50 via-white to-indigo-50/70 border border-indigo-200 border-t-4 border-t-slate-700 rounded-2xl p-4 shadow-sm">
+          <div className="text-xs font-bold text-slate-700">Server Uptime</div>
           <div className="text-lg font-black text-slate-900 mt-1">{gov?.health?.uptimeSeconds ?? 0}s</div>
         </div>
-        <div className="bg-white border border-slate-200 rounded-2xl p-4">
-          <div className="text-xs font-bold text-slate-500">Global AI Engine</div>
+        <div className="bg-gradient-to-br from-indigo-50 via-white to-violet-100/60 border border-indigo-200 border-t-4 border-t-indigo-600 rounded-2xl p-4 shadow-sm">
+          <div className="text-xs font-bold text-indigo-900">Global AI Engine</div>
           <div className="text-lg font-black text-indigo-700 mt-1">
             {gov?.health?.aiConfigured ? 'Online (Gemini)' : 'Key Missing'}
           </div>
         </div>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
-        <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-          <Megaphone className="w-4 h-4 text-indigo-600" /> Broadcast Platform Announcement
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <input value={bcTitle} onChange={(e) => setBcTitle(e.target.value)} placeholder="Announcement Title *" className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs" />
-          <select value={bcSeverity} onChange={(e) => setBcSeverity(e.target.value as any)} className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs">
-            <option value="INFO">Info</option>
-            <option value="WARNING">Warning / Maintenance</option>
-            <option value="CRITICAL">Critical Alert</option>
-          </select>
-          <select value={bcPlan} onChange={(e) => setBcPlan(e.target.value as any)} className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs">
-            <option value="ALL">All Plans</option>
-            <option value="BASIC">Basic Only</option>
-            <option value="PRO">Pro Only</option>
-            <option value="ENTERPRISE">Enterprise Only</option>
-          </select>
+      <div className="bg-slate-50/90 border border-indigo-200/80 rounded-2xl overflow-hidden shadow-md shadow-indigo-950/5">
+        <div className="px-6 py-4 bg-gradient-to-r from-indigo-950 via-indigo-900 to-violet-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 className="text-base font-extrabold flex items-center gap-2">
+              <Megaphone className="w-4 h-4 text-indigo-300" /> Broadcast Platform Announcement
+            </h3>
+            <p className="text-xs text-indigo-200 mt-0.5">
+              Delivers live portal banners and in-app notifications to targeted institutes and roles.
+            </p>
+          </div>
+          <span className="px-3 py-1 rounded-full bg-white/15 border border-white/25 text-white text-[11px] font-bold self-start sm:self-auto">
+            {(gov?.broadcasts || []).length} Active
+          </span>
         </div>
-        <textarea value={bcMessage} onChange={(e) => setBcMessage(e.target.value)} rows={2} placeholder="Write message to institute admins..." className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs" />
-        <button
-          onClick={async () => {
-            if (!bcTitle.trim() || !bcMessage.trim()) return;
-            await apiFetch('/institutes/platform/broadcasts', {
-              method: 'POST',
-              body: JSON.stringify({ title: bcTitle, message: bcMessage, severity: bcSeverity, targetPlan: bcPlan }),
-            });
-            setBcTitle('');
-            setBcMessage('');
-            onNotify('success', 'Broadcast published!');
-            loadGovernance();
-          }}
-          className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer"
-        >
-          Publish Broadcast
-        </button>
 
-        <div className="divide-y divide-slate-100 pt-2">
-          {(gov?.broadcasts || []).map((b: any) => (
-            <div key={b.id} className="py-3 flex items-start justify-between gap-3 text-xs">
-              <div>
-                <div className="font-bold text-slate-900">{b.title} <span className="ml-1 px-2 py-0.5 rounded bg-slate-100 text-[10px]">{b.severity} • {b.targetPlan}</span></div>
-                <div className="text-slate-600 mt-0.5">{b.message}</div>
-              </div>
-              <button
-                onClick={async () => {
-                  await apiFetch(`/institutes/platform/broadcasts/${b.id}`, { method: 'DELETE' });
-                  loadGovernance();
-                }}
-                className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-              </button>
+        <div className="p-6 space-y-5">
+
+        <div className="bg-slate-50/70 border border-slate-200/90 rounded-2xl p-4 space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="lg:col-span-2">
+              <label className="block text-xs font-semibold text-slate-800 mb-1">Announcement Title *</label>
+              <input
+                value={bcTitle}
+                onChange={(e) => setBcTitle(e.target.value)}
+                placeholder="e.g. Scheduled Maintenance or New Version"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+              />
             </div>
-          ))}
+            <div>
+              <label className="block text-xs font-semibold text-slate-800 mb-1">Severity</label>
+              <select
+                value={bcSeverity}
+                onChange={(e) => setBcSeverity(e.target.value as any)}
+                className="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:border-indigo-500"
+              >
+                <option value="INFO">Info (Blue)</option>
+                <option value="WARNING">Warning / Maintenance (Amber)</option>
+                <option value="CRITICAL">Critical Alert (Red)</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-800 mb-1">Target Plan</label>
+              <select
+                value={bcPlan}
+                onChange={(e) => setBcPlan(e.target.value as any)}
+                className="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:border-indigo-500"
+              >
+                <option value="ALL">All Plans</option>
+                <option value="BASIC">Basic Only</option>
+                <option value="PRO">Pro Only</option>
+                <option value="ENTERPRISE">Enterprise Only</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-3 items-start">
+            <div>
+              <label className="block text-xs font-semibold text-slate-800 mb-1">Target Audience</label>
+              <select
+                value={bcRole}
+                onChange={(e) => setBcRole(e.target.value as any)}
+                className="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:border-indigo-500"
+              >
+                <option value="ALL">All Portal Users</option>
+                <option value="ACADEMIC_ADMIN">Institute Admins Only</option>
+                <option value="STAFF">Staff &amp; Faculty</option>
+                <option value="STUDENT">Students</option>
+                <option value="PARENT">Parents</option>
+              </select>
+            </div>
+            <div className="md:col-span-3">
+              <label className="block text-xs font-semibold text-slate-800 mb-1">Broadcast Message *</label>
+              <textarea
+                value={bcMessage}
+                onChange={(e) => setBcMessage(e.target.value)}
+                rows={2}
+                placeholder="Write announcement details for recipients..."
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-end">
+            <button
+              disabled={bcPublishing}
+              onClick={async () => {
+                if (!bcTitle.trim() || !bcMessage.trim()) {
+                  onNotify('error', 'Please enter both an announcement title and message.');
+                  return;
+                }
+                setBcPublishing(true);
+                try {
+                  const res = await apiFetch('/institutes/platform/broadcasts', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                      title: bcTitle.trim(),
+                      message: bcMessage.trim(),
+                      severity: bcSeverity,
+                      targetPlan: bcPlan,
+                      targetRole: bcRole,
+                    }),
+                  });
+                  if (res.success) {
+                    setBcTitle('');
+                    setBcMessage('');
+                    const count = res.data?.deliveredCount ?? 0;
+                    onNotify('success', `Broadcast published and delivered to ${count} user(s)!`);
+                    loadGovernance();
+                  } else {
+                    onNotify('error', res.error || 'Failed to publish broadcast');
+                  }
+                } catch (err: any) {
+                  onNotify('error', err.message || 'Failed to publish broadcast');
+                } finally {
+                  setBcPublishing(false);
+                }
+              }}
+              className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold shadow-sm flex items-center gap-2 cursor-pointer transition"
+            >
+              <Megaphone className="w-3.5 h-3.5" />
+              {bcPublishing ? 'Publishing...' : 'Publish Broadcast'}
+            </button>
+          </div>
+        </div>
+
+        <div className="space-y-3 pt-1">
+          {(gov?.broadcasts || []).length === 0 ? (
+            <div className="text-center py-6 text-xs text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+              No active broadcasts published yet.
+            </div>
+          ) : (
+            (gov?.broadcasts || []).map((b: any) => {
+              const sevStyle =
+                b.severity === 'CRITICAL'
+                  ? 'border-l-4 border-l-rose-500 bg-rose-50/40 border-rose-200'
+                  : b.severity === 'WARNING'
+                    ? 'border-l-4 border-l-amber-500 bg-amber-50/40 border-amber-200'
+                    : 'border-l-4 border-l-indigo-500 bg-indigo-50/30 border-indigo-200';
+              const badgeStyle =
+                b.severity === 'CRITICAL'
+                  ? 'bg-rose-100 text-rose-800 border-rose-200'
+                  : b.severity === 'WARNING'
+                    ? 'bg-amber-100 text-amber-800 border-amber-200'
+                    : 'bg-indigo-100 text-indigo-800 border-indigo-200';
+              return (
+                <div key={b.id} className={`p-4 rounded-xl border flex items-start justify-between gap-3 text-xs ${sevStyle}`}>
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-extrabold text-sm text-slate-900">{b.title}</span>
+                      <span className={`px-2 py-0.5 rounded-full border text-[10px] font-bold ${badgeStyle}`}>
+                        {b.severity}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700 text-[10px] font-semibold">
+                        Plan: {b.targetPlan}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700 text-[10px] font-semibold">
+                        Audience: {b.targetRole || 'ALL'}
+                      </span>
+                      {typeof b.deliveredCount === 'number' && (
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-semibold">
+                          Delivered: {b.deliveredCount} user(s)
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-slate-700 leading-relaxed">{b.message}</p>
+                    {b.createdAt && (
+                      <div className="text-[11px] text-slate-500">
+                        Published {new Date(b.createdAt).toLocaleString()}
+                      </div>
+                    )}
+                  </div>
+                  <button
+                    onClick={async () => {
+                      await apiFetch(`/institutes/platform/broadcasts/${b.id}`, { method: 'DELETE' });
+                      onNotify('success', 'Broadcast removed');
+                      loadGovernance();
+                    }}
+                    title="Delete broadcast"
+                    className="p-2 text-rose-600 hover:bg-rose-100 rounded-lg cursor-pointer shrink-0 transition"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              );
+            })
+          )}
+        </div>
         </div>
       </div>
     </div>

@@ -2,6 +2,7 @@ import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { apiFetch } from '../services/api';
 import { useAuth } from '../context/useAuth';
+import { getRoleTheme } from '../utils/roleTheme';
 import { StudentAvatar } from '../components/StudentAvatar';
 import { StudentDetailsModal } from '../components/StudentDetailsModal';
 import { Batch } from '../types';
@@ -32,6 +33,7 @@ import {
 
 export const AttendanceManagement: React.FC = () => {
   const { activeInstitute, user } = useAuth();
+  const theme = getRoleTheme(user?.role);
   const isAdmin = user?.role === 'ACADEMIC_ADMIN' || user?.role === 'SUPER_ADMIN';
   const [batches, setBatches] = useState<Batch[]>([]);
   const [selectedBatchId, setSelectedBatchId] = useState<string>('');
@@ -709,23 +711,28 @@ export const AttendanceManagement: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-100">
-        <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">Attendance Management</h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Voice-based attendance, rapid speech recognition, daily roster, and guardian in-app alerts
-          </p>
+      {/* Hero Header */}
+      <div className={`bg-gradient-to-r ${theme.darkBgGradient} rounded-2xl p-5 sm:p-6 text-white shadow-lg border border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-4`}>
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-teal-300 shadow-lg shrink-0">
+            <UserCheck className="w-6 h-6" />
+          </div>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Attendance Management</h1>
+            <p className="text-xs sm:text-sm text-teal-100/85 mt-0.5">
+              Voice-based attendance, rapid speech recognition, daily roster, and guardian in-app alerts
+            </p>
+          </div>
         </div>
 
         {/* View Tabs */}
-        <div className="flex items-center gap-1.5 p-1 bg-white border border-slate-200 rounded-xl shadow-sm overflow-x-auto max-w-full pb-1">
+        <div className="flex items-center gap-1.5 p-1.5 bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl overflow-x-auto max-w-full shrink-0">
           <button
             onClick={() => setViewTab('voice')}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer ${
               viewTab === 'voice'
-                ? 'bg-teal-600 text-white shadow-sm'
-                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
+                ? 'bg-gradient-to-r from-teal-500 to-emerald-500 text-white shadow-sm'
+                : 'text-teal-100 hover:text-white hover:bg-white/10'
             }`}
           >
             <Mic className="w-3.5 h-3.5" />
@@ -733,30 +740,30 @@ export const AttendanceManagement: React.FC = () => {
           </button>
           <button
             onClick={() => setViewTab('daily')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer ${
               viewTab === 'daily'
-                ? 'bg-teal-600 text-white shadow-sm font-bold'
-                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
+                ? 'bg-gradient-to-r from-teal-500 to-emerald-500 text-white shadow-sm'
+                : 'text-teal-100 hover:text-white hover:bg-white/10'
             }`}
           >
             Daily Sheet
           </button>
           <button
             onClick={() => setViewTab('reports')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer ${
               viewTab === 'reports'
-                ? 'bg-teal-600 text-white shadow-sm font-bold'
-                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
+                ? 'bg-gradient-to-r from-teal-500 to-emerald-500 text-white shadow-sm'
+                : 'text-teal-100 hover:text-white hover:bg-white/10'
             }`}
           >
             Reports
           </button>
           <button
             onClick={() => setViewTab('sms_logs')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer ${
               viewTab === 'sms_logs'
-                ? 'bg-teal-600 text-white shadow-sm font-bold'
-                : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
+                ? 'bg-gradient-to-r from-teal-500 to-emerald-500 text-white shadow-sm'
+                : 'text-teal-100 hover:text-white hover:bg-white/10'
             }`}
           >
             Notification Logs
@@ -796,11 +803,11 @@ export const AttendanceManagement: React.FC = () => {
         </div>
       )}
 
-      {/* Controls Bar: Batch & Date Picker */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 p-3.5 sm:p-4 rounded-2xl bg-white border border-slate-200 shadow-sm w-full min-w-0">
-        <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-3 w-full xl:w-auto min-w-0">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 w-full sm:w-auto min-w-0">
-            <span className="text-xs font-bold text-teal-600 shrink-0">Class Batch:</span>
+      {/* Controls Bar: Batch & Date Picker + KPI Strip */}
+      <div className="rounded-2xl bg-white border border-teal-100 shadow-sm overflow-hidden w-full min-w-0">
+        <div className="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3.5 w-full min-w-0">
+          <div className="flex flex-col gap-1 min-w-0">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-teal-700">Class Batch</span>
             <select
               value={selectedBatchId}
               disabled={batchLoading}
@@ -810,7 +817,7 @@ export const AttendanceManagement: React.FC = () => {
                 setCandidateOptions([]);
                 resetTranscript();
               }}
-              className="w-full sm:w-auto sm:max-w-[260px] min-w-0 truncate bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 font-semibold focus:outline-none focus:ring-2 focus:ring-slate-400 disabled:opacity-60"
+              className="w-full min-w-0 truncate bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 disabled:opacity-60 transition"
             >
               {batchLoading ? (
                 <option value="">Loading batches...</option>
@@ -829,12 +836,12 @@ export const AttendanceManagement: React.FC = () => {
             </select>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 w-full sm:w-auto min-w-0">
-            <span className="text-xs font-bold text-teal-600 shrink-0">Timing Period:</span>
+          <div className="flex flex-col gap-1 min-w-0">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-teal-700">Timing Period</span>
             <select
               value={timingFilter}
               onChange={(e) => setTimingFilter(e.target.value)}
-              className="w-full sm:w-auto sm:max-w-[220px] min-w-0 truncate bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-slate-900 font-semibold focus:outline-none focus:ring-2 focus:ring-slate-400"
+              className="w-full min-w-0 truncate bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition"
               title="Filter students by class timing period"
             >
               <option value="ALL">All Timings</option>
@@ -847,8 +854,8 @@ export const AttendanceManagement: React.FC = () => {
             </select>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 w-full sm:w-auto min-w-0">
-            <span className="text-xs font-bold text-teal-600 shrink-0">Subject:</span>
+          <div className="flex flex-col gap-1 min-w-0">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-teal-700">Subject</span>
             <select
               value={selectedSubjectId}
               disabled={batchLoading}
@@ -858,7 +865,7 @@ export const AttendanceManagement: React.FC = () => {
                 setCandidateOptions([]);
                 resetTranscript();
               }}
-              className="w-full sm:w-auto min-w-0 truncate bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 font-semibold focus:outline-none focus:ring-2 focus:ring-slate-400 disabled:opacity-60"
+              className="w-full min-w-0 truncate bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 disabled:opacity-60 transition"
             >
               <option value="">All Assigned Subjects</option>
               {availableSubjects.map((bs: any) => (
@@ -869,16 +876,16 @@ export const AttendanceManagement: React.FC = () => {
             </select>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 w-full sm:w-auto min-w-0">
-            <span className="text-xs font-bold text-teal-600 shrink-0">Attendance Date:</span>
-            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900 w-full sm:w-auto min-w-0">
-              <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+          <div className="flex flex-col gap-1 min-w-0">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-teal-700">Attendance Date</span>
+            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-teal-50/70 border border-teal-200/80 text-xs font-bold text-teal-950 min-w-0">
+              <Calendar className="w-3.5 h-3.5 text-teal-600 shrink-0" />
               <span className="truncate">{attendanceData?.formattedDate || new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })} (Today)</span>
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 w-full sm:w-auto min-w-0">
-            <span className="text-xs font-bold text-teal-600 shrink-0">Min Class Time:</span>
+          <div className="flex flex-col gap-1 min-w-0">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-teal-700">Min Class Time</span>
             <select
               value={[15, 30, 45, 60, 90].includes(minDurationMinutes) ? minDurationMinutes : 'custom'}
               onChange={(e) => {
@@ -886,7 +893,7 @@ export const AttendanceManagement: React.FC = () => {
                   setMinDurationMinutes(Number(e.target.value));
                 }
               }}
-              className="w-full sm:w-auto min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs text-slate-900 font-semibold focus:outline-none focus:ring-2 focus:ring-slate-400"
+              className="w-full min-w-0 bg-slate-50 focus:bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition"
               title="Minimum class duration for valid checkout attendance (shorter exits count as Leave)"
             >
               <option value={15}>15 mins</option>
@@ -898,29 +905,29 @@ export const AttendanceManagement: React.FC = () => {
           </div>
         </div>
 
-        {/* Live Attendance KPIs Pill — Responsive 2-col grid on mobile, inline flex on desktop */}
-        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 text-xs font-semibold w-full xl:w-auto py-0.5">
-          <span className="text-teal-600 bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-200 flex items-center gap-1">
-            <Users className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+        {/* Live Attendance KPIs Strip */}
+        <div className="px-4 sm:px-5 py-3 bg-gradient-to-r from-slate-50 via-teal-50/40 to-slate-50 border-t border-slate-200/80 flex flex-wrap items-center gap-2 text-xs font-semibold">
+          <span className="text-indigo-900 bg-indigo-50 px-3 py-1.5 rounded-lg border border-indigo-200 flex items-center gap-1.5">
+            <Users className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
             <span>Total: <strong>{counts.totalStudents}</strong></span>
           </span>
-          <span className="text-emerald-900 bg-emerald-50 px-2.5 py-1.5 rounded-lg border border-emerald-300">
+          <span className="text-emerald-900 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-300">
             Present: <strong>{counts.presentTotal ?? (counts.checkedInCount + counts.checkedOutCount)}</strong>
           </span>
-          <span className="text-teal-900 bg-teal-50 px-2.5 py-1.5 rounded-lg border border-teal-300">
+          <span className="text-teal-900 bg-teal-50 px-3 py-1.5 rounded-lg border border-teal-300">
             In Class: <strong>{counts.checkedInCount}</strong>
           </span>
-          <span className="text-teal-600 bg-slate-100 px-2.5 py-1.5 rounded-lg border border-slate-200">
+          <span className="text-slate-800 bg-white px-3 py-1.5 rounded-lg border border-slate-300">
             Checked Out: <strong>{counts.checkedOutCount}</strong>
           </span>
-          <span className="text-amber-900 bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-300">
+          <span className="text-amber-900 bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-300">
             Leave (&lt;{minDurationMinutes}m): <strong>{counts.leaveCount || 0}</strong>
           </span>
-          <span className="text-rose-800 bg-rose-50 px-2.5 py-1.5 rounded-lg border border-rose-200">
+          <span className="text-rose-800 bg-rose-50 px-3 py-1.5 rounded-lg border border-rose-300">
             Absent: <strong>{counts.absentCount}</strong>
           </span>
           {loading && (
-            <RefreshCw className="w-3.5 h-3.5 text-slate-400 animate-spin ml-1 shrink-0" />
+            <RefreshCw className="w-3.5 h-3.5 text-teal-600 animate-spin ml-1 shrink-0" />
           )}
         </div>
       </div>
@@ -929,30 +936,35 @@ export const AttendanceManagement: React.FC = () => {
       {viewTab === 'voice' && (
         <div className="space-y-6">
           {/* Main Voice Panel */}
-          <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-6">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
-              <div>
-                <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                  <Mic className="w-5 h-5 text-teal-600" /> Voice Attendance Assistant
-                </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Tap "Start Listening", call out the student's name, review match, and confirm check-in.
-                </p>
+          <div className="rounded-2xl bg-white border border-teal-100 shadow-sm overflow-hidden">
+            <div className="px-6 py-4 bg-gradient-to-r from-teal-50/90 via-emerald-50/40 to-white border-b border-teal-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <span className="w-10 h-10 rounded-xl bg-teal-100 border border-teal-200 text-teal-700 flex items-center justify-center shrink-0">
+                  <Mic className="w-5 h-5" />
+                </span>
+                <div>
+                  <h2 className="text-base sm:text-lg font-extrabold text-teal-950">
+                    Voice Attendance Assistant
+                  </h2>
+                  <p className="text-xs text-slate-600 mt-0.5">
+                    Tap &quot;Start Listening&quot;, call out the student&apos;s name, review match, and confirm check-in.
+                  </p>
+                </div>
               </div>
 
               {/* Speech Controls */}
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5">
                 {isListening ? (
                   <button
                     onClick={stopListening}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold shadow-md transition animate-pulse"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-700 hover:to-red-700 text-white text-xs font-bold shadow-md shadow-rose-600/25 transition animate-pulse cursor-pointer"
                   >
                     <MicOff className="w-4 h-4" /> Stop Listening
                   </button>
                 ) : (
                   <button
                     onClick={startListening}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-md transition"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white text-xs font-bold shadow-md shadow-teal-600/25 transition cursor-pointer"
                   >
                     <Mic className="w-4 h-4 text-amber-200" /> Start Listening
                   </button>
@@ -966,12 +978,14 @@ export const AttendanceManagement: React.FC = () => {
                     setManualVoiceInput('');
                   }}
                   title="Clear Speech & Matches"
-                  className="p-2.5 text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-xl border border-slate-200 transition"
+                  className="p-2.5 text-slate-600 hover:text-teal-700 bg-white hover:bg-teal-50 rounded-xl border border-slate-200 transition cursor-pointer"
                 >
                   <RefreshCw className="w-4 h-4" />
                 </button>
               </div>
             </div>
+
+            <div className="p-6 space-y-5">
 
             {/* Listening Status & Browser Support Banner */}
             {!isSpeechSupported && (
@@ -994,36 +1008,37 @@ export const AttendanceManagement: React.FC = () => {
             {/* Status Indicator */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
               <div className="flex flex-wrap items-center gap-2 font-semibold">
-                <span className="text-slate-500 shrink-0">Microphone Status:</span>
+                <span className="text-slate-700 shrink-0">Microphone Status:</span>
                 {isListening ? (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-300">
                     <span className="w-2 h-2 rounded-full bg-emerald-600 animate-ping shrink-0" />
                     <span>Listening (en-IN)</span>
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-50 text-slate-500 border border-slate-200">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
                     Idle (Tap &quot;Start Listening&quot;)
                   </span>
                 )}
               </div>
-              <span className="text-[11px] text-slate-400">
+              <span className="text-[11px] font-semibold text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-lg">
                 {enrolledCandidates.length} students enrolled in batch
               </span>
             </div>
 
             {/* Live Transcript Box */}
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+            <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 shadow-inner space-y-1.5">
+              <span className="text-[11px] font-bold text-teal-300 uppercase tracking-wider flex items-center gap-1.5">
+                <Volume2 className="w-3.5 h-3.5 text-teal-400" />
                 Recognized Speech:
               </span>
-              <div className="min-h-[48px] text-sm text-slate-900 font-medium flex items-center">
+              <div className="min-h-[48px] text-sm text-white font-medium flex items-center">
                 {transcript || interimTranscript ? (
                   <div className="space-x-1.5">
-                    <span className="font-bold text-slate-900">{transcript}</span>
-                    <span className="italic text-slate-400">{interimTranscript}</span>
+                    <span className="font-bold text-white">{transcript}</span>
+                    <span className="italic text-teal-300">{interimTranscript}</span>
                   </div>
                 ) : (
-                  <span className="text-slate-400 italic text-xs">
+                  <span className="text-slate-300 italic text-xs">
                     {isListening
                       ? 'Listening... say a student name (e.g. "Aarav Sharma" or "Priya present")'
                       : 'No speech captured yet. Click "Start Listening" above or type a name below.'}
@@ -1034,24 +1049,24 @@ export const AttendanceManagement: React.FC = () => {
 
             {/* Manual Name Search / Voice Typing Fallback Form */}
             <form onSubmit={handleManualVoiceSubmit} className="space-y-1.5">
-              <label className="block text-xs font-bold text-teal-600">
+              <label className="block text-xs font-extrabold text-teal-800">
                 Manual Speech Fallback / Type Student Name:
               </label>
               <div className="flex items-center gap-2">
                 <div className="relative flex-1">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5" />
+                  <Search className="w-4 h-4 text-teal-600 absolute left-3.5 top-2.5" />
                   <input
                     type="text"
                     value={manualVoiceInput}
                     onChange={(e) => handleManualVoiceMatch(e.target.value)}
                     placeholder="Type student name to search authorized batch/subject roster..."
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
+                    className="w-full bg-slate-50 focus:bg-white border border-slate-300 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={voiceSearching || !manualVoiceInput.trim()}
-                  className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold disabled:opacity-50 transition flex items-center gap-1.5 shrink-0"
+                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white text-xs font-bold disabled:opacity-50 transition flex items-center gap-1.5 shrink-0 shadow-sm cursor-pointer"
                 >
                   {voiceSearching ? (
                     <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -1344,25 +1359,33 @@ export const AttendanceManagement: React.FC = () => {
                 </div>
               </div>
             )}
+            </div>
           </div>
 
           {/* Quick Roster Snapshot with Manual Attendance Fallback */}
-          <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-sm font-bold text-slate-900">Today's Batch Roster & Fallback</h3>
-                <p className="text-xs text-slate-500">
-                  Direct check-in/out buttons available if voice recognition is unavailable
-                </p>
+          <div className="rounded-2xl bg-white border border-teal-100 shadow-sm overflow-hidden">
+            <div className="px-6 py-4 bg-gradient-to-r from-slate-100/90 via-teal-50/50 to-white border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="w-9 h-9 rounded-xl bg-teal-100 border border-teal-200 text-teal-700 flex items-center justify-center shrink-0">
+                  <Users className="w-4 h-4" />
+                </span>
+                <div>
+                  <h3 className="text-sm font-extrabold text-slate-900">Today's Batch Roster & Fallback</h3>
+                  <p className="text-xs text-slate-600">
+                    Direct check-in/out buttons available if voice recognition is unavailable
+                  </p>
+                </div>
               </div>
 
               <button
                 onClick={handleRefreshRoster}
-                className="inline-flex items-center gap-1.5 text-xs text-teal-600 font-semibold hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-700 hover:text-teal-900 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-3 py-1.5 rounded-lg transition cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" /> Refresh Roster
               </button>
             </div>
+
+            <div className="p-4 sm:p-6">
 
             {/* Mobile Card View (< md) for Roster Fallback */}
             <div className="md:hidden border border-slate-100 rounded-2xl divide-y divide-slate-100 overflow-hidden">
@@ -1500,14 +1523,14 @@ export const AttendanceManagement: React.FC = () => {
               )}
             </div>
 
-            <div className="hidden md:block border border-slate-100 rounded-2xl overflow-hidden">
+            <div className="hidden md:block border border-slate-200/80 rounded-xl overflow-hidden">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-100 text-slate-500">
-                    <th className="py-2.5 px-3 font-bold">Student</th>
-                    <th className="py-2.5 px-3 font-bold">Admission No</th>
-                    <th className="py-2.5 px-3 font-bold">Status</th>
-                    <th className="py-2.5 px-3 font-bold text-right">Quick Action</th>
+                  <tr className="bg-slate-100/90 border-b border-slate-200 text-slate-700">
+                    <th className="py-3 px-4 font-extrabold uppercase tracking-wider text-[11px]">Student</th>
+                    <th className="py-3 px-4 font-extrabold uppercase tracking-wider text-[11px]">Admission No</th>
+                    <th className="py-3 px-4 font-extrabold uppercase tracking-wider text-[11px]">Status</th>
+                    <th className="py-3 px-4 font-extrabold uppercase tracking-wider text-[11px] text-right">Quick Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -1697,6 +1720,7 @@ export const AttendanceManagement: React.FC = () => {
                   )}
                 </tbody>
               </table>
+            </div>
             </div>
           </div>
         </div>

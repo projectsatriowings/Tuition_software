@@ -220,8 +220,27 @@ export async function listFeedback(req: AuthenticatedRequest, res: Response) {
       where,
       orderBy: { createdAt: 'desc' },
       include: {
-        parent: { include: { user: { select: { id: true, fullName: true, phone: true } } } },
-        student: { select: { id: true, firstName: true, lastName: true, admissionNumber: true } },
+        parent: {
+          include: {
+            user: { select: { id: true, fullName: true, phone: true, email: true } },
+            studentRelations: {
+              select: { studentId: true, relation: true, isPrimaryContact: true },
+            },
+          },
+        },
+        student: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            admissionNumber: true,
+            enrollments: {
+              where: { isActive: true, subjectId: null },
+              take: 1,
+              select: { batch: { select: { id: true, name: true, code: true } } },
+            },
+          },
+        },
         staff: { select: { id: true, fullName: true, role: true } },
         respondedBy: { select: { id: true, fullName: true, role: true } },
       },
@@ -253,8 +272,27 @@ export async function getFeedbackById(req: AuthenticatedRequest, res: Response) 
     const feedback = await prisma.parentFeedback.findFirst({
       where: { id, instituteId },
       include: {
-        parent: { include: { user: { select: { id: true, fullName: true, phone: true } } } },
-        student: { select: { id: true, firstName: true, lastName: true, admissionNumber: true } },
+        parent: {
+          include: {
+            user: { select: { id: true, fullName: true, phone: true, email: true } },
+            studentRelations: {
+              select: { studentId: true, relation: true, isPrimaryContact: true },
+            },
+          },
+        },
+        student: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            admissionNumber: true,
+            enrollments: {
+              where: { isActive: true, subjectId: null },
+              take: 1,
+              select: { batch: { select: { id: true, name: true, code: true } } },
+            },
+          },
+        },
         staff: { select: { id: true, fullName: true, role: true } },
         respondedBy: { select: { id: true, fullName: true, role: true } },
       },

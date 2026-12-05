@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { apiFetch } from '../services/api';
 import { useAuth } from '../context/useAuth';
+import { StudentAvatar } from '../components/StudentAvatar';
 import { ParentDashboardView } from './parent/ParentDashboardView';
 import { ParentAttendanceView } from './parent/ParentAttendanceView';
 import { ParentCommunicationView } from './parent/ParentCommunicationView';
@@ -147,7 +148,7 @@ export const ParentPortal: React.FC<ParentPortalProps> = ({ initialTab = 'dashbo
   const tabs = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'attendance', label: 'Attendance', icon: Calendar },
-    { id: 'communication', label: 'Teacher Chat', icon: MessageSquare },
+    { id: 'communication', label: 'Teacher & Admin Chat', icon: MessageSquare },
     { id: 'fees', label: 'Fee Payments', icon: CreditCard },
     { id: 'academics', label: 'Academic Reports', icon: BookOpen },
     { id: 'results', label: 'Test Results', icon: Award },
@@ -162,10 +163,10 @@ export const ParentPortal: React.FC<ParentPortalProps> = ({ initialTab = 'dashbo
 
   if (user && user.role !== 'PARENT') {
     return (
-      <div className="p-8 rounded-3xl bg-amber-50 border border-amber-200 text-amber-900 text-sm text-center space-y-4 max-w-lg mx-auto mt-12 shadow-sm">
-        <AlertCircle className="w-10 h-10 mx-auto text-amber-600" />
-        <h3 className="font-bold text-base text-amber-700">Parent Portal Access Only</h3>
-        <p className="text-xs text-stone-700">
+      <div className="p-8 rounded-3xl bg-rose-50 border border-rose-200 text-rose-900 text-sm text-center space-y-4 max-w-lg mx-auto mt-12 shadow-sm">
+        <AlertCircle className="w-10 h-10 mx-auto text-rose-600" />
+        <h3 className="font-bold text-base text-rose-700">Parent Portal Access Only</h3>
+        <p className="text-xs text-slate-700">
           You are currently signed in as <strong>{user.fullName}</strong> ({user.role?.replace('_', ' ')}).
           The Parent Portal is reserved for registered student guardians.
         </p>
@@ -174,7 +175,7 @@ export const ParentPortal: React.FC<ParentPortalProps> = ({ initialTab = 'dashbo
             const dest = user.role === 'ACADEMIC_ADMIN' ? 'academic_dashboard' : user.role === 'STAFF' ? 'my_attendance' : 'super_admin_dashboard';
             window.location.href = '/' + dest;
           }}
-          className="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs inline-flex items-center gap-2 shadow-sm transition-all"
+          className="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs inline-flex items-center gap-2 shadow-sm transition-all"
         >
           Return to My Dashboard
         </button>
@@ -184,9 +185,9 @@ export const ParentPortal: React.FC<ParentPortalProps> = ({ initialTab = 'dashbo
 
   if (loading) {
     return (
-      <div className="p-16 text-center text-sm text-stone-400 flex flex-col items-center justify-center gap-3">
-        <div className="w-5 h-5 rounded-full bg-stone-500 animate-ping"></div>
-        <span className="font-semibold text-amber-600">Connecting to Parent Portal...</span>
+      <div className="p-16 text-center text-sm text-slate-400 flex flex-col items-center justify-center gap-3">
+        <div className="w-5 h-5 rounded-full bg-rose-500 animate-ping"></div>
+        <span className="font-semibold text-rose-600">Connecting to Parent Portal...</span>
       </div>
     );
   }
@@ -209,12 +210,12 @@ export const ParentPortal: React.FC<ParentPortalProps> = ({ initialTab = 'dashbo
 
   if (children.length === 0) {
     return (
-      <div className="p-12 text-center rounded-3xl bg-white border border-amber-200/80 text-stone-400 text-sm shadow-sm space-y-3 max-w-xl mx-auto my-12">
-        <div className="w-12 h-12 rounded-2xl bg-amber-600/10 text-amber-600 flex items-center justify-center mx-auto">
+      <div className="p-12 text-center rounded-3xl bg-white border border-rose-200/80 text-slate-400 text-sm shadow-sm space-y-3 max-w-xl mx-auto my-12">
+        <div className="w-12 h-12 rounded-2xl bg-rose-600/10 text-rose-600 flex items-center justify-center mx-auto">
           <GraduationCap className="w-6 h-6" />
         </div>
-        <h3 className="font-bold text-base text-stone-900">No Linked Students Found</h3>
-        <p className="text-xs text-stone-500 leading-relaxed">
+        <h3 className="font-bold text-base text-slate-900">No Linked Students Found</h3>
+        <p className="text-xs text-slate-500 leading-relaxed">
           No student records are currently linked to your verified parent account. Please contact your tuition institute administration with your registered phone number to establish the guardian relationship.
         </p>
       </div>
@@ -223,83 +224,92 @@ export const ParentPortal: React.FC<ParentPortalProps> = ({ initialTab = 'dashbo
 
   return (
     <div className="space-y-6">
-      {/* Top Header & Child Switcher Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-3xl border border-amber-200/80 shadow-sm">
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-amber-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
-            {activeStudent?.firstName?.[0] || 'S'}
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-lg font-black text-stone-900">
-                {activeStudent?.firstName} {activeStudent?.lastName}
-              </h2>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-200/80/40 text-amber-600 border border-amber-300">
-                {activeChildRelation?.relationship || 'Student'}
-              </span>
+      {/* Unified Dark Rose-Pink Parent Family Hub Banner */}
+      <div className="rounded-3xl bg-gradient-to-r from-slate-950 via-rose-950 to-pink-900 p-5 sm:p-6 text-white shadow-xl space-y-5">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <div className="relative shrink-0">
+              <StudentAvatar
+                studentId={activeStudent?.id}
+                photoUrl={activeStudent?.photoUrl || activeStudent?.profilePhotoUrl}
+                name={`${activeStudent?.firstName || ''} ${activeStudent?.lastName || ''}`}
+                size="lg"
+                className="ring-3 ring-white/25 shadow-lg rounded-2xl"
+              />
+              <span className="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-slate-950" />
             </div>
-            <p className="text-xs text-stone-500">
-              Admission No: <strong className="font-mono text-stone-900">{activeStudent?.admissionNumber}</strong> &bull; Batch:{' '}
-              <strong className="text-stone-900">{activeStudent?.enrollments?.[0]?.batch?.name || 'Assigned'}</strong>
-            </p>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+                  {activeStudent?.firstName} {activeStudent?.lastName}
+                </h2>
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-rose-400/20 text-rose-200 border border-rose-300/30">
+                  {activeChildRelation?.relationship || 'Student'}
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-rose-200 mt-0.5">
+                Admission No: <strong className="font-mono text-white">{activeStudent?.admissionNumber}</strong> &bull; Batch:{' '}
+                <strong className="text-white">{activeStudent?.enrollments?.[0]?.batch?.name || 'Assigned'}</strong>
+              </p>
+            </div>
           </div>
+
+          {/* Multi-Child Switcher Buttons (if parent has > 1 child) */}
+          {children.length > 1 && (
+            <div className="flex items-center gap-1.5 flex-wrap bg-white/10 p-1.5 rounded-2xl border border-white/15">
+              <span className="text-[10px] font-bold uppercase text-rose-200 px-2 flex items-center gap-1">
+                <Users className="w-3.5 h-3.5" /> Child:
+              </span>
+              {children.map((rel) => {
+                const isSelected = rel.student.id === selectedStudentId;
+                return (
+                  <button
+                    key={rel.student.id}
+                    onClick={() => setSelectedStudentId(rel.student.id)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      isSelected
+                        ? 'bg-white text-slate-900 shadow-xs'
+                        : 'text-rose-100 hover:bg-white/15'
+                    }`}
+                  >
+                    {rel.student.firstName}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
-        {/* Multi-Child Switcher Buttons (if parent has > 1 child) */}
-        {children.length > 1 && (
-          <div className="flex items-center gap-1.5 flex-wrap bg-amber-50/60 p-1.5 rounded-2xl border border-amber-200/80">
-            <span className="text-[10px] font-bold uppercase text-stone-400 px-2 flex items-center gap-1">
-              <Users className="w-3.5 h-3.5" /> Select Child:
-            </span>
-            {children.map((rel) => {
-              const isSelected = rel.student.id === selectedStudentId;
-              return (
-                <button
-                  key={rel.student.id}
-                  onClick={() => setSelectedStudentId(rel.student.id)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                    isSelected
-                      ? 'bg-amber-600 text-white shadow-xs'
-                      : 'text-stone-500 hover:text-stone-900 hover:bg-white/60'
-                  }`}
-                >
-                  {rel.student.firstName}
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      {/* Navigation Sub-Tabs */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-amber-200/80/80 select-none no-scrollbar">
-        {tabs.map((tab) => {
-          const Icon = tab.icon;
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                isActive
-                  ? 'bg-amber-600 text-white shadow-sm'
-                  : 'bg-white hover:bg-amber-50/60 text-stone-500 hover:text-stone-900 border border-amber-200/80'
-              }`}
-            >
-              <Icon className="w-4 h-4" />
-              <span>{tab.label}</span>
-              {Boolean(tab.badge && tab.badge > 0) && (
-                <span
-                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-                    isActive ? 'bg-amber-400 text-amber-700' : 'bg-rose-500 text-white'
-                  }`}
-                >
-                  {tab.badge}
-                </span>
-              )}
-            </button>
-          );
-        })}
+        {/* Integrated Navigation Sub-Tabs */}
+        <div className="pt-4 border-t border-white/15 flex flex-wrap items-center gap-1.5 select-none">
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                  isActive
+                    ? 'bg-white text-slate-950 shadow-md'
+                    : 'bg-white/10 hover:bg-white/20 text-rose-100 hover:text-white'
+                }`}
+              >
+                <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-rose-600' : ''}`} />
+                <span>{tab.label}</span>
+                {Boolean(tab.badge && tab.badge > 0) && (
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
+                      isActive ? 'bg-rose-100 text-rose-800' : 'bg-rose-500 text-white'
+                    }`}
+                  >
+                    {tab.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Tab View Content */}

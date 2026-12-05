@@ -1,5 +1,6 @@
 import { markNotificationEntityAsRead } from '../services/notificationService';
 import { MaterialViewerModal } from '../components/MaterialViewerModal';
+import { TeacherBooksStackAnimation } from '../components/StaffAnimations';
 import { AudioWavePlayer } from '../components/AudioWavePlayer';
 import { LiveAudioVisualizer } from '../components/LiveAudioVisualizer';
 import { fixWebmDuration } from '../utils/fixWebmDuration';
@@ -365,14 +366,19 @@ export const MaterialsManagement: React.FC = () => {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 flex items-center gap-2.5">
-            <BookOpen className="w-7 h-7 text-slate-500" />
-            <span>Learning Materials & Educational Resources</span>
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Access chapter notes, recorded lectures, formula sheets, diagrams, and study materials
-          </p>
+        <div className="flex items-center gap-3.5">
+          <div className="hidden sm:flex items-center justify-center p-1 rounded-2xl bg-teal-50 border border-teal-200/80 shrink-0">
+            <TeacherBooksStackAnimation className="w-14 h-14" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-extrabold text-slate-900 flex items-center gap-2.5">
+              <BookOpen className="w-7 h-7 text-teal-600 sm:hidden" />
+              <span>Learning Materials & Educational Resources</span>
+            </h1>
+            <p className="text-sm text-slate-500 mt-1">
+              Access chapter notes, recorded lectures, formula sheets, diagrams, and study materials
+            </p>
+          </div>
         </div>
 
         {isStaffOrAdmin && (
@@ -460,6 +466,52 @@ export const MaterialsManagement: React.FC = () => {
         </div>
       </div>
 
+      {/* Summary KPI Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="bg-white rounded-2xl p-4 border border-blue-200/80 border-t-4 border-t-blue-600 shadow-sm flex items-center justify-between">
+          <div>
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-blue-800 block">Total Materials</span>
+            <strong className="text-2xl font-black text-slate-900 mt-0.5 block">{filteredMaterials.length}</strong>
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+            <BookOpen className="w-5 h-5" />
+          </div>
+        </div>
+        <div className="bg-white rounded-2xl p-4 border border-emerald-200/80 border-t-4 border-t-emerald-600 shadow-sm flex items-center justify-between">
+          <div>
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 block">Published</span>
+            <strong className="text-2xl font-black text-slate-900 mt-0.5 block">
+              {filteredMaterials.filter((m) => m.isPublished).length}
+            </strong>
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+            <Eye className="w-5 h-5" />
+          </div>
+        </div>
+        <div className="bg-white rounded-2xl p-4 border border-indigo-200/80 border-t-4 border-t-indigo-600 shadow-sm flex items-center justify-between">
+          <div>
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-800 block">PDFs &amp; Images</span>
+            <strong className="text-2xl font-black text-slate-900 mt-0.5 block">
+              {filteredMaterials.filter((m) => m.type === 'PDF' || m.type === 'IMAGE').length}
+            </strong>
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+            <FileText className="w-5 h-5" />
+          </div>
+        </div>
+        <div className="bg-white rounded-2xl p-4 border border-violet-200/80 border-t-4 border-t-violet-600 shadow-sm flex items-center justify-between">
+          <div>
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-violet-800 block">Audio &amp; Notes</span>
+            <strong className="text-2xl font-black text-slate-900 mt-0.5 block">
+              {filteredMaterials.filter((m) => m.type === 'AUDIO' || m.type === 'VOICE_NOTE' || m.type === 'TEXT').length}
+            </strong>
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center shrink-0">
+            <Headphones className="w-5 h-5" />
+          </div>
+        </div>
+      </div>
+
       {/* Materials Grid */}
       {loading ? (
         <div className="p-12 text-center text-slate-400 text-sm flex items-center justify-center gap-3">
@@ -467,13 +519,13 @@ export const MaterialsManagement: React.FC = () => {
           <span>Loading curriculum materials...</span>
         </div>
       ) : filteredMaterials.length === 0 ? (
-        <div className="p-12 text-center rounded-2xl bg-white border border-slate-200 text-slate-400 text-sm shadow-sm space-y-2">
-          <BookOpen className="w-8 h-8 text-slate-300 mx-auto" />
-          <p className="font-medium">No learning materials found matching your criteria.</p>
+        <div className="p-10 text-center rounded-2xl bg-white border border-slate-200 text-slate-400 text-sm shadow-sm space-y-2">
+          <TeacherBooksStackAnimation className="w-20 h-20 mx-auto" />
+          <p className="font-semibold text-slate-700">No learning materials found matching your criteria.</p>
           <p className="text-xs text-slate-400">Materials assigned to your batches and subjects will appear here.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className={`grid grid-cols-1 gap-5 ${filteredMaterials.length <= 2 ? 'md:grid-cols-2' : 'md:grid-cols-2 lg:grid-cols-3'}`}>
           {filteredMaterials.map((mat) => (
             <div
               key={mat.id}
@@ -539,14 +591,14 @@ export const MaterialsManagement: React.FC = () => {
                     {mat.title}
                   </h3>
                   {mat.description ? (
-                    <p className="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-slate-700 mt-1 line-clamp-2 leading-relaxed">
                       {mat.description}
                     </p>
                   ) : (
-                    <p className="text-xs text-slate-400 italic mt-1">No description provided</p>
+                    <p className="text-xs text-slate-500 italic mt-1">No description provided</p>
                   )}
                   {mat.content && (
-                    <p className="text-xs text-slate-400 mt-2 line-clamp-2 font-mono bg-slate-50 p-2.5 rounded-xl border border-slate-100 leading-relaxed">
+                    <p className="text-xs text-slate-700 mt-2 line-clamp-2 font-mono bg-slate-50 p-2.5 rounded-xl border border-slate-200 leading-relaxed">
                       {mat.content}
                     </p>
                   )}
@@ -569,8 +621,8 @@ export const MaterialsManagement: React.FC = () => {
               <div className="px-5 py-3.5 bg-slate-50/80 border-t border-slate-100 space-y-2.5">
                 {/* Meta Row: Date & Analytics Views */}
                 <div className="flex items-center justify-between text-xs">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-400 font-medium">
-                    <Clock className="w-3.5 h-3.5 text-slate-400" />
+                  <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-600 font-semibold">
+                    <Clock className="w-3.5 h-3.5 text-slate-500" />
                     {new Date(mat.createdAt).toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' })}
                   </span>
 
